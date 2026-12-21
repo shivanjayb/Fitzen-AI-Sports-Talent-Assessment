@@ -1,17 +1,8 @@
-# Fitzen — Every sport. One coach.
+# Fitzen | Camera-Based Movement Assessment
 
-Fitzen turns a phone or laptop camera into a sports-science lab. Pick any of **90 exercises**, from
-squats and bench press to javelin, yoga and the SAI fitness battery. Every measured joint is drawn
-on the video in **green (correct), amber (almost) or red (fix it)**, and each session ends with a
-report you can trust and share.
+Fitzen turns a phone or laptop camera into a training and movement-assessment tool. Athletes can check form, count reps and review the evidence behind a session without specialized motion-capture equipment.
 
-Pose tracking runs on the device: **video never leaves it.**
-
-**Live:** https://fitzen-ai.vercel.app · try **Explore the demo** without an account.
-
-Built for Smart India Hackathon problem statement **SIH25073** (AI-powered mobile sports talent
-assessment, Sports Authority of India). Final-year project, CSD department, K. K. Wagh Institute,
-Nashik. Not an official SAI product.
+**[Open the website](https://fitzen-ai.vercel.app)**
 
 ## Features
 
@@ -36,41 +27,6 @@ Nashik. Not an official SAI product.
 - **Accounts** — email + password (Supabase), per-user data with offline queue, demo mode.
 - **Web, Android and iOS** — installable PWA plus Capacitor projects for both stores; safe-area
   and keyboard aware, works offline; English, Hindi, Marathi, Tamil and Telugu athlete flows.
-
-## Quick start
-
-Requires **Node ≥ 22.5**.
-
-```bash
-npm install
-npm run dev:web      # http://localhost:5174
-```
-
-The camera needs `localhost` or HTTPS. No camera? Every exercise has **Watch demo** (a synthetic
-athlete run through the real engine) and **Analyse video**.
-
-Accounts are optional locally. To enable them, copy `apps/web/.env.example` to `apps/web/.env.local` and set
-`VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`, then apply `supabase/migrations/*.sql` in
-order (see `docs/AUTHENTICATION.md`). The AI coach also needs the `ai-coach` edge function deployed
-with a `GEMINI_API_KEY` secret; without it the app shows the on-device summary.
-
-```bash
-npm test             # engines + server + web
-npm run build        # production build → dist/
-```
-
-## Android and iOS
-
-The native apps bundle the same web build (Capacitor 8). From `apps/web`:
-
-```bash
-npm run mobile:sync      # build the web app and copy it into ios/ and android/
-npm run mobile:ios       # open the iOS project in Xcode (signing needs an Apple team)
-npm run mobile:android   # open the Android project (needs Android Studio)
-```
-
-The app id `app.fitzen.mobile` is a placeholder: set the final one before the first store upload.
-Bluetooth watches work in the browser only, not inside the native apps.
 
 ## How it works
 
@@ -106,13 +62,33 @@ docs/               architecture, API, auth, validation, project state and log
 Design notes: `apps/web/PRODUCT.md`, `apps/web/DESIGN.md`. Project status and roadmap:
 `docs/PROJECT_STATE.md`. Credits: `THIRD_PARTY_NOTICES.md`.
 
-## Status
+## Measurement limits
 
-- **Tests:** web 68/68, server 34/34, engines 220/222 (two known accuracy cases at low frame rates).
-- **Not yet verified:** live camera accuracy on real athletes, real Bluetooth watches and food photos
-  on devices; the signed-in coach, chat and leaderboard flows on the live site; the Android build
-  and both native apps on a real phone.
-- **Known limits:** unilateral poses assume a fixed side; throws assume a right-hander.
+The movement engine documents gaps in pose tracking so reviewers can distinguish missing evidence from a measured result. Single-camera estimates depend on viewpoint and frame rate. See [validation and project status](docs/PROJECT_STATE.md) for known limits and open device checks.
+
+## Run and test locally
+
+Requires **Node ≥ 22.5**.
+
+```bash
+npm install
+npm run dev:web      # http://localhost:5174
+```
+
+The camera needs `localhost` or HTTPS. No camera? Every exercise has **Watch demo** (a synthetic
+athlete run through the real engine) and **Analyse video**.
+
+Accounts are optional locally. To enable them, copy `apps/web/.env.example` to `apps/web/.env.local` and set
+`VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY`, then apply `supabase/migrations/*.sql` in
+order (see `docs/AUTHENTICATION.md`). The AI coach also needs the `ai-coach` edge function deployed
+with a `GEMINI_API_KEY` secret; without it the app shows the on-device summary.
+
+```bash
+npm test             # engines + server + web
+npm run build        # production build → dist/
+```
+
+For native packaging, run `npm run mobile:sync -w @fitzen/web`, then open the [iOS](apps/web/ios) or [Android](apps/web/android) project with `npm run mobile:ios -w @fitzen/web` or `npm run mobile:android -w @fitzen/web`. Device builds require the corresponding native toolchain and signing setup.
 
 ## Team
 
