@@ -82,7 +82,7 @@ export default function Consent() {
   </>);
 
   return (
-    <div className="app">
+    <div className="app x pf-consent">
       <main className="page" style={{ maxWidth: 560 }}>
         <p className="subtitle">Fitzen</p>
         <h1 className="large-title">{t("Parent consent")}</h1>

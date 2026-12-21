@@ -1,3 +1,4 @@
+import { Contour } from '../x/Contour';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { FitzenMark, IconBack, IconPeople, IconRings, IconRun, IconSearch, IconSparkle, IconHistory, IconChevron } from './icons';
@@ -20,7 +21,7 @@ const MORE = [
 
 export function PageHeader({ title, kicker, back, children }: { title: ReactNode; kicker?: ReactNode; back?: boolean; children?: ReactNode }) {
   const nav = useNavigate();
-  return <header className="page-head"><div className="page-head-text">
+  return <header className="page-head"><Contour /><div className="page-head-text">
     {back && <button className="back-link" onClick={() => (history.length > 1 ? nav(-1) : nav('/home'))}><IconBack />{t('Back')}</button>}
     <h1 className="large-title">{title}</h1>{kicker && <p className="subtitle">{kicker}</p>}
   </div>{children && <div className="head-actions">{children}</div>}</header>;

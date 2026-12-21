@@ -1,3 +1,4 @@
+import { Contour } from '../x/Contour';
 import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -245,4 +246,4 @@ export function MetricTile({ id, tone = 'light', group, lastLabel, className, st
 /** Section heading row: h1 + optional subtitle on the left, actions on the right. */
 export const PageHead = ({ title, subtitle, children, hidden }: { title: string; subtitle?: ReactNode; children?: ReactNode; hidden?: boolean }) => hidden
   ? <h1 className="sr-only">{title}</h1>
-  : <header className="x-page-head"><div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{children && <div className="x-page-actions">{children}</div>}</header>;
+  : <header className="x-page-head"><Contour /><div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{children && <div className="x-page-actions">{children}</div>}</header>;

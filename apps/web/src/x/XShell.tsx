@@ -13,6 +13,7 @@ import '../app/social.css';
 import './xeyo.css';
 import './legacy.css';
 import './fitzen.css';
+import './workspace.css';
 
 const NAV: Array<{ to: string; label: string; icon: IconName; also?: RegExp } | 'sep'> = [
   { to: '/home', label: 'Home', icon: 'home' },
@@ -127,7 +128,7 @@ export default function XShell() {
       </header>
       <main id="main-content" tabIndex={-1} style={{ outline: 0, flex: 1 }}>
         {!online && <div className="fz-offline" role="status"><i aria-hidden />Offline. Assessments and reports still work on this device; syncing resumes when you reconnect.</div>}
-        <ExploreProvider><div key={loc.pathname} className="fz-view"><Outlet /></div></ExploreProvider>
+        <ExploreProvider><div key={loc.pathname} className="fz-view" data-screen={loc.pathname.split('/')[1]}><Outlet /></div></ExploreProvider>
       </main>
       <nav className="fz-tabs" aria-label="Main">
         {TABS.map((x) => <Link key={x.to} to={x.to} aria-current={x.match.test(loc.pathname) ? 'page' : undefined}><Icon name={x.icon} /><span>{x.label}</span></Link>)}

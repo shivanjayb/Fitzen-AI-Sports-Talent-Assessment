@@ -52,7 +52,7 @@ export default function Reports() {
   const list = filter === 'all' ? all : all.filter((s) => s.source === filter);
 
   return <div className="x-reports">
-    <PageHead title="Reports" subtitle="Every session you’ve recorded, with its full report." />
+    <PageHead title="Reports" subtitle="Every session you’ve recorded, with its full report."><Link className="x-btn" to="/history">History <Icon name="arrow" /></Link></PageHead>
     <div className="x-grid x-reports-grid">
       <Card tone="dark">
         <CardHead title="Total sessions" />

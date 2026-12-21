@@ -27,8 +27,9 @@ export default function Admin() {
   const act = (p: PromiseLike<{ error: unknown }>) => void p.then(({ error }) => { if (error) setMsg(errText(error)); else { setMsg(''); loadStats(); loadUsers(); } });
 
   const head = <PageHeader kicker={t("Admins")} title={t("Admin portal")} back />;
-  if (!supabase) return <main className="page">{head}<p className="muted">{t("Online accounts are not switched on yet.")}</p></main>;
-  if (!user) return <main className="page">{head}<Link className="btn primary" to="/auth?next=%2Fadmin">{t("Admin sign-in")}</Link></main>;
+  if (!supabase) return <main className="page">{head}<section className="glass panel pf-access"><p className="muted">{t("Online accounts are not switched on yet.")}</p>
+    <Link className="btn primary" to="/home">{t("Home")}</Link></section></main>;
+  if (!user) return <main className="page">{head}<section className="glass panel pf-access"><Link className="btn primary" to="/auth?next=%2Fadmin">{t("Admin sign-in")}</Link></section></main>;
   if (acct === undefined) return <main className="page">{head}{msg ? <p role="alert">{msg}</p> : <div className="spinner" aria-label={t("Loading")} />}</main>;
   if (acct && acct.role === undefined) return <main className="page">{head}<section className="glass panel"><b>{t("Admin tools are being switched on")}</b><p className="muted" style={{ marginBottom: 0 }}>{t("They open here once Fitzen's account database is updated.")}</p></section></main>;
   if (!admin) return <main className="page">{head}<section className="glass panel"><p style={{ margin: 0 }}>{t("This page is for Fitzen admins. Coaches use the")} <Link to="/coach">{t("coach portal")}</Link>.</p></section></main>;

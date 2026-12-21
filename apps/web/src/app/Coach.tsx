@@ -30,7 +30,8 @@ export default function Coach() {
   useEffect(() => { let live = true; void getAccount().then((a) => live && setAcct(a), (e) => live && setErr(errText(e))); return () => { live = false; }; }, [user?.id]);
 
   const head = <PageHeader kicker={t("Coaches")} title={t("Coach portal")} back />;
-  if (!supabase) return <main className="page">{head}<p className="muted">{t("Online accounts are not switched on yet, so the coach portal is unavailable. Athletes can still train on this device.")}</p></main>;
+  if (!supabase) return <main className="page">{head}<section className="glass panel pf-access"><p className="muted">{t("Online accounts are not switched on yet, so the coach portal is unavailable. Athletes can still train on this device.")}</p>
+    <Link className="btn primary" to="/home">{t("Home")}</Link></section></main>;
   if (!user) return <main className="page">{head}<section className="glass panel"><p style={{ marginTop: 0 }}>{t("Sign in with your coach account to see your squads.")}</p><Link className="btn primary" to="/auth?next=%2Fcoach">{t("Coach sign-in")}</Link></section></main>;
   if (acct === undefined) return <main className="page">{head}{err ? <p role="alert">{err}</p> : <div className="spinner" aria-label={t("Loading")} />}</main>;
   if (!acct) return <main className="page">{head}<section className="glass panel"><p style={{ marginTop: 0 }}>{t("Create your account details first (name and birth year).")}</p><Link className="btn primary" to="/profile#account">{t("Finish my account")}</Link></section></main>;
@@ -85,7 +86,16 @@ function Talent() {
       <b>{t('Leader of each exercise')}</b>
       {leaders === null ? <div className="spinner" aria-label={t('Loading')} /> : leaders.length === 0 ? <p className="muted" style={{ marginBottom: 0 }}>{t('No public results yet. Boards fill as athletes record sessions while signed in with public boards on.')}</p> : (
         <table className="data num" style={{ marginTop: 8 }}><thead><tr><th>{t('Exercise')}</th><th>{t('Leader')}</th><th>{t('Best')}</th><th>{t('Form')}</th><th>{t('Athletes')}</th><th /></tr></thead>
-          <tbody>{leaders.map((l) => <tr key={l.exercise_id}><td style={{ fontFamily: 'var(--font)' }}><button className="x-text-button" onClick={() => setEx(l.exercise_id)}>{exerciseById(l.exercise_id)?.name ?? l.exercise_id}</button></td><td style={{ fontFamily: 'var(--font)' }}>{l.display_name}</td><td>{amount(l.value, l.metric)}</td><td>{l.form_score}</td><td>{Number(l.athletes)}</td><td><Ask r={l} exercise={l.exercise_id} /></td></tr>)}</tbody></table>)}
+          <tbody>{leaders.map((l) => <tr key={l.exercise_id}>
+            <td data-label={t('Exercise')} style={{ fontFamily: 'var(--font)' }}>
+              <button className="x-text-button" onClick={() => setEx(l.exercise_id)}>{exerciseById(l.exercise_id)?.name ?? l.exercise_id}</button>
+            </td>
+            <td data-label={t('Leader')} style={{ fontFamily: 'var(--font)' }}>{l.display_name}</td>
+            <td data-label={t('Best')}>{amount(l.value, l.metric)}</td>
+            <td data-label={t('Form')}>{l.form_score}</td>
+            <td data-label={t('Athletes')}>{Number(l.athletes)}</td>
+            <td><Ask r={l} exercise={l.exercise_id} /></td>
+          </tr>)}</tbody></table>)}
     </section>
     <section className="glass panel" style={{ marginTop: 12, display: 'grid', gap: 12 }}>
       <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
