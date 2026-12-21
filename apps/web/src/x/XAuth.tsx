@@ -66,8 +66,8 @@ export default function XAuth() {
     <header className="x-auth-top"><Link to="/" className="x-brand" style={{ textDecoration: 'none' }}><img className="x-logo" src="/brand/performance.svg" alt="" width="30" height="30" /><span className="x-brand-name" translate="no">fit<b>zen</b></span></Link></header>
     <section className="x-auth-hero x-tile orange" aria-hidden>
       <div className="x-auth-panel">
-        <p>A little more clarity.<br />A stronger you.</p>
-        <ul><li>Live camera coaching</li><li>Offline video analysis</li><li>Verified reports</li></ul>
+        <p>See your form.<br />Own your progress.</p>
+        <ul><li>Live camera coaching</li><li>Offline video analysis</li><li>Session reports</li></ul>
       </div>
     </section>
     <main className="x-auth-card x-card">

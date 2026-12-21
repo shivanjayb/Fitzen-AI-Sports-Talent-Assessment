@@ -45,8 +45,7 @@
 .pf footer {font-size:13px;color:#aaa;padding-block:30px;flex-wrap:wrap}
 .pf footer span {margin-right:auto}
 
-.x .fz-next,.x .x-auth-hero.x-tile {background:linear-gradient(90deg,#090a0c 8%,#090a0ced 44%,#090a0c44),#090a0c url('/brand/sprint.webp') right center / auto 115% no-repeat}
-.x .x-auth-hero.x-tile {background:linear-gradient(0deg,#090a0c 2%,transparent 75%),url('/brand/sprint.webp') 32% center/cover;color:#fff}
+.x .fz-next {background:linear-gradient(90deg,#090a0c 8%,#090a0ced 44%,#090a0c44),#090a0c url('/brand/sprint.webp') right center / auto 115% no-repeat}
 .x .fz-next h1,.x .x-page-head h1,.x .x-auth-form h1 {font-family:'Manrope Variable',sans-serif;letter-spacing:-.05em}
 .x .fz-next .x-btn.ghost {background:#1b1c1ee0}
 .x .x-nav a[aria-current=page],.x .fz-tabs a[aria-current=page] {background:#18191b;color:white}
@@ -109,9 +108,6 @@
 .pf .pf-button svg {width:17px;height:17px;flex:none}
 .x .x-logo[src$="performance.svg"] {border-radius:0;background:none;box-shadow:none;object-fit:contain}
 .x .x-brand-name b {color:inherit}
-.x .x-auth-panel {justify-content:flex-end;background:linear-gradient(transparent,#050607db);margin:0;box-shadow:none;padding:32px}
-.x .x-auth-panel p {font-weight:700}
-.x .x-auth-panel ul {border-left:3px solid #ff641f}
 .x .x-train-hero>.dark {background:linear-gradient(90deg,#101114 18%,#101114a8),url('/brand/sprint.webp') center/cover}
 .x .x-train-hero>.night {background:repeating-radial-gradient(ellipse at 120% 120%,transparent 0 16px,#ffffff0a 17px 18px),#191a1e}
 .x .x-train-hero .x-caption {color:#e3e3e3}
