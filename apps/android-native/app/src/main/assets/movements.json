@@ -1,0 +1,1505 @@
+[
+  {
+    "id": "back-squat",
+    "name": "Back Squat",
+    "category": "gym",
+    "summary": "Barbell on the upper back, squat to parallel or below and stand up.",
+    "setup": [
+      "Bar on upper traps, feet shoulder-width, toes slightly out.",
+      "Brace your core before each rep."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "quadriceps",
+      "glutes",
+      "adductors",
+      "erector spinae"
+    ]
+  },
+  {
+    "id": "front-squat",
+    "name": "Front Squat",
+    "category": "gym",
+    "summary": "Bar racked on the front delts, squat with an upright torso.",
+    "setup": [
+      "Rack bar on front delts, elbows high.",
+      "Feet shoulder-width, toes slightly out."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "quadriceps",
+      "glutes",
+      "upper back",
+      "core"
+    ]
+  },
+  {
+    "id": "goblet-squat",
+    "name": "Goblet Squat",
+    "category": "gym",
+    "summary": "Hold a weight at the chest and squat deep with an upright torso.",
+    "setup": [
+      "Hold dumbbell vertically against your chest.",
+      "Feet shoulder-width, toes slightly out."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "quadriceps",
+      "glutes",
+      "core"
+    ]
+  },
+  {
+    "id": "sumo-squat",
+    "name": "Sumo Squat",
+    "category": "gym",
+    "summary": "Wide-stance squat with toes out, holding a weight between the legs.",
+    "setup": [
+      "Stand wide, about 1.5–2× shoulder width, toes out.",
+      "Hold the weight with straight arms between legs."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "adductors",
+      "glutes",
+      "quadriceps"
+    ]
+  },
+  {
+    "id": "bench-press",
+    "name": "Bench Press",
+    "category": "gym",
+    "summary": "Lie on a flat bench, lower the bar to the chest and press to lockout.",
+    "setup": [
+      "Eyes under the bar, feet flat, shoulder blades pinched.",
+      "Grip slightly wider than shoulders."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "pectorals",
+      "anterior deltoids",
+      "triceps"
+    ]
+  },
+  {
+    "id": "incline-bench-press",
+    "name": "Incline Bench Press",
+    "category": "gym",
+    "summary": "Press a barbell from the upper chest on a 30–45° incline bench.",
+    "setup": [
+      "Set bench to 30–45°, feet flat, blades pinched.",
+      "Grip slightly wider than shoulders."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "upper pectorals",
+      "anterior deltoids",
+      "triceps"
+    ]
+  },
+  {
+    "id": "overhead-press",
+    "name": "Overhead Press",
+    "category": "gym",
+    "summary": "Standing strict press of a barbell from the shoulders to overhead lockout.",
+    "setup": [
+      "Bar on front delts, grip just outside shoulders.",
+      "Squeeze glutes and brace before pressing."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "deltoids",
+      "triceps",
+      "upper trapezius",
+      "core"
+    ]
+  },
+  {
+    "id": "conventional-deadlift",
+    "name": "Conventional Deadlift",
+    "category": "gym",
+    "summary": "Lift a barbell from the floor to standing lockout with a neutral spine.",
+    "setup": [
+      "Bar over mid-foot, feet hip-width, hands outside knees.",
+      "Brace, flatten back, pull slack out of the bar."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "glutes",
+      "hamstrings",
+      "erector spinae",
+      "quadriceps",
+      "lats"
+    ]
+  },
+  {
+    "id": "romanian-deadlift",
+    "name": "Romanian Deadlift",
+    "category": "gym",
+    "summary": "Hip hinge with soft knees, lowering the bar along the legs to mid-shin.",
+    "setup": [
+      "Stand tall holding bar at hips, feet hip-width.",
+      "Unlock knees slightly and keep them fixed."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "hamstrings",
+      "glutes",
+      "erector spinae"
+    ]
+  },
+  {
+    "id": "bent-over-row",
+    "name": "Bent-Over Barbell Row",
+    "category": "gym",
+    "summary": "Hinged at the hips, row the barbell to the lower ribs.",
+    "setup": [
+      "Hinge until torso is 45° or lower, soft knees.",
+      "Arms hang straight, grip just outside knees."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "lats",
+      "rhomboids",
+      "rear deltoids",
+      "biceps",
+      "erector spinae"
+    ]
+  },
+  {
+    "id": "dumbbell-curl",
+    "name": "Dumbbell Curl",
+    "category": "gym",
+    "summary": "Curl dumbbells from straight arms to the shoulders with palms up.",
+    "setup": [
+      "Stand tall, dumbbells at sides, palms forward.",
+      "Keep elbows close to your torso."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "biceps brachii",
+      "brachialis"
+    ]
+  },
+  {
+    "id": "hammer-curl",
+    "name": "Hammer Curl",
+    "category": "gym",
+    "summary": "Curl dumbbells with a neutral, thumbs-up grip.",
+    "setup": [
+      "Stand tall, dumbbells at sides, palms facing in.",
+      "Keep elbows close to your torso."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "brachioradialis",
+      "brachialis",
+      "biceps brachii"
+    ]
+  },
+  {
+    "id": "overhead-triceps-extension",
+    "name": "Overhead Triceps Extension",
+    "category": "gym",
+    "summary": "Hold a dumbbell overhead, lower it behind the head and extend.",
+    "setup": [
+      "Hold one dumbbell overhead with both hands.",
+      "Keep upper arms vertical beside your ears."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "triceps brachii"
+    ]
+  },
+  {
+    "id": "lateral-raise",
+    "name": "Lateral Raise",
+    "category": "gym",
+    "summary": "Raise dumbbells out to the sides up to shoulder height.",
+    "setup": [
+      "Stand tall, dumbbells at sides, slight elbow bend."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "lateral deltoids",
+      "supraspinatus",
+      "upper trapezius"
+    ]
+  },
+  {
+    "id": "front-raise",
+    "name": "Front Raise",
+    "category": "gym",
+    "summary": "Raise the weight straight in front to shoulder height.",
+    "setup": [
+      "Stand tall, weights in front of thighs."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "anterior deltoids",
+      "upper pectorals"
+    ]
+  },
+  {
+    "id": "forward-lunge",
+    "name": "Forward Lunge",
+    "category": "gym",
+    "summary": "Step forward, drop both knees to about 90° and push back to standing.",
+    "setup": [
+      "Stand tall, feet hip-width, hands on hips.",
+      "Alternate legs each rep."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "quadriceps",
+      "glutes",
+      "hamstrings",
+      "adductors"
+    ]
+  },
+  {
+    "id": "bulgarian-split-squat",
+    "name": "Bulgarian Split Squat",
+    "category": "gym",
+    "summary": "Rear foot on a bench, squat down on the front leg and drive up.",
+    "setup": [
+      "Front foot far enough that the knee stays over mid-foot."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "quadriceps",
+      "glutes",
+      "adductors"
+    ]
+  },
+  {
+    "id": "hip-thrust",
+    "name": "Hip Thrust",
+    "category": "gym",
+    "summary": "Upper back on a bench, drive the barbell up with the hips to full extension.",
+    "setup": [
+      "Upper back on bench edge, bar padded over hips.",
+      "Feet flat, shins vertical at the top."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "glutes",
+      "hamstrings",
+      "quadriceps"
+    ]
+  },
+  {
+    "id": "glute-bridge",
+    "name": "Glute Bridge",
+    "category": "gym",
+    "summary": "Lying on the back with knees bent, lift the hips into a straight line.",
+    "setup": [
+      "Lie on your back, knees bent, feet flat near glutes.",
+      "Arms by your sides."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "glutes",
+      "hamstrings",
+      "core"
+    ]
+  },
+  {
+    "id": "standing-calf-raise",
+    "name": "Standing Calf Raise",
+    "category": "gym",
+    "summary": "Rise onto the balls of the feet with straight knees, then lower under control.",
+    "setup": [
+      "Stand tall, feet hip-width, whole feet in frame.",
+      "Hold a wall lightly for balance if needed."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "gastrocnemius",
+      "soleus"
+    ]
+  },
+  {
+    "id": "good-morning",
+    "name": "Good Morning",
+    "category": "gym",
+    "summary": "Bar on the back, hinge at the hips until the torso nears parallel.",
+    "setup": [
+      "Bar on upper back, feet hip-width, soft knees.",
+      "Brace and keep the spine neutral."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "hamstrings",
+      "glutes",
+      "erector spinae"
+    ]
+  },
+  {
+    "id": "upright-row",
+    "name": "Upright Row",
+    "category": "gym",
+    "summary": "Pull the weight up the body, leading with the elbows to shoulder height.",
+    "setup": [
+      "Stand tall, grip at least shoulder-width."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "lateral deltoids",
+      "upper trapezius",
+      "biceps"
+    ]
+  },
+  {
+    "id": "kettlebell-swing",
+    "name": "Kettlebell Swing",
+    "category": "gym",
+    "summary": "Hinge and hike the bell back, then snap the hips to swing it to chest height.",
+    "setup": [
+      "Feet slightly wider than hips, bell ahead of feet.",
+      "Hike the bell back to start the first rep."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "glutes",
+      "hamstrings",
+      "erector spinae",
+      "core"
+    ]
+  },
+  {
+    "id": "dumbbell-shoulder-press",
+    "name": "Dumbbell Shoulder Press",
+    "category": "gym",
+    "summary": "Press dumbbells from shoulder level to overhead lockout.",
+    "setup": [
+      "Sit or stand tall, dumbbells at shoulder height.",
+      "Forearms vertical, palms forward."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "deltoids",
+      "triceps",
+      "upper trapezius"
+    ]
+  },
+  {
+    "id": "push-up",
+    "name": "Push-up",
+    "category": "calisthenics",
+    "summary": "Classic horizontal press lowering a rigid plank until the elbows reach about 90 degrees.",
+    "setup": [
+      "Hands under shoulders, legs straight, body in one line.",
+      "Keep your whole body in frame from head to feet."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "chest",
+      "triceps",
+      "front delts",
+      "core"
+    ]
+  },
+  {
+    "id": "knee-push-up",
+    "name": "Knee Push-up",
+    "category": "calisthenics",
+    "summary": "Regressed push-up from the knees that keeps a straight line from shoulders to knees.",
+    "setup": [
+      "Kneel on a mat with hands under shoulders.",
+      "Lean forward so shoulders, hips and knees form a line."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "chest",
+      "triceps",
+      "front delts"
+    ]
+  },
+  {
+    "id": "diamond-push-up",
+    "name": "Diamond Push-up",
+    "category": "calisthenics",
+    "summary": "Close-hand push-up with thumbs and index fingers forming a diamond to emphasise the triceps.",
+    "setup": [
+      "Hands together under your chest in a diamond shape.",
+      "Legs straight, body in one line, whole body in frame."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "triceps",
+      "chest",
+      "front delts",
+      "core"
+    ]
+  },
+  {
+    "id": "pike-push-up",
+    "name": "Pike Push-up",
+    "category": "calisthenics",
+    "summary": "Inverted-V push-up that lowers the head toward the floor to build overhead pressing strength.",
+    "setup": [
+      "Start in a push-up, then walk feet in and lift hips high.",
+      "Keep arms and legs as straight as you can."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "shoulders",
+      "triceps",
+      "upper chest"
+    ]
+  },
+  {
+    "id": "pull-up",
+    "name": "Pull-up",
+    "category": "calisthenics",
+    "summary": "Overhand vertical pull from a dead hang until the chin clears the bar.",
+    "setup": [
+      "Grip the bar overhand, slightly wider than shoulders.",
+      "Start from a full dead hang."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "lats",
+      "biceps",
+      "rear delts",
+      "rhomboids"
+    ]
+  },
+  {
+    "id": "chin-up",
+    "name": "Chin-up",
+    "category": "calisthenics",
+    "summary": "Underhand shoulder-width vertical pull from a dead hang until the chin clears the bar.",
+    "setup": [
+      "Grip the bar underhand at shoulder width.",
+      "Start from a full dead hang."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "lats",
+      "biceps",
+      "rhomboids"
+    ]
+  },
+  {
+    "id": "parallel-bar-dip",
+    "name": "Parallel-bar Dip",
+    "category": "calisthenics",
+    "summary": "Supported dip lowering between parallel bars until the upper arms are about parallel to the floor.",
+    "setup": [
+      "Support yourself on locked arms between the bars.",
+      "Keep your whole body in frame."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "triceps",
+      "chest",
+      "front delts"
+    ]
+  },
+  {
+    "id": "bench-dip",
+    "name": "Bench Dip",
+    "category": "calisthenics",
+    "summary": "Triceps dip with hands on a bench behind you, lowering until the elbows reach about 90 degrees.",
+    "setup": [
+      "Hands on the bench edge behind you, fingers forward.",
+      "Legs extended, hips close to the bench."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "triceps",
+      "front delts",
+      "chest"
+    ]
+  },
+  {
+    "id": "bodyweight-squat",
+    "name": "Bodyweight Squat",
+    "category": "calisthenics",
+    "summary": "Air squat lowering the hips until the thighs are at least parallel to the floor.",
+    "setup": [
+      "Feet about shoulder width, toes slightly out.",
+      "Keep your whole body in frame."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "quads",
+      "glutes",
+      "adductors"
+    ]
+  },
+  {
+    "id": "jump-squat",
+    "name": "Jump Squat",
+    "category": "calisthenics",
+    "summary": "Explosive squat that drives into a vertical jump and lands softly into the next rep.",
+    "setup": [
+      "Feet shoulder width, arms free to swing.",
+      "Clear the space around you."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "quads",
+      "glutes",
+      "calves"
+    ]
+  },
+  {
+    "id": "pistol-squat",
+    "name": "Pistol Squat",
+    "category": "calisthenics",
+    "summary": "Single-leg squat to full depth with the free leg held forward; holding a support is fine.",
+    "setup": [
+      "Hold a doorframe or pole for assistance if needed.",
+      "Turn around to train the other leg."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "quads",
+      "glutes",
+      "core",
+      "hip flexors"
+    ]
+  },
+  {
+    "id": "burpee",
+    "name": "Burpee",
+    "category": "calisthenics",
+    "summary": "Squat down, kick back to a plank, return and stand or jump — a full-body conditioning rep.",
+    "setup": [
+      "Leave room to kick back into a plank.",
+      "Make sure standing and plank both fit in frame."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "full body",
+      "quads",
+      "chest",
+      "core"
+    ]
+  },
+  {
+    "id": "mountain-climber",
+    "name": "Mountain Climber",
+    "category": "calisthenics",
+    "summary": "Alternate driving each knee toward the chest from a high plank while keeping the hips level.",
+    "setup": [
+      "Start in a high plank, hands under shoulders.",
+      "Keep your whole body in frame."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "core",
+      "hip flexors",
+      "shoulders",
+      "quads"
+    ]
+  },
+  {
+    "id": "crunch",
+    "name": "Crunch",
+    "category": "calisthenics",
+    "summary": "Lying on your back with knees bent, curl the shoulder blades off the floor and lower with control.",
+    "setup": [
+      "Lie on your back, knees bent, feet flat.",
+      "Hands across chest or lightly behind ears."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "rectus abdominis",
+      "obliques"
+    ]
+  },
+  {
+    "id": "lying-leg-raise",
+    "name": "Lying Leg Raise",
+    "category": "calisthenics",
+    "summary": "Lying on your back, raise straight legs to vertical and lower them with control.",
+    "setup": [
+      "Lie flat, legs straight, hands under hips or by your sides.",
+      "Keep your whole body in frame."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "lower abs",
+      "hip flexors"
+    ]
+  },
+  {
+    "id": "plank",
+    "name": "Plank",
+    "category": "calisthenics",
+    "summary": "Forearm plank holding a straight line from shoulders through hips to ankles.",
+    "setup": [
+      "Forearms on the floor, elbows under shoulders.",
+      "Legs straight, body in one line."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "core",
+      "shoulders",
+      "glutes"
+    ]
+  },
+  {
+    "id": "side-plank",
+    "name": "Side Plank",
+    "category": "calisthenics",
+    "summary": "Support on one forearm and the side of the feet with the body in a straight line.",
+    "setup": [
+      "Lie on your side, elbow under shoulder, feet stacked."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "obliques",
+      "quadratus lumborum",
+      "glute medius",
+      "shoulders"
+    ]
+  },
+  {
+    "id": "hollow-body-hold",
+    "name": "Hollow Body Hold",
+    "category": "calisthenics",
+    "summary": "Lying on your back, lift shoulders and straight legs off the floor with arms overhead and the low back pressed down.",
+    "setup": [
+      "Lie on your back, press your low back into the floor.",
+      "Lift arms overhead, shoulders and legs off the floor."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "rectus abdominis",
+      "hip flexors",
+      "obliques"
+    ]
+  },
+  {
+    "id": "wall-sit",
+    "name": "Wall Sit",
+    "category": "calisthenics",
+    "summary": "Isometric squat with the back against a wall and thighs parallel to the floor.",
+    "setup": [
+      "Back flat against a wall, slide down.",
+      "Stop with knees and hips at 90°, ankles under knees."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "quads",
+      "glutes"
+    ]
+  },
+  {
+    "id": "l-sit",
+    "name": "L-sit",
+    "category": "calisthenics",
+    "summary": "Support on straight arms with legs held straight out in front, forming an L.",
+    "setup": [
+      "Hands on floor, parallettes or bars beside your hips.",
+      "Press up on locked arms and lift straight legs forward."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "hip flexors",
+      "rectus abdominis",
+      "triceps",
+      "shoulders"
+    ]
+  },
+  {
+    "id": "sprint-start-set",
+    "name": "Sprint Start — Set Position",
+    "category": "athletics",
+    "summary": "Hold the crouch-start \"set\" position with sprint-ready knee and hip angles.",
+    "setup": [
+      "Put your LEFT foot in the front block, right foot behind.",
+      "Hands just behind the line, shoulder-width, arms straight.",
+      "On \"set\", raise hips slightly above shoulders and hold."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "quadriceps",
+      "glutes",
+      "hamstrings",
+      "shoulders"
+    ]
+  },
+  {
+    "id": "high-knees",
+    "name": "High Knees",
+    "category": "athletics",
+    "summary": "Fast alternating knee drives to hip height with an upright trunk.",
+    "setup": [
+      "Stand tall, arms bent about 90°.",
+      "Drive each thigh up to hip height, staying on the balls of your feet."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "hip flexors",
+      "quadriceps",
+      "calves",
+      "core"
+    ]
+  },
+  {
+    "id": "a-skip",
+    "name": "A-Skip",
+    "category": "athletics",
+    "summary": "Rhythmic skip with a high knee, dorsiflexed foot and active down-strike.",
+    "setup": [
+      "Lift the knee to hip height with toes pulled up.",
+      "Strike the ground under your hips, then switch legs."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "hip flexors",
+      "calves",
+      "glutes",
+      "hamstrings"
+    ]
+  },
+  {
+    "id": "butt-kicks",
+    "name": "Butt Kicks",
+    "category": "athletics",
+    "summary": "Quick alternating heel pulls toward the glutes with knees pointing down.",
+    "setup": [
+      "Jog in place on the balls of your feet.",
+      "Snap each heel up to your glutes, knee pointing at the floor."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "hamstrings",
+      "quadriceps",
+      "calves"
+    ]
+  },
+  {
+    "id": "countermovement-jump",
+    "name": "Countermovement Jump",
+    "category": "athletics",
+    "summary": "Quick dip and maximal vertical jump — flight time gives jump height.",
+    "setup": [
+      "Stand tall, feet hip-width.",
+      "Keep hands on hips throughout (standard CMJ). Use SAI Vertical Jump for arm-swing attempts.",
+      "Dip fast to a comfortable depth and jump straight up.",
+      "Land in the same spot."
+    ],
+    "mode": "event",
+    "muscles": [
+      "quadriceps",
+      "glutes",
+      "calves",
+      "hamstrings"
+    ]
+  },
+  {
+    "id": "squat-jump",
+    "name": "Squat Jump (Static Start)",
+    "category": "athletics",
+    "summary": "Jump from a paused 90° squat with no dip, testing concentric power.",
+    "setup": [
+      "Hands on hips, squat to 90° knees and pause 2 s.",
+      "Jump straight up without dipping further."
+    ],
+    "mode": "event",
+    "muscles": [
+      "quadriceps",
+      "glutes",
+      "calves"
+    ]
+  },
+  {
+    "id": "standing-broad-jump",
+    "name": "Standing Broad Jump",
+    "category": "athletics",
+    "summary": "Two-foot horizontal jump: scores take-off form and angle. Distance needs a tape — flight time cannot give it.",
+    "setup": [
+      "Toes behind the line, feet hip-width.",
+      "Swing arms back, dip, then drive arms forward and jump out.",
+      "Stick the landing on both feet; mark your heels and tape the distance."
+    ],
+    "mode": "event",
+    "muscles": [
+      "glutes",
+      "quadriceps",
+      "hamstrings",
+      "calves"
+    ]
+  },
+  {
+    "id": "box-jump",
+    "name": "Box Jump",
+    "category": "athletics",
+    "summary": "Explosive jump onto a box with full triple extension at take-off.",
+    "setup": [
+      "Stand one step from the box, feet hip-width.",
+      "Dip, swing arms and jump, landing softly on the box.",
+      "Step down; do not jump down."
+    ],
+    "mode": "event",
+    "muscles": [
+      "quadriceps",
+      "glutes",
+      "calves",
+      "hamstrings"
+    ]
+  },
+  {
+    "id": "lateral-bound",
+    "name": "Lateral Bound",
+    "category": "athletics",
+    "summary": "Side-to-side single-leg bounds, sticking each landing with a level pelvis.",
+    "setup": [
+      "Balance on one leg, then bound sideways onto the other.",
+      "Stick each landing for a moment, then bound back."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "glutes",
+      "adductors",
+      "quadriceps",
+      "calves"
+    ]
+  },
+  {
+    "id": "javelin-release",
+    "name": "Javelin Release",
+    "category": "throws",
+    "summary": "Block, brace and release over a straight front leg at the optimal angle.",
+    "setup": [
+      "Run in or step into the throw across the frame.",
+      "Plant the left leg, stay tall, throw over the top."
+    ],
+    "mode": "event",
+    "muscles": [
+      "lats",
+      "shoulders",
+      "core",
+      "quadriceps"
+    ]
+  },
+  {
+    "id": "shot-put",
+    "name": "Shot Put",
+    "category": "throws",
+    "summary": "Put the shot with full leg drive and a high, extended release.",
+    "setup": [
+      "Shot on the neck, elbow high, facing across the frame.",
+      "Drive legs, extend and punch the shot out at release."
+    ],
+    "mode": "event",
+    "muscles": [
+      "triceps",
+      "chest",
+      "shoulders",
+      "quadriceps",
+      "glutes"
+    ]
+  },
+  {
+    "id": "discus-release",
+    "name": "Discus Release",
+    "category": "throws",
+    "summary": "Sling the discus at shoulder height with a long arm over a braced left leg.",
+    "setup": [
+      "Use a standing throw or turn, releasing across the frame.",
+      "Keep the throwing arm long and at shoulder height."
+    ],
+    "mode": "event",
+    "muscles": [
+      "chest",
+      "shoulders",
+      "obliques",
+      "glutes"
+    ]
+  },
+  {
+    "id": "fast-bowling-delivery",
+    "name": "Cricket Fast Bowling Delivery",
+    "category": "throws",
+    "summary": "Deliver over a braced front knee with a high, straight bowling arm.",
+    "setup": [
+      "Run in and bowl across the frame.",
+      "Land the front foot, brace the knee and bowl over the top."
+    ],
+    "mode": "event",
+    "muscles": [
+      "shoulders",
+      "lats",
+      "obliques",
+      "quadriceps"
+    ]
+  },
+  {
+    "id": "basketball-jump-shot",
+    "name": "Basketball Jump Shot",
+    "category": "throws",
+    "summary": "Jump, extend and release at the top with a high arc.",
+    "setup": [
+      "Shoot toward the edge of the frame.",
+      "Jump straight up and release near the top."
+    ],
+    "mode": "event",
+    "muscles": [
+      "triceps",
+      "shoulders",
+      "quadriceps",
+      "calves"
+    ]
+  },
+  {
+    "id": "overhead-smash",
+    "name": "Overhead Smash (Badminton/Tennis)",
+    "category": "throws",
+    "summary": "Hit at full reach above and in front of the head with an extended arm.",
+    "setup": [
+      "Start side-on, racket up behind the head.",
+      "Reach and strike at the highest point in front of you."
+    ],
+    "mode": "event",
+    "muscles": [
+      "shoulders",
+      "triceps",
+      "lats",
+      "obliques"
+    ]
+  },
+  {
+    "id": "boxing-straight-punch",
+    "name": "Boxing Straight Punch",
+    "category": "throws",
+    "summary": "Straight punch at shoulder height with full extension and a stable base.",
+    "setup": [
+      "Guard up, feet staggered, knees soft.",
+      "Punch straight out at shoulder height and snap back."
+    ],
+    "mode": "event",
+    "muscles": [
+      "triceps",
+      "chest",
+      "shoulders",
+      "obliques"
+    ]
+  },
+  {
+    "id": "power-clean",
+    "name": "Power Clean",
+    "category": "olympic",
+    "summary": "Pull from the floor to full triple extension, catch high in the front rack.",
+    "setup": [
+      "Bar over mid-foot, hips above knees, back flat, arms long.",
+      "Extend explosively, pull under, catch above parallel.",
+      "Return the bar to the floor between reps."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "glutes",
+      "hamstrings",
+      "quadriceps",
+      "traps",
+      "calves"
+    ]
+  },
+  {
+    "id": "hang-clean",
+    "name": "Hang Power Clean",
+    "category": "olympic",
+    "summary": "From mid-thigh hang, extend and catch the bar in a high-elbow front rack.",
+    "setup": [
+      "Stand tall, hinge until the bar is at mid-thigh, arms long.",
+      "Extend, pull under and catch with elbows high.",
+      "Lower the bar back to the hang between reps."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "glutes",
+      "hamstrings",
+      "traps",
+      "quadriceps"
+    ]
+  },
+  {
+    "id": "snatch",
+    "name": "Snatch",
+    "category": "olympic",
+    "summary": "Wide-grip pull from the floor to an overhead-squat catch with locked arms.",
+    "setup": [
+      "Wide grip, bar over mid-foot, arms long.",
+      "Extend, pull under and catch in an overhead squat.",
+      "Stand up with the bar locked overhead, then lower it."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "glutes",
+      "hamstrings",
+      "traps",
+      "shoulders",
+      "quadriceps"
+    ]
+  },
+  {
+    "id": "push-jerk",
+    "name": "Push Jerk",
+    "category": "olympic",
+    "summary": "Vertical dip-drive from the front rack, push under and lock out overhead.",
+    "setup": [
+      "Bar in the front rack, feet hip-width.",
+      "Dip straight down, drive up, push under to locked arms.",
+      "Stand tall, then return the bar to the rack."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "shoulders",
+      "triceps",
+      "quadriceps",
+      "glutes"
+    ]
+  },
+  {
+    "id": "split-jerk",
+    "name": "Split Jerk",
+    "category": "olympic",
+    "summary": "Drive from the rack and split under the bar to a locked-out overhead position.",
+    "setup": [
+      "Bar in the front rack, feet hip-width.",
+      "Dip, drive, split feet and punch the bar to locked arms.",
+      "Recover front foot then back foot, then return the bar."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "shoulders",
+      "triceps",
+      "quadriceps",
+      "glutes"
+    ]
+  },
+  {
+    "id": "split-jerk-catch-hold",
+    "name": "Split Jerk Catch Hold",
+    "category": "olympic",
+    "summary": "Hold the split-jerk receiving position with locked arms and a vertical front shin.",
+    "setup": [
+      "Jerk the bar and freeze in the split.",
+      "Hold: arms locked, front shin vertical, back knee soft."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "shoulders",
+      "triceps",
+      "quadriceps",
+      "glutes",
+      "core"
+    ]
+  },
+  {
+    "id": "sai-sit-up",
+    "name": "Sit-Ups (SAI Protocol)",
+    "category": "sai",
+    "summary": "Maximum bent-knee sit-ups in 60 seconds, per the SAI KIRTI talent battery.",
+    "setup": [
+      "Lie on your back, knees bent about 90°, feet flat and held.",
+      "Cross arms on chest; curl up until elbows touch thighs."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "rectus abdominis",
+      "hip flexors",
+      "obliques"
+    ]
+  },
+  {
+    "id": "sai-partial-curl-up",
+    "name": "Partial Curl-Ups (SAI Protocol)",
+    "category": "sai",
+    "summary": "Maximum correct partial curl-ups in 30 s, lifting only the shoulder blades.",
+    "setup": [
+      "Lie on your back, knees bent about 90°, feet flat.",
+      "Arms straight by your sides, fingertips on the strip.",
+      "Curl up slowly, sliding fingers forward, then lower."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "rectus abdominis",
+      "obliques"
+    ]
+  },
+  {
+    "id": "sai-sit-and-reach",
+    "name": "Sit and Reach (SAI Protocol)",
+    "category": "sai",
+    "summary": "Seated forward reach with straight legs, measuring hamstring and lower-back flexibility. Official score is in cm; Fitzen scores the trunk–hip angle instead.",
+    "setup": [
+      "Sit with legs straight, soles flat against the box.",
+      "Stack hands and reach forward slowly as far as possible.",
+      "Hold the furthest reach steady."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "hamstrings",
+      "erector spinae",
+      "gluteus maximus"
+    ]
+  },
+  {
+    "id": "sai-flamingo-balance",
+    "name": "Flamingo Balance (SAI Protocol)",
+    "category": "sai",
+    "summary": "Single-leg stance holding the other foot behind, measuring static balance. Official score is falls in 60 s (Fit India Fitness Protocol 5–18 y); Fitzen reports time held.",
+    "setup": [
+      "Stand on your preferred leg.",
+      "Bend the other knee and hold that foot behind you.",
+      "Stay tall and still as long as possible."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "ankle stabilisers",
+      "gluteus medius",
+      "core"
+    ]
+  },
+  {
+    "id": "sai-push-up",
+    "name": "Push-Ups (SAI Protocol)",
+    "category": "sai",
+    "summary": "Maximum full push-ups with a rigid body line, per the SAI Khelo India battery. Girls' protocol is knee-down: use Knee Push-Up.",
+    "setup": [
+      "Hands under shoulders, body straight from head to heels.",
+      "Lower until elbows reach 90°, then press to lockout."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "pectoralis major",
+      "triceps",
+      "anterior deltoid",
+      "core"
+    ]
+  },
+  {
+    "id": "sai-medicine-ball-throw",
+    "name": "Seated Medicine Ball Chest Throw (SAI)",
+    "category": "sai",
+    "summary": "Seated two-hand chest pass with back to the wall, measuring upper-body power. Measure distance with a tape; Fitzen scores release form and angle.",
+    "setup": [
+      "Sit with back against a wall, legs straight.",
+      "Hold the ball at chest, elbows out.",
+      "Push it forward and up as far as possible."
+    ],
+    "mode": "event",
+    "muscles": [
+      "pectoralis major",
+      "triceps",
+      "anterior deltoid"
+    ]
+  },
+  {
+    "id": "sai-vertical-jump",
+    "name": "Vertical Jump (SAI Protocol)",
+    "category": "sai",
+    "summary": "Countermovement jump-and-reach from standing, measuring lower-body explosive power. Fitzen gives flight-time height, not reach height, so it is not comparable with SAI norm tables.",
+    "setup": [
+      "Stand tall with feet hip-width apart.",
+      "Dip, swing arms, and jump straight up reaching high.",
+      "Land softly on both feet."
+    ],
+    "mode": "event",
+    "muscles": [
+      "quadriceps",
+      "gluteus maximus",
+      "calves"
+    ]
+  },
+  {
+    "id": "sai-broad-jump",
+    "name": "Standing Broad Jump (SAI Protocol)",
+    "category": "sai",
+    "summary": "Two-foot standing long jump for distance, measuring horizontal explosive power. Measure distance with a tape; Fitzen scores take-off form and angle.",
+    "setup": [
+      "Stand behind the line, feet shoulder-width apart.",
+      "Swing arms back, dip, then jump forward as far as possible.",
+      "Land on both feet without falling back."
+    ],
+    "mode": "event",
+    "muscles": [
+      "quadriceps",
+      "gluteus maximus",
+      "hamstrings",
+      "calves"
+    ]
+  },
+  {
+    "id": "tree-pose",
+    "name": "Tree Pose (Vrikshasana)",
+    "category": "yoga",
+    "summary": "Single-leg balance with the sole placed on the inner standing leg.",
+    "setup": [
+      "Stand on one leg (do both sides).",
+      "Place the other sole on the inner thigh or calf, never the knee.",
+      "Palms together at chest or overhead."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "gluteus medius",
+      "ankle stabilisers",
+      "core"
+    ]
+  },
+  {
+    "id": "warrior-ii",
+    "name": "Warrior II (Virabhadrasana II)",
+    "category": "yoga",
+    "summary": "Wide lunge with front knee bent and arms extended horizontally.",
+    "setup": [
+      "Step feet wide; bend the left knee over the ankle.",
+      "Keep the right leg straight.",
+      "Raise arms to shoulder height, reaching sideways."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "quadriceps",
+      "gluteus medius",
+      "adductors",
+      "deltoids"
+    ]
+  },
+  {
+    "id": "warrior-i",
+    "name": "Warrior I (Virabhadrasana I)",
+    "category": "yoga",
+    "summary": "Front-facing lunge with arms overhead and an upright torso.",
+    "setup": [
+      "Keep the back leg straight behind you (repeat facing the other way).",
+      "Raise both arms overhead."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "quadriceps",
+      "gluteus maximus",
+      "hip flexors",
+      "deltoids"
+    ]
+  },
+  {
+    "id": "chair-pose",
+    "name": "Chair Pose (Utkatasana)",
+    "category": "yoga",
+    "summary": "Seated-back squat hold with arms overhead, building leg endurance.",
+    "setup": [
+      "Stand with feet together or hip-width.",
+      "Sit hips back as if onto a chair.",
+      "Raise arms overhead alongside the ears."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "quadriceps",
+      "gluteus maximus",
+      "erector spinae",
+      "deltoids"
+    ]
+  },
+  {
+    "id": "downward-dog",
+    "name": "Downward-Facing Dog (Adho Mukha Svanasana)",
+    "category": "yoga",
+    "summary": "Inverted V with hips high, legs and arms long, stretching the posterior chain.",
+    "setup": [
+      "Start on hands and knees, hands shoulder-width.",
+      "Lift hips up and back into an inverted V.",
+      "Press heels toward the floor."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "hamstrings",
+      "calves",
+      "deltoids",
+      "latissimus dorsi"
+    ]
+  },
+  {
+    "id": "cobra-pose",
+    "name": "Cobra Pose (Bhujangasana)",
+    "category": "yoga",
+    "summary": "Prone back-bend lifting the chest with legs extended on the floor.",
+    "setup": [
+      "Lie face down, legs straight, tops of feet down.",
+      "Hands under shoulders, elbows close to ribs.",
+      "Press up to lift the chest."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "erector spinae",
+      "gluteus maximus",
+      "abdominals (stretch)"
+    ]
+  },
+  {
+    "id": "triangle-pose",
+    "name": "Triangle Pose (Trikonasana)",
+    "category": "yoga",
+    "summary": "Wide straight-legged stance with a lateral trunk bend and arms in a vertical line.",
+    "setup": [
+      "Step feet wide, legs straight.",
+      "Reach sideways, lowering one hand to shin or floor.",
+      "Extend the other arm straight up."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "obliques",
+      "hamstrings",
+      "adductors",
+      "quadratus lumborum"
+    ]
+  },
+  {
+    "id": "boat-pose",
+    "name": "Boat Pose (Navasana)",
+    "category": "yoga",
+    "summary": "Seated V-balance on the sit bones with legs raised and arms reaching forward.",
+    "setup": [
+      "Sit, lean back slightly, lift feet off the floor.",
+      "Straighten legs toward a V shape.",
+      "Reach arms forward parallel to the floor."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "rectus abdominis",
+      "hip flexors",
+      "obliques"
+    ]
+  },
+  {
+    "id": "bridge-pose",
+    "name": "Bridge Pose (Setu Bandha Sarvangasana)",
+    "category": "yoga",
+    "summary": "Supine hip lift to a straight shoulder-to-knee line with shins vertical.",
+    "setup": [
+      "Lie on your back, knees bent, feet hip-width.",
+      "Press through heels and lift the hips.",
+      "Hold a straight line from shoulders to knees."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "gluteus maximus",
+      "hamstrings",
+      "erector spinae"
+    ]
+  },
+  {
+    "id": "mountain-pose",
+    "name": "Mountain Pose / Posture Check (Tadasana)",
+    "category": "yoga",
+    "summary": "Tall symmetric standing posture used as a frontal alignment check.",
+    "setup": [
+      "Stand with feet together or hip-width.",
+      "Arms by your sides, weight even on both feet.",
+      "Stand tall and breathe steadily."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "postural muscles",
+      "core",
+      "gluteus medius"
+    ]
+  },
+  {
+    "id": "deep-squat-hold",
+    "name": "Deep Squat Hold",
+    "category": "mobility",
+    "summary": "Full-depth resting squat with heels down, testing hip and ankle mobility.",
+    "setup": [
+      "Feet shoulder-width, toes slightly out.",
+      "Sink as low as possible, heels flat.",
+      "Keep chest lifted and hold."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "hip adductors",
+      "gluteus maximus",
+      "calves",
+      "ankles"
+    ]
+  },
+  {
+    "id": "overhead-reach-test",
+    "name": "Overhead Reach (Shoulder Flexion Test)",
+    "category": "mobility",
+    "summary": "Standing arms-overhead reach measuring shoulder flexion without back arching.",
+    "setup": [
+      "Stand tall, feet hip-width, ribs down.",
+      "Raise straight arms as high overhead as possible."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "latissimus dorsi",
+      "deltoids",
+      "thoracic extensors"
+    ]
+  },
+  {
+    "id": "hip-hinge-drill",
+    "name": "Hip Hinge Drill",
+    "category": "mobility",
+    "summary": "Bodyweight hip hinge pattern drill: hips back, soft knees, vertical shins.",
+    "setup": [
+      "Stand tall, feet hip-width, knees soft.",
+      "Push hips back, torso tips forward, back flat.",
+      "Squeeze glutes to return upright."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "hamstrings",
+      "gluteus maximus",
+      "erector spinae"
+    ]
+  },
+  {
+    "id": "standing-toe-touch",
+    "name": "Standing Hamstring Toe-Touch Hold",
+    "category": "mobility",
+    "summary": "Straight-legged standing forward fold reaching toward the toes.",
+    "setup": [
+      "Stand with feet together, legs straight.",
+      "Fold forward from the hips, reaching for toes.",
+      "Relax the neck and hold."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "hamstrings",
+      "calves",
+      "erector spinae"
+    ]
+  },
+  {
+    "id": "knee-to-wall",
+    "name": "Knee-to-Wall Ankle Dorsiflexion",
+    "category": "mobility",
+    "summary": "Lunge stance driving the front knee toward a wall with the heel down, testing ankle dorsiflexion.",
+    "setup": [
+      "Drive the front knee forward over the toes.",
+      "Keep the front heel flat and hold."
+    ],
+    "mode": "hold",
+    "muscles": [
+      "soleus",
+      "gastrocnemius",
+      "ankle joint"
+    ]
+  },
+  {
+    "id": "arm-circles",
+    "name": "Arm Circles",
+    "category": "mobility",
+    "summary": "Large straight-arm circles through full shoulder flexion as a warm-up.",
+    "setup": [
+      "Stand tall, feet hip-width, arms by your sides.",
+      "Sweep straight arms forward, up, back and down."
+    ],
+    "mode": "reps",
+    "muscles": [
+      "deltoids",
+      "rotator cuff",
+      "trapezius"
+    ]
+  }
+]
