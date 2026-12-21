@@ -68,7 +68,7 @@
   .pf-copy p {max-width:44vw}
 }
 @media(max-width:760px){
-  .pf header {height:70px;gap:8px;padding-top:env(safe-area-inset-top)}
+  .pf header {height:calc(70px + env(safe-area-inset-top));gap:8px;padding-top:env(safe-area-inset-top)}
   .pf header .pf-button {background:#141c24;color:white}
 .pf-brand {font-size:24px;gap:6px}
   .pf-brand img {width:28px;height:28px}
