@@ -4,7 +4,6 @@ import { EXERCISES, exerciseById } from '@fitzen/engines';
 import { ExerciseArt, FigureArt } from '../app/Figure';
 import { getHistory, measureOf, type SavedSession } from '../app/store';
 import { deleteWellnessRecord, getWellnessRecords, saveWellnessRecord, subscribeWellness, validateWellness, wellnessToday, type WellnessInput, type WellnessRecord } from '../app/wellnessStore';
-import { CUSTOMIZE_EVENT } from './XShell';
 import { Card, CardHead, Dialog, Icon, MetricTile, MiniChart, PageHead, Stat, toast, useExplore, type Tone } from './ui';
 import { METRICS, dayStart, fmt, longDate, pointsFor, realSeries, setSampleMode, shortDate, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
 import { changeText, energyOn, sameDay, weekCompare } from './homeMath';
@@ -53,11 +52,7 @@ export default function Home() {
   const [saved, setSaved] = useState(loadLayout);
   const [draft, setDraft] = useState<Layout | null>(null);
   const [summary, setSummary] = useState(false);
-  useEffect(() => {
-    const on = () => setDraft((d) => d ?? loadLayout());
-    window.addEventListener(CUSTOMIZE_EVENT, on);
-    return () => window.removeEventListener(CUSTOMIZE_EVENT, on);
-  }, []);
+  const [showToday, setShowToday] = useState(false);
 
   const layout = draft ?? saved;
   const visible = layout.order.filter((id) => !layout.removed.includes(id));
@@ -97,7 +92,15 @@ export default function Home() {
 
   return <>
     <PageHead title="Home" hidden />
-    {!draft && <Today />}
+    {!draft && <>
+      <div className="x-signal-tools">
+        <span>Your signals <small>· {visible.length} of {layout.order.length}</small></span>
+        <button className="x-chip" aria-label="Customize your dashboard" onClick={() => setDraft(loadLayout())}><Icon name="pencil" />Edit Home</button>
+        <button className="x-chip" aria-expanded={showToday} onClick={() => setShowToday(!showToday)}>Today {showToday ? '−' : '+'}</button>
+        <Link className="x-btn small" to="/guided"><Icon name="camera" />Start assessment</Link>
+      </div>
+      {showToday && <Today />}
+    </>}
     {draft && <div className="x-home-editbar" role="region" aria-label="Customize your dashboard">
       <span>Move or remove tiles. Colours stay with each position.</span>
       {draft.removed.length > 0 && <button className="x-text-button" onClick={() => setDraft({ ...draft, removed: [] })}>Restore {draft.removed.length} removed</button>}
@@ -149,7 +152,6 @@ function EstimateTile({ week, tone, className, children }: { week: (Reading | nu
 function GetStarted({ className, children }: { className: string; children: ReactNode }) {
   return <Card tone="dark" className={`${className} x-home-start`}>
     <CardHead title="Get started" />
-    <p>Three steps to fill your dashboard with your own data.</p>
     <ol className="x-home-steps">
       <li><Link to="/integrations"><b>1</b>Import from your wearable</Link></li>
       <li><Link to="/journal"><b>2</b>Write your first check-in</Link></li>

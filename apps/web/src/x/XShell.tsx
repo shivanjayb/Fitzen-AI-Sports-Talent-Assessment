@@ -38,7 +38,6 @@ const TABS: Array<{ to: string; label: string; icon: IconName; match: RegExp }> 
 ];
 
 /** Home listens for this to enter dashboard edit mode. */
-export const CUSTOMIZE_EVENT = 'fitzen:customize';
 const stamp = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 export default function XShell() {
@@ -83,10 +82,9 @@ export default function XShell() {
     toast(identity.user ? 'Saved records refreshed. Manage sources to connect a wearable.' : 'Records on this device refreshed. Sign in to sync them.');
   };
   const name = getProfile().name.trim() || identity.user?.email?.split('@')[0] || 'Guest';
-  const isHome = loc.pathname === '/home';
 
   return <div className="x">
-    <div className="x-frame" data-section={HEALTH.test(loc.pathname) ? 'health' : undefined}>
+    <div className="x-frame" data-section={HEALTH.test(loc.pathname) ? 'health' : loc.pathname === '/home' ? 'home' : undefined}>
       <header className="x-topbar">
         <Link to="/home" className="x-brand" aria-label="Fitzen — home" style={{ textDecoration: 'none' }}>
           <img className="x-logo" src="/brand/performance.svg" alt="" width="30" height="30" /><span className="x-brand-name" translate="no">fit<b>zen</b></span>
@@ -106,7 +104,6 @@ export default function XShell() {
             <Icon name="search" />
             <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask Fitzen about any metric…" aria-label="Ask Fitzen about your training and health" autoComplete="off" maxLength={4000} />
           </form>
-          {isHome && <button className="x-icon-btn" aria-label="Customize your dashboard" onClick={() => window.dispatchEvent(new Event(CUSTOMIZE_EVENT))}><Icon name="pencil" /></button>}
           <button className={`x-icon-btn${syncing ? ' is-syncing' : ''}`} aria-label="Refresh data" title={`Records updated ${updated}`} disabled={syncing} onClick={refresh}><Icon name="refresh" /></button>
           <span className="sr-only" role="status">{syncing ? 'Updating your data…' : `Records updated ${updated}`}</span>
           <details ref={menu} className="x-menu">
