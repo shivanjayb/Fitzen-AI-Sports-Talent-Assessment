@@ -1,7 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { exerciseById, EXERCISES } from '@fitzen/engines';
-import { FigureArt } from '../app/Figure';
 import { supabase, useIdentity } from '../lib/supabase';
 import { authDestination, callbackError, passwordAuth, requestSignIn } from '../lib/auth';
 import { Icon, Marker } from './ui';
@@ -11,7 +9,6 @@ import './xeyo.css';
 import './auth.css';
 import './fitzen.css';
 
-const FIGURE = exerciseById('warrior-ii') ?? EXERCISES[0]!;
 
 /** Xeyo-style sign-in: orange portrait card on top, "Welcome back." form below. Accounts are Supabase email + password. */
 export default function XAuth() {
@@ -66,9 +63,8 @@ export default function XAuth() {
   };
 
   return <div className="x x-auth">
-    <header className="x-auth-top"><Link to="/" className="x-brand" style={{ textDecoration: 'none' }}><img className="x-logo" src="/brand/mark-64.png" alt="" width="30" height="30" /><span className="x-brand-name" translate="no">fit<b>zen</b></span></Link></header>
+    <header className="x-auth-top"><Link to="/" className="x-brand" style={{ textDecoration: 'none' }}><img className="x-logo" src="/brand/performance.svg" alt="" width="30" height="30" /><span className="x-brand-name" translate="no">fit<b>zen</b></span></Link></header>
     <section className="x-auth-hero x-tile orange" aria-hidden>
-      <div className="x-auth-figure"><FigureArt def={FIGURE} w={520} h={520} /></div>
       <div className="x-auth-panel">
         <p>A little more clarity.<br />A stronger you.</p>
         <ul><li>Live camera coaching</li><li>Offline video analysis</li><li>Verified reports</li></ul>

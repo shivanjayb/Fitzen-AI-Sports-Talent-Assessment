@@ -1,0 +1,128 @@
+@import '@fontsource-variable/manrope';
+@import '@fontsource/barlow-condensed/latin-800-italic.css';
+
+.x.pf {
+  --fire:#ff641f;
+  --edge:max(6vw, (100vw - 1480px)/2);
+  --rule:1px solid #ffffff24;
+  background:#08090a;color:#fff; min-height:100svh;
+  font:600 14px/1.5 'Manrope Variable',sans-serif;
+}
+.pf a {color:inherit;text-decoration:none;transition:color .2s}
+.pf header,.pf footer,.pf nav,.pf-actions,.pf-brand,.pf .pf-button {display:flex;align-items:center}
+.pf header,.pf footer {padding:0 var(--edge);gap:30px}
+.pf header {justify-content:space-between;height:clamp(74px,6.4vw,100px);border-bottom:var(--rule)}
+.pf-brand {gap:9px;font-size:31px;font-weight:850;letter-spacing:-2px}
+.pf nav {gap:3vw;color:#d1d2d3}
+.pf-actions {gap:24px}
+.pf .pf-button {justify-content:center;gap:14px;background:white;color:#111;border-radius:99px;padding:0 23px;height:45px;font-weight:800;transition:transform .24s,background .24s,box-shadow .24s}
+.pf-button svg {max-width:19px;transition:transform .24s}
+.pf-hero {position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(590px,47vw,860px);padding:5vw var(--edge)}
+.pf-study {position:absolute;z-index:-1;width:min(70%,1260px);right:calc(var(--edge) - 10vw);top:50%;transform:translateY(-48%);mask-image:linear-gradient(90deg,transparent,#000 23%)}
+.pf-study img,.pf-study svg {display:block;width:100%;height:auto}
+.pf-study svg,.pf-study::after {position:absolute;inset:0}
+.pf-study::after {content:'';background:linear-gradient(90deg,#08090a 0%,transparent 31%),linear-gradient(#08090a 0%,transparent 13%,transparent 77%,#08090a 100%)}
+.pf-track {stroke:#ffffffa8;stroke-width:2.5}
+.pf-hero small {position:absolute;bottom:5%;right:var(--edge);font:10px monospace;color:#bebebe;letter-spacing:.13em;text-transform:uppercase}
+.pf-label {display:flex;align-items:center;gap:13px;color:var(--fire);text-transform:uppercase;letter-spacing:.18em;font-size:12px;font-weight:800}
+.pf-label:before {content:'';width:36px;height:3px;background:currentColor;transform:skew(-25deg)}
+.pf h1 {font:italic 800 clamp(88px,9.4vw,166px)/.89 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:-.027em;margin:24px 0 30px -.025em;color:white}
+.pf h1 span {color:var(--fire)}
+.pf-copy p {font-weight:500;line-height:1.65;color:#c2c3c6;font-size:clamp(16px,1.25vw,21px);max-width:min(39vw,46ch);margin:0 0 34px}
+.pf-copy .pf-actions {gap:14px}
+.pf-copy .pf-button {height:56px;padding:0 26px;font-size:15px}
+.pf .primary {background:var(--fire);box-shadow:0 7px 40px #ff541425}
+.pf .demo {background:#ffffff09;border:1px solid #ffffff45;color:white}
+.pf #how {display:grid;grid-template-columns:repeat(3,1fr);padding:36px var(--edge);background:#101113;border-block:var(--rule)}
+.pf article {padding:0 3vw;border-right:var(--rule)}
+.pf article:first-child {padding-left:0}
+.pf article:last-child {padding-right:0;border:0}
+.pf article button {display:flex;align-items:center;gap:18px;width:100%;text-align:left;color:#aaaeb5;font:500 14px/1.55 'Manrope Variable',sans-serif}
+.pf article strong {display:block;font-size:19px;letter-spacing:-.03em;color:white;margin-bottom:3px}
+.pf article svg {width:32px;height:32px;color:var(--fire);flex:none}
+.pf article b {margin-left:auto;font-size:20px;font-weight:400}
+.pf article p {font-weight:500;color:#caccd0;margin:18px 0 0}
+.pf footer {font-size:13px;color:#aaa;padding-block:30px;flex-wrap:wrap}
+.pf footer span {margin-right:auto}
+
+.x .fz-next,.x .x-auth-hero.x-tile {background:linear-gradient(90deg,#090a0c 8%,#090a0ced 44%,#090a0c44),#090a0c url('/brand/sprint.webp') right center / auto 115% no-repeat}
+.x .x-auth-hero.x-tile {background:linear-gradient(0deg,#090a0c 2%,transparent 75%),url('/brand/sprint.webp') 32% center/cover;color:#fff}
+.x .fz-next h1,.x .x-page-head h1,.x .x-auth-form h1 {font-family:'Manrope Variable',sans-serif;letter-spacing:-.05em}
+.x .fz-next .x-btn.ghost {background:#1b1c1ee0}
+.x .x-nav a[aria-current=page],.x .fz-tabs a[aria-current=page] {background:#18191b;color:white}
+.x .x-nav a[aria-current=page] svg,.x .fz-tabs a[aria-current=page] svg {color:#ff732e}
+.x .x-topbar {border-bottom:1px solid #12141712}
+.x .x-btn {border-radius:28px}
+.x .x-card {transition:box-shadow .3s var(--x-ease),transform .3s var(--x-ease)}
+@media(hover:hover) {
+  .pf a:not(.pf-button):hover,.pf article button:hover strong {color:var(--fire)}
+  .pf .pf-button:hover {transform:translateY(-3px);box-shadow:0 8px 30px #ffffff20}
+  .pf .primary:hover {background:#ff803c;box-shadow:0 10px 40px #ff601842}
+  .pf-button:hover svg {transform:translateX(3px)}
+}
+@media(max-width:1000px){
+  .pf nav {display:none}
+  .pf #how {padding-block:24px}
+  .pf article {padding-inline:2vw}
+  .pf article button {gap:10px;font-size:12px}
+  .pf article strong {font-size:16px}
+  .pf-study {width:78%;right:-18%}
+  .pf-copy p {max-width:44vw}
+}
+@media(max-width:760px){
+  .pf header {height:70px;gap:8px;padding-top:env(safe-area-inset-top)}
+  .pf-brand {font-size:24px;gap:6px}
+  .pf-brand img {width:28px;height:28px}
+  .pf-actions {gap:14px;font-size:13px}
+  .pf header .pf-button {padding:0 15px;height:38px}
+  .pf header .pf-button svg,.pf-hero small {display:none}
+  .pf-hero {padding-top:min(61vw,355px);padding-bottom:40px;min-height:0}
+  .pf-study {width:min(110%,650px);top:0;right:50%;transform:translateX(50%);mask-image:linear-gradient(#000 62%,transparent)}
+  .pf-study::after {background:linear-gradient(#08090a,transparent 14%,transparent 60%,#08090a)}
+  .pf-label {font-size:10px}
+  .pf h1 {font-size:clamp(60px,17.8vw,94px);margin:14px 0 19px}
+  .pf-copy p {max-width:43ch;font-size:15px;margin-bottom:24px}
+  .pf-copy .pf-button {padding:0 4vw;height:49px;gap:8px;font-size:13px}
+  .pf-copy .pf-actions {gap:9px;flex-wrap:wrap}
+  .pf #how {display:block;padding-block:4px}
+  .pf #how article {border:0;padding:20px 0}
+  .pf #how article+article {border-top:var(--rule)}
+  .pf article button {gap:18px;font-size:14px}
+  .pf footer {gap:14px;font-size:12px}
+  .x .fz-next {background-image:linear-gradient(90deg,#090a0cf5,#090a0c99),url('/brand/sprint.webp')}
+}
+@keyframes pf-in {from{opacity:0;transform:translateY(15px)}}
+@keyframes pf-draw {from{stroke-dashoffset:1}}
+@keyframes pf-zoom {from{transform:scale(1.06)}}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-lite]) .pf-copy > *, .pf article p {animation:pf-in .6s var(--x-ease) backwards}
+  .pf-copy > :nth-child(2){animation-delay:.08s!important}
+  .pf-copy > :nth-child(3){animation-delay:.16s!important}
+  .pf-copy > :nth-child(4){animation-delay:.24s!important}
+  html:not([data-lite]) .pf-track {stroke-dasharray:1;animation:pf-draw 1.35s .35s ease both}
+  html:not([data-lite]) .pf-study img {animation:pf-zoom 1.3s var(--x-ease)}
+  html:not([data-lite]) .x .fz-view {animation:pf-in .36s var(--x-ease)}
+  html:not([data-lite]) .x-home-grid > :nth-child(-n+4) {animation:pf-in .45s .1s var(--x-ease) backwards}
+}
+
+.pf .pf-button {white-space:nowrap}
+.pf .pf-button svg {width:17px;height:17px;flex:none}
+.x .x-logo[src$="performance.svg"] {border-radius:0;background:none;box-shadow:none;object-fit:contain}
+.x .x-brand-name b {color:inherit}
+.x .x-auth-panel {justify-content:flex-end;background:linear-gradient(transparent,#050607db);margin:0;box-shadow:none;padding:32px}
+.x .x-auth-panel p {font-weight:700}
+.x .x-auth-panel ul {border-left:3px solid #ff641f}
+.x .x-train-hero>.dark {background:linear-gradient(90deg,#101114 18%,#101114a8),url('/brand/sprint.webp') center/cover}
+.x .x-train-hero>.night {background:repeating-radial-gradient(ellipse at 120% 120%,transparent 0 16px,#ffffff0a 17px 18px),#191a1e}
+.x .x-train-hero .x-caption {color:#e3e3e3}
+@media(min-width:761px) and (max-width:1000px){
+  .pf h1 {font-size:9.9vw}
+  .pf-copy .pf-button {padding:0 16px;gap:8px}
+}
+@media(max-width:370px){
+  .pf .pf-button {font-size:12px;padding:0 11px}
+  .pf .pf-actions {gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .pf *, .x .fz-view,.x .x-card {transition:none!important;animation:none!important}
+}

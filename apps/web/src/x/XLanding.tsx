@@ -1,73 +1,73 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { EXERCISES, exerciseById } from '@fitzen/engines';
-import { FigureArt } from '../app/Figure';
+import { EXERCISES } from '@fitzen/engines';
 import { useIdentity } from '../lib/supabase';
-import { Icon, Marker, type IconName, type Tone } from './ui';
+import { Icon } from './ui';
 import { setSampleMode } from './sample';
 import './xeyo.css';
 import './auth.css';
 import './fitzen.css';
+import './performance.css';
 
-const HERO = exerciseById('back-squat') ?? EXERCISES[0]!;
-const FEATURES: Array<{ title: string; text: string; icon: IconName; tone: Tone }> = [
-  { title: 'Live camera coaching', text: 'Point your phone at yourself. Every rep, angle and hold is measured as you move, with green, amber and red form cues.', icon: 'camera', tone: 'dark' },
-  { title: 'Offline video analysis', text: 'Upload a clip you already have. The same engine reads it on your device; the video never leaves it.', icon: 'upload', tone: 'light' },
-  { title: 'Reports you can trust', text: 'Each session gets a report with rep count, range of motion, tempo and an integrity check for genuine attempts.', icon: 'reports', tone: 'light' },
-  { title: 'Talent assessment', text: 'Jumps, sprints, throws and the SAI battery, compared with age-group norms to surface athletic potential.', icon: 'trophy', tone: 'night' },
-];
+const steps = [
+  ['camera', 'Live coaching', 'See your form as you move.', 'Place your phone so your full body is visible. Fitzen counts reps and gives you feedback on joint angles as you train.'],
+  ['upload', 'Video analysis', 'Review a recording offline.', 'Choose a saved clip from your device. Fitzen analyses it locally, so the video stays with you.'],
+  ['reports', 'Performance reports', 'Track changes over time.', 'Check your range of motion, tempo and rep quality. Compare sessions of the same exercise to see what changed.'],
+] as const;
 
-/** Public landing page in the same Xeyo design language as the app. */
+function MotionStudy() {
+  return <div className="pf-study" aria-hidden="true">
+    <img src="/brand/sprint.webp" width="1536" height="1024" alt="" />
+    <svg viewBox="0 0 1536 1024" fill="none">
+      <path className="pf-track" pathLength="1" d="M1400 485 1180 200 895 244 1080 720 555 820 622 1040" />
+      <path d="M1090 214 A91 91 0 0 0 1236 272" stroke="#ff641e" strokeWidth="3"/>
+      <text x="1125" y="346" fill="white" fontSize="26" fontFamily="monospace">119°</text>
+      {[[1400,485],[1180,200],[895,244],[1080,720],[555,820]].map(([cx,cy]) =>
+        <g key={cx}><circle cx={cx} cy={cy} r="20" stroke="#ff671f" fill="#ff591733" strokeWidth="2"/><circle cx={cx} cy={cy} r="7" fill="white"/></g>)}
+    </svg>
+  </div>;
+}
+
 export default function XLanding() {
   const { user } = useIdentity();
+  const [open, setOpen] = useState<number | null>(null);
   useEffect(() => {
     document.documentElement.classList.add('x-root');
     return () => document.documentElement.classList.remove('x-root');
   }, []);
-  return <div className="x x-land">
-    <header className="x-land-nav">
-      <Link to="/" className="x-brand" style={{ textDecoration: 'none' }}><img className="x-logo" src="/brand/mark-64.png" alt="" width="30" height="30" /><span className="x-brand-name" translate="no">fit<b>zen</b></span></Link>
-      <nav aria-label="Get started">
-        {user ? <Link className="x-btn small" to="/home">Open your dashboard</Link> : <>
-          <Link className="x-btn ghost small x-hide-sm" to="/auth?next=%2Fcoach">For coaches</Link>
-          <Link className="x-btn ghost small" to="/auth">Sign in</Link>
-          <Link className="x-btn small" to="/auth?mode=create">Create account</Link>
-        </>}
+  return <div className="x pf">
+    <header>
+      <Link className="pf-brand" to="/"><img src="/brand/performance.svg" width="36" height="36" alt="" />fitzen</Link>
+      <nav aria-label="Explore">
+        <a href="#how">How it works</a><Link to="/train">Exercises</Link>
+        <Link to={user ? '/coach' : '/auth?next=%2Fcoach'}>For coaches</Link>
       </nav>
+      <div className="pf-actions">{user ? <Link className="pf-button" to="/home">Dashboard <Icon name="arrow"/></Link> :
+        <><Link to="/auth">Sign in</Link><Link className="pf-button" to="/auth?mode=create">Get started <Icon name="arrow"/></Link></>}</div>
     </header>
-
-    <section className="x-land-hero">
-      <div className="x-card x-land-copy">
-        <div>
-          <div className="x-dialog-kicker"><Marker />AI sports talent assessment</div>
-          <h1>Every sport.<br /><em>One coach.</em></h1>
-          <p>Fitzen reads {EXERCISES.length} exercises joint by joint from a single phone camera, counts every rep, and turns each session into a report you can share. Camera processing stays on your device.</p>
-        </div>
-        <div className="x-land-cta">
-          <Link className="x-btn" to={user ? '/train' : '/auth?mode=create'}>{user ? 'Start training' : 'Get started free'}<Icon name="arrow" /></Link>
-          <Link className="x-btn ghost" to="/home" onClick={() => setSampleMode(true)}>Explore the demo</Link>
-        </div>
-      </div>
-      <div className="x-card x-tile orange x-land-stage">
-        <div role="img" aria-label={`Animated demonstration of ${HERO.name}`}><FigureArt def={HERO} frame="mid" w={640} h={640} /></div>
-        <div className="x-auth-panel">
-          <div className="x-land-stats">
-            <div><b>{EXERCISES.length}</b><span>exercises measured</span></div>
-            <div><b>1</b><span>phone camera</span></div>
-            <div><b>0</b><span>videos uploaded</span></div>
+    <main>
+      <section className="pf-hero">
+        <MotionStudy />
+        <div className="pf-copy">
+          <div className="pf-label">AI sports assessment</div>
+          <h1>Train with<br/><span>precision.</span></h1>
+          <p>Turn your phone camera into a personal coach. Check your form, count reps and track progress across {EXERCISES.length} exercises.</p>
+          <div className="pf-actions">
+            <Link className="pf-button primary" to={user ? '/train' : '/auth?mode=create'}>{user ? 'Start training' : 'Get started free'} <Icon name="arrow"/></Link>
+            <Link className="pf-button demo" to="/home" onClick={() => setSampleMode(true)}><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden><path fill="currentColor" d="M2 1L13 8 2 15Z"/></svg>Explore demo</Link>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section className="x-land-grid" aria-label="What Fitzen does">
-      {FEATURES.map((f) => <article key={f.title} className={`x-card x-tile ${f.tone === 'light' ? '' : f.tone}`}>
-        <div className="x-card-head"><Marker /><h2>{f.title}</h2></div>
-        <p>{f.text}</p>
-        <span className="x-land-feature-icon" aria-hidden><Icon name={f.icon} /></span>
-      </article>)}
-    </section>
-
-    <footer className="x-land-foot"><span>© Fitzen · Built for every starting point.</span><span>{!user && <><Link to="/auth?next=%2Fcoach">For coaches</Link> · </>}<Link to="/privacy">Privacy &amp; data</Link></span></footer>
+        <small>Motion analysis · Illustration</small>
+      </section>
+      <section id="how" aria-label="How it works">
+        {steps.map(([icon,title,summary,body],i) => <article key={icon}>
+          <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
+            <Icon name={icon}/><span><strong>{title}</strong>{summary}</span><b aria-hidden>{open === i ? '−' : '+'}</b>
+          </button>
+          {open === i && <p>{body}</p>}
+        </article>)}
+      </section>
+    </main>
+    <footer><span>© Fitzen</span><Link to="/train">Exercises</Link><Link to={user ? '/coach' : '/auth?next=%2Fcoach'}>For coaches</Link><Link to="/privacy">Privacy &amp; data</Link></footer>
   </div>;
 }
