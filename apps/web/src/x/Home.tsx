@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { EXERCISES, exerciseById } from '@fitzen/engines';
-import { ExerciseArt, FigureArt } from '../app/Figure';
+import { ExerciseArt } from '../app/Figure';
 import { getHistory, measureOf, type SavedSession } from '../app/store';
 import { deleteWellnessRecord, getWellnessRecords, saveWellnessRecord, subscribeWellness, validateWellness, wellnessToday, type WellnessInput, type WellnessRecord } from '../app/wellnessStore';
-import { Card, CardHead, Dialog, Icon, MetricTile, MiniChart, PageHead, Stat, toast, useExplore, type Tone } from './ui';
+import { Card, CardHead, Dialog, Icon, MetricTile, MiniChart, Stat, toast, useExplore, type Tone } from './ui';
 import { METRICS, dayStart, fmt, longDate, pointsFor, realSeries, setSampleMode, shortDate, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
 import { changeText, energyOn, sameDay, weekCompare } from './homeMath';
 import { RECOVERY_FORMULA, readiness, recoveryDays, type Reading } from './recovery';
@@ -23,7 +23,6 @@ const MOODS = ['', 'Rough', 'Low', 'Okay', 'Good', 'Great']; // same words as Jo
 const SAMPLE_MOODS = ['Good', 'Low', 'Good', 'Great', 'Okay', 'Good'];
 const SUMMARY = ['rhr', 'spo2', 'hrv', 'sleep', 'recovery', 'resp', 'skin', 'performance', 'efficiency', 'deep', 'rem', 'light', 'awake', 'steps', 'active', 'strain', 'burned', 'hr'];
 const MOVERS = ['hrv', 'rhr', 'sleep', 'deep', 'steps', 'strain', 'resp', 'spo2'];
-const FIGURE = exerciseById('warrior-ii') ?? EXERCISES[0]!; // arms spread wide, like the Vitruvian figure
 
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const daysBack = (n: number) => { const t = dayStart(); return Array.from({ length: n }, (_, i) => new Date(t.getFullYear(), t.getMonth(), t.getDate() - (n - 1 - i))); };
@@ -52,7 +51,6 @@ export default function Home() {
   const [saved, setSaved] = useState(loadLayout);
   const [draft, setDraft] = useState<Layout | null>(null);
   const [summary, setSummary] = useState(false);
-  const [showToday, setShowToday] = useState(false);
 
   const layout = draft ?? saved;
   const visible = layout.order.filter((id) => !layout.removed.includes(id));
@@ -91,17 +89,16 @@ export default function Home() {
   const checkins = records.filter((r) => r.kind === 'journal' && r.date >= weekAgo).length;
 
   return <>
-    <PageHead title="Home" hidden />
     {!draft && <>
+      <Today sessions={sessions} />
       <div className="x-signal-tools">
-        <span>Your signals <small>· {visible.length} of {layout.order.length}</small></span>
+        <h2>Your signals</h2>
+        <Link to="/vitals">All vitals <Icon name="arrow" size={15}/></Link>
         <button className="x-chip" aria-label="Customize your dashboard" onClick={() => setDraft(loadLayout())}><Icon name="pencil" />Edit Home</button>
-        <button className="x-chip" aria-expanded={showToday} onClick={() => setShowToday(!showToday)}>Today {showToday ? '−' : '+'}</button>
-        <Link className="x-btn small" to="/guided"><Icon name="camera" />Start assessment</Link>
       </div>
-      {showToday && <Today />}
     </>}
     {draft && <div className="x-home-editbar" role="region" aria-label="Customize your dashboard">
+      <h1 className="sr-only">Edit Home</h1>
       <span>Move or remove tiles. Colours stay with each position.</span>
       {draft.removed.length > 0 && <button className="x-text-button" onClick={() => setDraft({ ...draft, removed: [] })}>Restore {draft.removed.length} removed</button>}
       <button className="x-chip" onClick={() => setDraft(null)}>Cancel</button>
@@ -180,7 +177,6 @@ function MonthCard({ sample, records, sessions, week }: { sample: boolean; recor
     return vs.text === 'Steady' ? [] : [{ id, vs, size: Math.abs(vs.last - vs.avg) / Math.abs(vs.avg || 1) }];
   }).sort((a, b) => b.size - a.size).slice(0, 2);
   return <Card tone="orange" className="x-home-month">
-    <div className="x-home-figure" aria-hidden><FigureArt def={FIGURE} w={600} h={600} /></div>
     <div className="x-home-panel">
       <h2>{today.toLocaleDateString('en-GB', { month: 'long' })} <span>{today.getFullYear()}</span></h2>
       <ol className="x-home-days">{days.map((d, i) => {

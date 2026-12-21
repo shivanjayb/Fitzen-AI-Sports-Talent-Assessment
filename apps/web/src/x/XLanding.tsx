@@ -49,9 +49,9 @@ export default function XLanding() {
       <section className="pf-hero">
         <MotionStudy />
         <div className="pf-copy">
-          <div className="pf-label">AI sports assessment</div>
-          <h1>Train with<br/><span>precision.</span></h1>
-          <p>Turn your phone camera into a personal coach. Check your form, count reps and track progress across {EXERCISES.length} exercises.</p>
+          <div className="pf-label">Camera-based sports assessment</div>
+          <h1>Every move,<br/><span>measured.</span></h1>
+          <p>Use your camera to count reps, check your form and track progress across {EXERCISES.length} exercises.</p>
           <div className="pf-actions">
             <Link className="pf-button primary" to={user ? '/train' : '/auth?mode=create'}>{user ? 'Start training' : 'Get started free'} <Icon name="arrow"/></Link>
             <Link className="pf-button demo" to="/home" onClick={() => setSampleMode(true)}><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden><path fill="currentColor" d="M2 1L13 8 2 15Z"/></svg>Explore demo</Link>

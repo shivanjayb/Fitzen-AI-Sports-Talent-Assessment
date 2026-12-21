@@ -1,67 +1,97 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { assessEvidence, exerciseById, standardReps, summarizeReport } from '@fitzen/engines';
-import { getHistory, getProfile, isEligibleSession, measureOf, type SavedSession } from '../app/store';
+import { getProfile, isEligibleSession, measureOf, type SavedSession } from '../app/store';
 import { Icon } from './ui';
+import run from './art/run.webp';
+import strength from './art/strength.webp';
+import jump from './art/jump.webp';
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+const features = [
+  { image: run, label: 'Guided assessment', title: 'Full-body check', detail: 'Jump, squat, push-up and plank', action: 'Start assessment', to: '/guided' },
+  { image: strength, label: 'Strength', title: 'Goblet squat', detail: 'Check depth and control with a weight', action: 'View exercise', to: '/exercise/goblet-squat' },
+  { image: jump, label: 'Power', title: 'Vertical jump', detail: 'Measure your countermovement jump', action: 'View exercise', to: '/exercise/countermovement-jump' },
+];
 
-/** Home's first screenful: what to do next, the last real result, and this week's training days. All from saved sessions. */
-export default function Today() {
-  const real = getHistory().filter((s: SavedSession) => s.source !== 'demo').sort((a, b) => b.report.startedAt.localeCompare(a.report.startedAt));
-  const last = real.find(isEligibleSession);
+function Spotlight() {
+  const [index, setIndex] = useState(0);
+  const item = features[index]!;
+  const move = (by: number) => setIndex((i) => (i + by + features.length) % features.length);
+  return <section className="spotlight" data-feature={index} aria-label="Featured assessments" aria-roledescription="carousel">
+    <img key={item.image} src={item.image} alt="" />
+    <div className="spot-copy" key={index} aria-live="polite">
+      <span><Icon name="flag" size={15} />{item.label}</span>
+      <h2>{item.title}</h2>
+      <p>{item.detail}</p>
+      <Link to={item.to}><Icon name="play" size={17} />{item.action}</Link>
+    </div>
+    <div className="spot-controls">
+      <button type="button" onClick={() => move(-1)} aria-label="Previous assessment"><Icon name="back" size={18}/></button>
+      <span>{index + 1} / {features.length}</span>
+      <button type="button" onClick={() => move(1)} aria-label="Next assessment"><Icon name="chevron" size={18}/></button>
+    </div>
+  </section>;
+}
+
+function TrainingWeek({ sessions, now }: { sessions: SavedSession[]; now: Date }) {
+  const [selection, select] = useState(6);
+  const days = Array.from({ length: 7 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + i - 6));
+  const trained = new Set(sessions.map(s => dayKey(new Date(s.report.startedAt))));
+  const count = days.filter(d => trained.has(dayKey(d))).length;
+  const selected = days[selection]!;
+  const result = sessions.find(s => dayKey(new Date(s.report.startedAt)) === dayKey(selected));
+  let streak = 0;
+  for (const d = new Date(trained.has(dayKey(now)) ? now : days[5]!); trained.has(dayKey(d)); d.setDate(d.getDate() - 1)) streak++;
+
+  return <section className="training-week" aria-label="Training in the last seven days">
+    <header><h2>Weekly activity</h2><Link to="/progress" aria-label="View progress"><Icon name="arrow" size={18}/></Link></header>
+    <div className="goal-line">
+      <div className="week-dial">
+        <svg viewBox="0 0 120 120" fill="none" strokeWidth="9" aria-hidden>
+          <defs><linearGradient id="week-glow" x2="1" y2="1"><stop stopColor="#ff722f"/><stop offset="1" stopColor="#ffc373"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="52" stroke="#e4e7ea" pathLength="90" strokeDasharray="2.4 .6"/>
+          <circle className="week-arc" cx="60" cy="60" r="52" stroke="url(#week-glow)" pathLength="3" strokeDasharray={`${Math.min(count,3)} 3`} transform="rotate(-90 60 60)" />
+        </svg>
+        <span>{count}<small>/3</small></span>
+      </div>
+      <div><b>Training days</b><p>{count >= 3 ? 'Weekly goal reached' : count ? 'Keep building your week' : 'Start with one session'}</p>
+        <span><Icon name="vitals" size={15}/>{streak} day streak</span>
+      </div>
+    </div>
+    <div className="day-picker">{days.map((d,i) => <button type="button" key={dayKey(d)} aria-pressed={selection === i} onClick={() => select(i)}
+      aria-label={d.toLocaleDateString(undefined,{dateStyle:'full'}) + (trained.has(dayKey(d)) ? ', trained' : '')} data-trained={trained.has(dayKey(d))}>
+      {d.toLocaleDateString(undefined, { weekday: 'narrow' })}<b>{d.getDate()}</b>
+    </button>)}</div>
+    <footer aria-live="polite">{result ? <Link to={`/results/${result.id}`}>{result.report.name} <Icon name="arrow" size={14}/></Link>
+      : <span>{selection === 6 ? 'No measured session today' : 'No measured session on ' + selected.toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span>}
+      <Link to="/history">History</Link></footer>
+  </section>;
+}
+
+export default function Today({ sessions }: { sessions: SavedSession[] }) {
+  const real = sessions.filter(isEligibleSession);
+  const last = real[0];
   const ex = last ? exerciseById(last.report.exerciseId) : undefined;
   const evidence = last ? assessEvidence(ex, last.report, last.view) : null;
   const summary = last && evidence ? summarizeReport(ex, last.report, evidence) : null;
   const m = last ? measureOf(last.report) : null;
   const value = m ? (m.metric === 'reps' ? standardReps(last!.report) ?? m.value : m.value) : null;
   const name = getProfile().name.trim().split(' ')[0];
-  const hour = new Date().getHours();
-  const trained = new Set(real.map((s) => dayKey(new Date(s.report.startedAt))));
   const now = new Date();
-  // Consecutive training days ending today, or yesterday if today is not done yet.
-  let streak = 0;
-  for (let d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (trained.has(dayKey(now)) ? 0 : 1)); trained.has(dayKey(d)); d.setDate(d.getDate() - 1)) streak++;
-  const week = Array.from({ length: 7 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - i)));
-
-  return <section className="fz-today" aria-label="Today">
-    <div className="fz-next">
-      <span className="fz-today-date" style={{ color: '#c9c6be' }}>{now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-      <h1>{hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}{name ? `, ${name}` : ''}</h1>
-      {summary && last
-        ? <p>{summary.focus ? <>Last time on {last.report.name}: <b style={{ color: '#fff' }}>{summary.focus.title.toLowerCase()}</b>. Retest it today under the same setup.</> : <>Your last {last.report.name} held up well. Add a little and retest.</>}</p>
-        : <p>Prop your phone, step back, and get your first measured result. It takes about two minutes and needs no equipment.</p>}
-      <div className="fz-actions">
-        {last && ex ? <Link className="x-btn accent" to={`/exercise/${ex.id}`}><Icon name="camera" />Retest {ex.name}</Link>
-          : <Link className="x-btn accent" to="/guided"><Icon name="camera" />Start guided assessment</Link>}
-        <Link className="x-btn ghost" to="/train">Browse movements</Link>
-        <Link className="x-btn ghost" to="/history">My history</Link>
-        <Link className="x-btn ghost" to="/compete">Leaderboards</Link>
-      </div>
-    </div>
-    {last && m && value !== null
-      ? <Link className="fz-last" to={`/results/${last.id}`} aria-label={`Open your last report: ${last.report.name}`}>
-        <span className="fz-today-date">Last result · {new Date(last.report.startedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
-        <b style={{ fontSize: 17, fontWeight: 650 }}>{last.report.name}</b>
-        <span className="fz-row"><span className="fz-num">{Number(value.toFixed(1))}</span><small>{m.unit} · form {last.report.formScore}/100</small></span>
-        {evidence && <span className={`rx-badge ev-${evidence.level}`} style={{ alignSelf: 'flex-start' }}>{evidence.level === 'strong' ? 'Strong evidence' : 'Limited evidence'}</span>}
-        <WeekStrip week={week} trained={trained} streak={streak} />
-      </Link>
-      : <div className="fz-last">
-        <span className="fz-today-date">This week</span>
-        <b style={{ fontSize: 17, fontWeight: 650 }}>No measured result yet</b>
-        <small>Your latest result, its evidence quality and your training days will show here after your first attempt.</small>
-        <WeekStrip week={week} trained={trained} streak={streak} />
-      </div>}
-  </section>;
-}
-
-function WeekStrip({ week, trained, streak }: { week: Date[]; trained: Set<string>; streak: number }) {
-  const count = week.filter((d) => trained.has(dayKey(d))).length;
-  const doneToday = trained.has(dayKey(week[6]!));
+  const hour = now.getHours();
   return <>
-    <div className="fz-streak"><span className="fz-num">{streak}</span><span><b>{streak === 1 ? 'day streak' : 'day streak'}</b><small>{streak === 0 ? 'Train today to start one' : doneToday ? 'Today is done. Come back tomorrow.' : 'Train today to keep it going'}</small></span></div>
-    <div className="fz-week" role="img" aria-label={`Trained on ${count} of the last 7 days`}>
-      {week.map((d, i) => <span key={i}><i className={`${trained.has(dayKey(d)) ? 'on' : ''}${i === 6 ? ' today' : ''}`} />{d.toLocaleDateString(undefined, { weekday: 'narrow' })}</span>)}
+    <div className="day-intro">
+      <div><span>{now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</span>
+      <h1>Good {hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'}{name && <>, <em>{name}</em></>}</h1></div>
+      <div><Link to="/compete" aria-label="Leaderboards"><Icon name="trophy" size={18}/><span>Leaderboards</span></Link>
+        <Link to="/train" aria-label="Browse movements"><Icon name="train" size={18}/><span>Browse movements</span></Link></div>
     </div>
+    <div className="day-layout"><Spotlight/><TrainingWeek sessions={real} now={now}/></div>
+    {last && ex && m && value !== null && <div className="last-check">
+      <Link to={`/results/${last.id}`}><Icon name="reports" size={20}/><span>Last result · {last.report.name}<b>{Number(value.toFixed(1))} {m.unit} · Form {last.report.formScore}/100</b></span></Link>
+      <span>{evidence?.level === 'strong' ? 'Strong evidence' : 'Limited evidence'}{summary?.focus && <> · {summary.focus.title}</>}</span>
+      <Link to={`/exercise/${ex.id}`}>Retest <Icon name="arrow" size={16}/></Link>
+    </div>}
   </>;
 }

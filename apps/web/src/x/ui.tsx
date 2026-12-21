@@ -1,4 +1,3 @@
-import { Contour } from '../x/Contour';
 import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -90,7 +89,7 @@ export function MiniChart({ points, kind, tone = 'light', digits = 0, lastLabel 
   return <div className="x-mini">
     <div className="x-mini-plot">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`${label}, last ${n} days`}>
-        {kind === 'bars' ? vals.map((v, i) => <rect key={i} x={xs[i]! - 2} width={4} y={y(v)} height={100 - y(v)}
+        {kind === 'bars' ? vals.map((v, i) => <rect key={i} rx="1.8" x={xs[i]! - 2} width={4} y={y(v)} height={100 - y(v)}
           fill={i === n - 1 ? 'var(--x-accent)' : darkish ? '#ffffff2e' : 'var(--x-line-strong)'} />)
           : <polyline points={vals.map((v, i) => `${xs[i]},${y(v)}`).join(' ')} fill="none" stroke={tone === 'pulse' ? '#fff' : darkish ? 'var(--x-on-dark)' : 'var(--x-ink)'}
             strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />}
@@ -246,4 +245,4 @@ export function MetricTile({ id, tone = 'light', group, lastLabel, className, st
 /** Section heading row: h1 + optional subtitle on the left, actions on the right. */
 export const PageHead = ({ title, subtitle, children, hidden }: { title: string; subtitle?: ReactNode; children?: ReactNode; hidden?: boolean }) => hidden
   ? <h1 className="sr-only">{title}</h1>
-  : <header className="x-page-head"><Contour /><div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{children && <div className="x-page-actions">{children}</div>}</header>;
+  : <header className="x-page-head"><div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{children && <div className="x-page-actions">{children}</div>}</header>;

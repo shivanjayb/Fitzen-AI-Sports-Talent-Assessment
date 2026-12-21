@@ -1,0 +1,266 @@
+/* Shared navigation and editorial photography */
+@media screen {
+  .x .x-frame {
+    --x-radius-card:24px;
+    --x-gap:16px;
+    --x-glass:linear-gradient(145deg,#fffffff5,#ffffffde);
+    --x-glass-edge:inset 0 0 0 1px #101d2907,0 3px 8px #15192203,0 14px 36px -23px #20314329;
+    --x-line:#e5e6e8;
+    --x-well:#f0f1f3;
+    --x-ink:#161b21;
+    --x-ink-2:#414954;
+    --x-ink-3:#626a72;
+    --gutter:max(28px,calc((100vw - 1490px)/2));
+    font-family:var(--pf-font);
+    padding-inline:var(--gutter);
+    background:radial-gradient(ellipse at 12% 0,#ffeadb,transparent 41%),radial-gradient(ellipse at top right,#dfe8f4,transparent 55%),#f5f5f4;
+    background-attachment:fixed;
+  }
+  .x .x-frame .x-topbar {
+    margin-inline:calc(-1 * var(--gutter));padding-inline:var(--gutter);
+    padding-block:16px;margin-bottom:12px;border:0;gap:24px;
+    background:linear-gradient(#f8f7f571,#f8f7f53b);box-shadow:none;
+  }
+  .x .x-frame .x-brand {gap:5px}
+  .x .x-frame .x-brand-name {display:inline;font:800 25px var(--pf-font);letter-spacing:-.07em}
+  .x .x-frame .x-brand-name b {font-weight:800}
+  .x .x-frame .x-nav,.x .x-frame .x-ask,.x .x-frame .x-topbar .x-icon-btn {
+    background:#ffffffc7;box-shadow:0 1px 6px #27334307,inset 0 0 0 1px #fff;
+  }
+  .x .x-frame .x-nav {mask-image:none;flex-shrink:0}
+  .x .x-frame .x-nav a {font:650 13px var(--pf-font);padding:0 16px;gap:8px}
+  .x .x-frame .x-nav a[aria-current=page] {background:#15191e;color:white}
+  .x .x-frame .x-nav a[aria-current=page] svg {color:#ff9159}
+  .x .x-frame .x-topbar-end {gap:8px;flex:1 1 auto}
+  .x .x-frame .x-ask {max-width:245px;min-width:44px}
+  .x .x-frame .x-ask input {font-family:var(--pf-font)}
+  .health-links {display:flex;gap:6px;overflow:auto;scrollbar-width:none;padding:4px;margin-bottom:20px}
+  .health-links a,.day-intro a,.x-signal-tools a {
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;
+    font:650 13px var(--pf-font);color:#343c44;white-space:nowrap;
+  }
+  .health-links a,.day-intro a {background:#ffffffc4;border-radius:40px;min-height:40px;padding:0 16px;box-shadow:var(--x-glass-edge)}
+  .health-links a[aria-current=page] {background:#203347;color:#fff}
+  .day-intro,.day-intro>div+div,.training-week header,.training-week footer,.last-check,.last-check a,.goal-line,.spot-controls {
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .day-intro {margin:4px 0 22px}
+  .day-intro>div:first-child {min-width:0}
+  .day-intro>div:first-child>span {font-size:13px;font-weight:550;color:var(--x-ink-2)}
+  .day-intro h1 {font:650 clamp(30px,3vw,48px)/1.15 var(--pf-font);letter-spacing:-.055em;margin:5px 0 0;overflow-wrap:anywhere}
+  .day-intro em {font-style:normal;font-weight:450}
+  .day-intro a:last-child {color:white;background:#171c20}
+  .day-layout {display:grid;grid-template-columns:minmax(0,2.12fr) minmax(345px,1fr);gap:var(--x-gap)}
+  .spotlight,.training-week,.last-check {border-radius:var(--x-radius-card);box-shadow:var(--x-glass-edge);min-width:0}
+  .spotlight {
+    position:relative;isolation:isolate;overflow:hidden;background:#233950;color:white;
+    min-height:clamp(318px,24vw,392px);display:flex;align-items:center;
+    --inset:clamp(26px,3vw,52px);padding:var(--inset);
+  }
+  .spotlight img,.spotlight:after {position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:64% 20%}
+  .spotlight[data-feature="1"] img,.spotlight[data-feature="2"] img {left:auto;width:69%;object-position:center 27%;transform:scaleX(-1);mask-image:linear-gradient(-90deg,transparent,#000 43%)}
+  .spotlight:after {content:'';z-index:-1;background:linear-gradient(95deg,#071425a6 0%,#11233450 42%,transparent 74%),linear-gradient(0deg,#0817294d,transparent 55%)}
+  .spot-copy {max-width:64%}
+  .spot-copy>span,.spot-copy a,.spot-controls,.spot-controls button,.training-week header a,.goal-line div+div span {
+    display:inline-flex;justify-content:center;align-items:center;gap:8px;border-radius:50px;
+  }
+  .spot-copy>span,.spot-controls {font:600 12px var(--pf-font);background:#1724314d;border:1px solid #fff5;backdrop-filter:blur(16px)}
+  .spot-copy>span {padding:8px 14px}
+  .spot-copy h2 {font:600 clamp(34px,3.7vw,62px)/1.1 var(--pf-font);letter-spacing:-.065em;margin:20px 0 9px;text-wrap:balance;color:white}
+  .spot-copy p {color:#f0f4fa;font:500 clamp(14px,1.1vw,17px)/1.45 var(--pf-font);text-wrap:balance}
+  .spot-copy a {margin-top:28px;padding:0 23px;height:49px;background:white;color:#142133;font:750 14px var(--pf-font);text-decoration:none}
+  .spot-copy a svg {fill:#fc6926;stroke:#fc6926}
+  .spot-controls {position:absolute;bottom:22px;right:22px;gap:0;color:white;font-variant-numeric:tabular-nums}
+  .spot-controls button {width:42px;height:42px;color:white}
+  .training-week {display:flex;flex-direction:column;justify-content:space-between;gap:11px;padding:22px 24px;background:var(--x-glass)}
+  .training-week h2 {font:730 19px var(--pf-font);letter-spacing:-.04em}
+  .training-week header a {width:34px;height:34px;background:#f1f2f3;color:#13191f}
+  .goal-line {justify-content:center;gap:clamp(18px,2vw,36px)}
+  .week-dial {position:relative;display:grid;place-items:center;width:clamp(108px,9.4vw,154px);aspect-ratio:1;flex:none}
+  .week-dial svg {width:100%;position:absolute;inset:0}
+  .week-dial span {font:650 37px var(--pf-font);letter-spacing:-.07em}
+  .week-dial small {font-size:17px;color:#757c84;letter-spacing:-.03em;font-weight:500}
+  .goal-line b {font:700 17px var(--pf-font);letter-spacing:-.04em}
+  .goal-line p {font-size:13px;color:#575f69;margin:4px 0 10px}
+  .goal-line div+div span {background:#ffede3;padding:5px 10px;color:#963a12;font:650 12px var(--pf-font)}
+  .day-picker {display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .day-picker button {position:relative;display:grid;justify-items:center;gap:3px;background:#f3f4f5;color:#5c636d;border-radius:17px;padding:8px 0 11px;font:600 11px var(--pf-font)}
+  .day-picker b {font-size:14px;color:#14191e}
+  .day-picker button[data-trained=true]:after {content:'';position:absolute;bottom:4px;background:#fd7c36;border-radius:100%;width:5px;height:5px}
+  .day-picker button[aria-pressed=true] {background:#17202c;color:#ffffffc9}
+  .day-picker button[aria-pressed=true] b {color:white}
+  .training-week footer {font-size:12px;color:var(--x-ink-3)}
+  .training-week footer a {color:#293441;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .training-week footer a:last-child {flex:none}
+  .last-check {margin-top:14px;padding:14px 22px;background:#fffc;flex-wrap:wrap;font-size:13px}
+  .last-check a {text-decoration:none;color:inherit}
+  .last-check a:last-child {background:#182330;padding:10px 16px;border-radius:30px;color:white}
+  .last-check b {display:block}
+  .x .x-signal-tools {display:flex;align-items:center;flex-wrap:wrap;margin:28px 0 15px;gap:18px}
+  .x .x-signal-tools h2 {font:660 24px var(--pf-font);letter-spacing:-.05em;margin-right:auto}
+  .x .x-signal-tools .x-chip svg {width:15px;height:15px}
+  .x .x-signal-tools .x-chip {display:flex;align-items:center;gap:6px;min-height:38px;background:white;padding:0 15px;font:630 13px var(--pf-font)}
+  .x .x-home-grid .x-home-month.orange {
+    background:linear-gradient(0deg,#122435cc 5%,transparent 78%),url('./art/jump.webp') center top/cover;
+  }
+  .x .x-home-grid .x-home-panel {background:#0c1d2f59;border:1px solid #ffffff2b;box-shadow:none}
+  .x .x-home-grid .x-home-panel h2 {font:550 24px var(--pf-font);letter-spacing:-.045em}
+  .x .fz-view .x-card.x-tile.x-sleep-hero,.x .x-home-grid .x-home-sleep.night {
+    background:linear-gradient(110deg,#091626e6,#13254462),url('./art/night.webp') center 32%/cover;
+  }
+  .x .x-nutrition-chat .x-nutrition-conversation {background:linear-gradient(90deg,#21180cdb,#21180c44),url('./art/food.webp') center 50%/cover;border-radius:18px;min-height:170px;padding:18px;color:white}
+  .x .x-nutrition-welcome :is(h3,p) {color:white;text-shadow:0 1px 5px #0008}
+  .x .x-train .x-train-hero>.dark {background:linear-gradient(90deg,#101722e8,#1020334d),url('./art/strength.webp') center 24%/cover}
+  .x .x-train .x-train-hero>.night {background:linear-gradient(90deg,#101722ed,#1020335c),url('./art/jump.webp') center 25%/cover}
+}
+
+@media screen and (max-width:1180px) {
+  .x .x-frame .x-topbar {gap:14px}
+  .x .x-frame .x-nav a {padding-inline:11px}
+  .x .x-frame .x-ask:focus-within {position:absolute;right:var(--gutter);background:#fff;z-index:4}
+  .spotlight {--inset:24px}
+  .spot-copy {max-width:72%}
+  .spot-controls {bottom:15px;right:15px}
+}
+@media screen and (min-width:761px) and (max-width:1020px) {
+  .x .x-frame .x-nav a {gap:0;padding-inline:12px}
+  .x .x-frame .x-nav a svg,.x .x-frame .x-brand-name {display:none}
+  .day-layout {grid-template-columns:minmax(0,1fr) 290px}
+  .training-week {padding:16px}
+  .goal-line {gap:12px}
+  .week-dial {width:94px}
+  .spot-copy {max-width:80%}
+  .spot-controls {bottom:26px;right:12px}
+  .spot-controls span {display:none}
+  .spotlight {align-items:flex-end}
+  .spotlight img {object-position:73% center}
+}
+@media screen and (min-width:761px) and (max-width:890px) {
+  .x .x-frame .x-topbar {gap:8px}
+  .x .x-frame .x-nav a {padding-inline:9px;font-size:12px}
+  .x .x-frame .x-topbar-end {gap:4px}
+  .x .x-frame .x-demo-pill {gap:4px;padding-inline:7px}
+}
+@media screen and (max-width:760px) {
+  .x .x-frame {--gutter:16px;--x-gap:12px;--x-radius-card:22px;padding-top:max(env(safe-area-inset-top),14px)}
+  .x .x-frame .x-topbar {padding-block:10px;margin-bottom:8px;gap:6px;flex-wrap:nowrap}
+  .x .x-frame .x-nav {display:none}
+  .x .x-frame .x-brand-name {font-size:21px}
+  .x .x-frame .x-brand img {width:25px;height:25px}
+  .x .x-frame .x-ask:focus-within {max-width:none;left:var(--gutter)}
+  .x .x-frame .x-topbar-end {gap:5px}
+  .x .x-frame .x-topbar-end .x-demo-pill {padding-inline:8px}
+  .x .x-frame .x-ask,.x .x-frame .x-topbar .x-icon-btn {height:40px;width:40px;min-width:40px}
+  .x .x-frame .x-ask:focus-within {width:auto}
+  .x .x-frame .x-ask {padding-inline:11px}
+  .health-links {margin:0 -16px 14px;padding:4px 16px}
+  .health-links a {font-size:12px;padding-inline:12px}
+  .day-layout {grid-template-columns:minmax(0,1fr)}
+  .day-intro {margin:3px 0 16px}
+  .day-intro h1 {font-size:clamp(23px,6.4vw,32px)}
+  .day-intro>div:first-child>span {font-size:12px}
+  .day-intro a {min-height:38px;width:38px;padding:0}
+  .day-intro a span {display:none}
+  .day-intro>div+div {gap:5px}
+  .spotlight {min-height:clamp(254px,62vw,335px);--inset:20px;align-items:flex-end}
+  .spotlight img {object-position:74% top}
+  .spotlight:after {background:linear-gradient(90deg,#0a1c2e70,transparent 84%),linear-gradient(0deg,#071626b8,transparent 85%)}
+  .spot-copy {max-width:70%}
+  .spot-copy>span {font-size:11px;padding:6px 10px}
+  .spot-copy h2 {font-size:clamp(34px,9vw,46px);margin:14px 0 7px}
+  .spot-copy p {font-size:13px;max-width:24ch}
+  .spot-copy a {font-size:13px;padding:0 16px;margin-top:18px;height:45px}
+  .spot-controls {bottom:20px;right:16px;font-size:11px}
+  .spot-controls button {width:36px}
+  .training-week {padding:17px 18px 15px;gap:10px}
+  .training-week h2 {font-size:17px}
+  .goal-line {justify-content:flex-start;gap:21px}
+  .goal-line p {margin:3px 0 6px}
+  .week-dial {width:90px}
+  .week-dial span {font-size:29px}
+  .day-picker button {padding:6px 0 9px;border-radius:15px}
+  .x .x-signal-tools {gap:10px;margin:20px 0 12px}
+  .x .x-signal-tools h2 {font-size:20px}
+  .x .x-signal-tools .x-chip,.x .x-signal-tools a {flex:none;font-size:12px;gap:4px}
+  .x .x-signal-tools .x-chip {padding:0 11px}
+  .x .x-frame .fz-tabs {
+    left:50%;right:auto;transform:translateX(-50%);width:min(94vw,460px);
+    background:#101821ef;box-shadow:inset 0 1px 1px #ffffff3d,0 10px 26px -8px #0a172867;
+    padding:6px;border-radius:34px;
+  }
+  .x .x-frame .fz-tabs a {color:#d6dee6;font-size:10px;letter-spacing:.01em;border-radius:30px}
+  .x .x-frame .fz-tabs a[aria-current=page] {background:#fff;color:#141922}
+  .x .x-frame .fz-tabs a[aria-current=page] svg {color:#d94a09}
+}
+@media screen and (max-width:380px) {
+  .x .x-frame .x-brand-name {display:none}
+  .spotlight {--inset:16px}
+  .spot-copy {max-width:79%}
+  .spot-controls {bottom:16px;right:12px}
+  .spot-controls span {display:none}
+  .day-intro h1 {font-size:22px}
+  .x .x-signal-tools h2 {font-size:17px}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  html:not([data-lite]) .spotlight img {animation:studio-photo .65s var(--x-ease)}
+  html:not([data-lite]) .spot-copy {animation:studio-rise .47s var(--x-ease)}
+  html:not([data-lite]) .week-arc {animation:studio-goal .95s .15s var(--x-ease) backwards}
+  html:not([data-lite]) .training-week {animation:studio-rise .52s .08s var(--x-ease) backwards}
+  html:not([data-lite]) .x-frame :is(.spot-controls button,.spot-copy a,.day-picker button,.day-intro a,.health-links a) {transition:transform .25s var(--x-ease),background-color .25s,color .25s}
+  .x-frame :is(.spot-controls button,.spot-copy a,.day-picker button,.day-intro a,.health-links a):active {transform:scale(.93)}
+}
+@keyframes studio-photo {from {opacity:.45;scale:1.035}}
+@keyframes studio-rise {from {opacity:0;transform:translateY(12px)}}
+@keyframes studio-goal {from {stroke-dasharray:0 3}}
+@media (hover:hover) {
+  .spot-controls button:hover {background:#ffffff30}
+  .spot-copy a:hover,.day-intro a:hover,.health-links a:hover {background:#ffe3cf;color:#17191f;transform:translateY(-2px)}
+  .day-picker button:not([aria-pressed=true]):hover {background:#fce3d3}
+}
+@media screen {
+  .x .x-frame .fz-view .x-page-head h1 {font-weight:650;font-size:clamp(30px,3vw,44px)}
+  .x .x-frame .x-train .x-train-hero .x-card-head h2 {font-weight:700;font-size:19px}
+  .x .x-frame .x-train .x-train-hero .x-card-head {padding-right:45px}
+  .x .x-train .x-train-hero .x-train-upload {background:linear-gradient(130deg,#ffe8d9,#ffb88f);color:#322116}
+  .x .x-train .x-train-hero .x-train-upload .x-train-lead {color:#482514}
+  .x .x-train-upload .x-train-glyph {background:#ffffff5c}
+  .x .x-train-hero .x-train-select {background:#fff9;color:#321f15;min-height:40px;min-width:110px}
+  .x .x-train-hero .x-train-on-dark,.x .x-train .x-train-hero .night .x-train-lead {color:white!important;text-shadow:0 1px 6px #102236}
+  .x .x-train-hero .x-btn.accent {background:white;color:#142133!important}
+  .x .x-reports .x-reports-grid > :nth-child(2) {background:linear-gradient(145deg,#fff0df,#ffd6c0)}
+  .x .x-reports .x-reports-grid > :nth-child(3) {background:linear-gradient(145deg,#f0f8ff,#d8e8fa)}
+  .x .x-reports .x-reports-grid > :nth-child(4) {background:linear-gradient(135deg,#2b4059,#142334)}
+  .x .x-reports .x-reports-grid .x-stat b {font-weight:550!important}
+  .x .x-reports-row {border-radius:14px}
+  .x .x-reports-row:hover {background:#f2f6fa}
+  .x .x-home-editbar {top:84px}
+}
+@media screen and (max-width:760px) {
+  .x .x-home-editbar {top:68px}
+  .x .x-home-editbar > span {flex-basis:100%}
+}
+@media screen and (min-width:360px) and (max-width:760px) {
+  .x .x-home-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(195px,auto);grid-auto-flow:row}
+  .x .x-home-grid > :not(.x-home-tile), .x .x-home-grid .x-home-start,.x .x-home-grid .is-editing {grid-column:1 / -1}
+  .x .x-home-grid .x-home-month {order:0;min-height:400px}
+  .x .x-home-grid .x-home-tile:not(.is-editing,.x-home-start) {padding:15px 13px}
+  .x .x-home-grid .x-home-tile .x-card-head {gap:6px;flex-wrap:wrap}
+  .x .x-frame .x-home-tile .x-card-head h2 {font-size:14px;flex:1;min-width:60px}
+  .x .x-home-grid .x-home-tile .x-card-head :is(.x-marker,.x-spacer) {display:none}
+  .x .x-home-grid .x-home-tile .x-card-head .x-badge {order:2}
+  .x .x-home-grid .x-home-tile .x-card-head button {margin-left:auto}
+  .x .x-home-grid .x-home-tile .x-empty {font-size:13px;line-height:1.55}
+  .x .x-home-tile .x-btn.ghost {font-size:12px;padding-inline:10px}
+  .x .x-home-tile .x-stat b {font-size:34px}
+  .x .x-home-tile .x-stat {flex-wrap:wrap;gap:3px}
+  .x .x-home-tile .x-home-beat {display:none}
+  .x .x-home-tile .x-legend {flex-wrap:wrap}
+  .x .x-home-tile .x-mini-dates {font-size:10px}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  html:not([data-lite]) .x-mini-plot rect {transform-origin:center bottom;transform-box:fill-box;animation:studio-bars .62s .14s var(--x-ease) backwards}
+  html:not([data-lite]) .x-mini-plot polyline {animation:studio-line .7s .1s var(--x-ease) backwards}
+  html:not([data-lite]) .x-reports-row {transition:background-color .2s}
+}
+@keyframes studio-bars {from {transform:scaleY(0)}}
+@keyframes studio-line {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(-5px)}}

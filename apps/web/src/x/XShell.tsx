@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Assistant from '../app/Assistant';
 import { openAssistant } from '../app/openAssistant';
 import { getProfile, syncHistory } from '../app/store';
@@ -14,30 +14,36 @@ import './xeyo.css';
 import './legacy.css';
 import './fitzen.css';
 import './workspace.css';
+import './studio.css';
 
-const NAV: Array<{ to: string; label: string; icon: IconName; also?: RegExp } | 'sep'> = [
+const HEALTH = /^\/(vitals|body|sleep|nutrition|journal|blood-records|integrations)/;
+const NAV: Array<{ to: string; label: string; icon: IconName; also?: RegExp }> = [
   { to: '/home', label: 'Home', icon: 'home' },
   { to: '/train', label: 'Train', icon: 'train', also: /^\/(app|exercise|search|guided)/ },
-  { to: '/reports', label: 'Reports', icon: 'reports', also: /^\/(history|results|progress|compete)/ },
-  'sep',
+  { to: '/reports', label: 'Reports', icon: 'reports', also: /^\/(history|results|progress)/ },
+  { to: '/vitals', label: 'Health', icon: 'heart', also: HEALTH },
+  { to: '/compete', label: 'Compete', icon: 'trophy' },
+];
+const healthLinks: typeof NAV = [
   { to: '/vitals', label: 'Vitals', icon: 'vitals' },
   { to: '/body', label: 'Body', icon: 'body' },
   { to: '/nutrition', label: 'Nutrition', icon: 'nutrition' },
   { to: '/journal', label: 'Journal', icon: 'journal' },
   { to: '/sleep', label: 'Sleep', icon: 'sleep' },
   { to: '/blood-records', label: 'Blood records', icon: 'labs' },
+  { to: '/integrations', label: 'Sources', icon: 'link' },
 ];
 
-const HEALTH = /^\/(vitals|body|nutrition|journal|sleep|blood-records|integrations)/;
+
 const TABS: Array<{ to: string; label: string; icon: IconName; match: RegExp }> = [
   { to: '/home', label: 'Home', icon: 'home', match: /^\/home/ },
   { to: '/train', label: 'Train', icon: 'train', match: /^\/(train|app|exercise|search|guided)/ },
-  { to: '/reports', label: 'Reports', icon: 'reports', match: /^\/(reports|history|results|progress|compete|messages)/ },
+  { to: '/reports', label: 'Reports', icon: 'reports', match: /^\/(reports|history|results|progress|messages)/ },
   { to: '/vitals', label: 'Health', icon: 'heart', match: HEALTH },
   { to: '/profile', label: 'Profile', icon: 'user', match: /^\/(profile|privacy|coach|admin)/ },
 ];
 
-/** Home listens for this to enter dashboard edit mode. */
+
 const stamp = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 export default function XShell() {
@@ -89,11 +95,10 @@ export default function XShell() {
         <Link to="/home" className="x-brand" aria-label="Fitzen — home" style={{ textDecoration: 'none' }}>
           <img className="x-logo" src="/brand/performance.svg" alt="" width="30" height="30" /><span className="x-brand-name" translate="no">fit<b>zen</b></span>
         </Link>
-        <nav ref={navRef} className="x-nav" aria-label="Sections">
-          {NAV.map((n, k) => n === 'sep' ? <span key={k} className="x-nav-sep" aria-hidden />
-            : <NavLink key={n.to} to={n.to} title={n.label} data-main={k < 3 ? '' : undefined} aria-current={loc.pathname === n.to || n.also?.test(loc.pathname) ? 'page' : undefined}>
-              <Icon name={n.icon} /><span>{n.label}</span>
-            </NavLink>)}
+        <nav className="x-nav" aria-label="Sections">
+          {NAV.map(n => <Link key={n.to} to={n.to} aria-current={loc.pathname === n.to || n.also?.test(loc.pathname) ? 'page' : undefined}>
+            <Icon name={n.icon} /><span>{n.label}</span>
+          </Link>)}
         </nav>
         <div className="x-topbar-end">
           {sample && <span className="x-demo-pill" role="status" title="You’re exploring made-up wellness readings. Your training sessions and reports are real.">
@@ -123,6 +128,11 @@ export default function XShell() {
           </details>
         </div>
       </header>
+      {HEALTH.test(loc.pathname) && <nav className="health-links" ref={navRef} aria-label="Health sections">
+        {healthLinks.map(n => <Link key={n.to} to={n.to} aria-current={loc.pathname === n.to ? 'page' : undefined}>
+          <Icon name={n.icon} size={17}/>{n.label}
+        </Link>)}
+      </nav>}
       <main id="main-content" tabIndex={-1} style={{ outline: 0, flex: 1 }}>
         {!online && <div className="fz-offline" role="status"><i aria-hidden />Offline. Assessments and reports still work on this device; syncing resumes when you reconnect.</div>}
         <ExploreProvider><div key={loc.pathname} className="fz-view" data-screen={loc.pathname.split('/')[1]}><Outlet /></div></ExploreProvider>

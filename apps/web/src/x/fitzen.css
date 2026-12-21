@@ -92,26 +92,6 @@ a.x-card:hover, .x-card[role='button']:hover, .x-train-ex:hover { transform: tra
   .x-card { padding: 18px; }
 }
 
-/* ---- Today (Home) ---- */
-.fz-today { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--x-gap); margin-bottom: var(--x-gap); }
-.fz-today h1 { font-size: clamp(30px, 4.6vw, 46px); line-height: 1; font-weight: 750; font-stretch: 86%; letter-spacing: -.03em; }
-.fz-today-date { font-size: 13px; color: var(--x-ink-3); font-weight: 550; }
-.fz-next { padding: 26px; border-radius: var(--x-radius-card); color: #f6f4ef; background: linear-gradient(165deg, #23262b 0%, #14161a 70%); display: flex; flex-direction: column; gap: 14px; min-height: 230px; position: relative; overflow: hidden; }
-.fz-next::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(closest-side, #f2540c66, #f2540c00); pointer-events: none; }
-.fz-next p { color: #c9c6be; max-width: 46ch; font-size: 15px; }
-.fz-next .fz-actions { margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1; }
-.fz-next .x-btn.ghost { background: #ffffff14; color: #fff !important; box-shadow: inset 0 0 0 1px #ffffff2e; }
-.fz-last { padding: 22px; border-radius: var(--x-radius-card); background: #fff; box-shadow: var(--x-glass-edge); display: flex; flex-direction: column; gap: 6px; text-decoration: none; transition: transform .2s var(--x-ease), box-shadow .2s ease; }
-.fz-last:hover { transform: translateY(-2px); }
-.fz-last .fz-num { font-size: 64px; line-height: .95; }
-.fz-last small { color: var(--x-ink-2); font-size: 13.5px; }
-.fz-last .fz-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.fz-week { display: flex; gap: 6px; margin-top: auto; padding-top: 12px; }
-.fz-week span { flex: 1; text-align: center; font-size: 11px; font-weight: 650; color: var(--x-ink-3); }
-.fz-week i { display: block; height: 34px; border-radius: 10px; background: var(--x-well); margin-bottom: 4px; }
-.fz-week i.on { background: var(--x-accent-fill); }
-.fz-week i.today { box-shadow: inset 0 0 0 2px var(--x-ink); }
-@media (max-width: 900px) { .fz-today { grid-template-columns: 1fr; } .fz-next { min-height: 0; } }
 
 /* ---- exercise preparation ---- */
 .fz-prep { margin: 18px 0; padding: 22px; border-radius: var(--x-radius-card); background: #fff; box-shadow: var(--x-glass-edge); display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: center; }
@@ -149,9 +129,3 @@ a.x-card:hover, .x-card[role='button']:hover, .x-train-ex:hover { transform: tra
   .x-frame[data-section='health'] .x-topbar { flex-wrap: wrap; }
   .x-frame[data-section='health'] .x-nav { order: 3; width: 100%; }
 }
-
-.fz-streak { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 12px; }
-.fz-streak .fz-num { font-size: 44px; line-height: 1; color: var(--x-accent); }
-.fz-streak b { display: block; font-weight: 650; }
-.fz-streak small { color: var(--x-ink-2); font-size: 13px; }
-.fz-streak + .fz-week { margin-top: 0; }

@@ -29,8 +29,8 @@
     color:var(--pf-orange);mask-image:linear-gradient(90deg,transparent,#000 60%);
   }
   .x .fz-view :is(.x-page-head,.page-head) h1 {
-    color:white;font:italic 800 clamp(42px,4.2vw,72px)/1.04 'Barlow Condensed',var(--pf-font);
-    text-transform:uppercase;letter-spacing:-.016em;overflow-wrap:anywhere;margin:0;
+    color:white;font:620 clamp(30px,3.1vw,48px)/1.14 var(--pf-font);
+    letter-spacing:-.05em;overflow-wrap:anywhere;margin:0;
   }
   .x .fz-view :is(.x-page-head,.page-head) :is(p,.subtitle,.back-link) {
     color:#e1e2e5;font:500 14px/1.5 var(--pf-font);letter-spacing:0;
@@ -151,44 +151,17 @@
 
 /* A quieter, card-first workspace for the daily overview and health records. */
 @media screen {
-  .x-frame:is([data-section=home],[data-section=health]) {
-    --x-gap:14px;
-    --x-glass:linear-gradient(145deg,#ffffffed,#ffffffc9);
-    --x-glass-edge:inset 0 0 0 1px #ffffffc9,0 2px 4px #32231705,0 10px 26px -14px #3b332530;
-    --x-radius-card:20px;
-    background:radial-gradient(ellipse at top left,#ffdfc5,transparent 46%),
-      radial-gradient(ellipse at 76% 0%,#e4e2f8,transparent 47%),
-      radial-gradient(ellipse at bottom right,#fcebdc,transparent 43%),#f5f4f2;
-    background-attachment:fixed;
-  }
-  .x-frame[data-section] .x-topbar {border:0;background:transparent;box-shadow:none;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-  .x-frame[data-section] :is(.x-nav,.x-ask,.x-topbar .x-icon-btn) {background:#ffffffc9;box-shadow:var(--x-glass-edge)}
-  .x-frame[data-section] .x-nav a {font-size:13px;font-weight:550}
-  .x-frame[data-section] .x-nav a[aria-current=page] svg {color:white}
-  .x-frame[data-section] .fz-view .x-page-head {padding:0;background:none;color:var(--x-ink);box-shadow:none;border-radius:0;overflow:visible;align-items:flex-end}
-  .x-frame[data-section] .x-page-head .pf-contour {display:none}
-  .x-frame[data-section] .fz-view .x-page-head h1 {font:550 30px/1.16 var(--pf-font);letter-spacing:-.055em;color:inherit;text-transform:none}
-  .x-frame[data-section] .fz-view .x-page-head p {color:var(--x-ink-2)}
-  .x-frame[data-section] .x-page-head .x-btn:not(.ghost), .x-signal-tools .x-btn {background:#181819;color:white!important}
-  .x-frame[data-section] .x-page-head .x-btn.ghost {background:#ffffffda;color:#171718!important;box-shadow:var(--x-glass-edge)}
-  .x-frame[data-section] .fz-view .x-card-head :is(h2,h3) {font-size:16px;font-weight:540}
-  .x-frame[data-section] .x-card-head .x-marker {width:15px;height:15px;transform:none;border-radius:5px;box-shadow:inset 0 1px 3px #ffffff82,0 2px 7px #dc52182b}
+  .x .x-frame .fz-view .x-page-head {padding:0;background:none;color:var(--x-ink);box-shadow:none;border-radius:0;overflow:visible;align-items:flex-end}
+  .x .x-frame .fz-view .x-page-head h1 {font:550 30px/1.16 var(--pf-font);letter-spacing:-.055em;color:inherit;text-transform:none}
+  .x .x-frame .fz-view .x-page-head p {color:var(--x-ink-2)}
+  .x .x-frame .x-page-head .x-btn:not(.ghost) {background:#181819;color:white!important}
+  .x .x-frame .x-page-head .x-btn.ghost {background:#ffffffda;color:#171718!important;box-shadow:var(--x-glass-edge)}
+  .x .x-frame .fz-view .x-card-head :is(h2,h3) {font-size:16px;font-weight:540}
+  .x .x-frame .x-card-head .x-marker {width:15px;height:15px;transform:none;border-radius:5px;box-shadow:inset 0 1px 3px #ffffff82,0 2px 7px #dc52182b}
   .x-frame[data-section] .fz-view .x-stat b {font-weight:500!important}
-  .x-frame[data-section] .x-home-month.orange {background:linear-gradient(145deg,#ffab5a,#df5923)}
-  .x-frame[data-section] .x-home-figure {mix-blend-mode:screen;opacity:.94;filter:grayscale(1) brightness(1.55)}
-  .x-frame[data-section] .x-home-panel {background:#70260642}
   .x-frame[data-section] .x-home-grid .x-tile.pulse {background:linear-gradient(150deg,#ed8582,#bb3e3e)}
-  .x-signal-tools {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font:550 14px var(--pf-font)}
-  .x-signal-tools span {margin-right:auto}
-  .x-signal-tools small {color:var(--x-ink-2);font-size:inherit}
-  .x-signal-tools .x-chip {background:#ffffffd9;display:flex;align-items:center;gap:6px;min-height:36px}
-  .x-signal-tools .x-chip svg {width:15px}
-  .x-signal-tools .x-chip[aria-expanded=true] {background:#28282a;color:white}
-  .x-signal-tools .x-btn:hover,.x-frame[data-section] .x-page-head .x-btn:not(.ghost):hover {background:#39393b}
 }
 @media screen and (max-width:580px) {
-  .x-signal-tools span {width:100%}
-  .x-signal-tools :is(.x-chip,.x-btn.small) {font-size:12px;padding-inline:10px;flex:auto;justify-content:center}
   .x-frame[data-section] .x-home-month {order:0}
 }
 @media screen {

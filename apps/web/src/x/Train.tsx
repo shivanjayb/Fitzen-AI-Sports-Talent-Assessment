@@ -62,7 +62,7 @@ export default function Train() {
   const recent = [...latest].slice(0, 8);
 
   return <div className="x-train">
-    <PageHead title="Train" subtitle="90+ movements, measured by your camera.">
+    <PageHead title="Train" subtitle={`${EXERCISES.length} movements, measured by your camera.`}>
       <Link to="/reports" className="x-btn ghost small"><Icon name="reports" />Reports</Link>
     </PageHead>
 
@@ -71,16 +71,16 @@ export default function Train() {
         <CardHead title="Live session" />
         <span className="x-train-glyph" aria-hidden><Icon name="camera" size={22} /></span>
         <Stat value={EXERCISES.length} unit="movements" />
-        <span className="x-caption">Pick a movement and start. Your camera measures every rep; video stays on this device.</span>
+        <span className="x-caption">Choose a movement to track your reps. Video stays on this device.</span>
         <div className="x-train-actions">
           <button className="x-btn small accent" onClick={() => { search.current?.focus(); search.current?.scrollIntoView({ block: 'center' }); }}>Pick a movement</button>
         </div>
       </Card>
 
-      <section ref={uploadCard} className={`x-card x-tile orange x-train-upload${upload ? ' is-focus' : ''}`} aria-labelledby="x-train-upload-title">
+      <section ref={uploadCard} className={`x-card x-tile x-train-upload${upload ? ' is-focus' : ''}`} aria-labelledby="x-train-upload-title">
         <div className="x-card-head"><span className="x-marker" aria-hidden /><h2 id="x-train-upload-title">Analyse a video</h2></div>
         <span className="x-train-glyph" aria-hidden><Icon name="upload" size={22} /></span>
-        <p className="x-train-lead">Upload a clip you already have and get the same report, worked out offline on this device.</p>
+        <p className="x-train-lead">Choose a recorded clip to get the same report offline on this device.</p>
         <div className="x-train-actions">
           <label className="sr-only" htmlFor="x-train-clip">Movement in the clip</label>
           <select id="x-train-clip" className="x-train-select" value={clipFor} onChange={(e) => setClipFor(e.target.value)} autoFocus={upload}>
