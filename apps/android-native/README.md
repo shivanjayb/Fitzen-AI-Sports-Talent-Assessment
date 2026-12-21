@@ -1,9 +1,38 @@
 # Fitzen Native for Android
 
-Open this folder in Android Studio and select a JDK 21 Gradle runtime. Install Android SDK 36 and use an Android 7.0 or later device. The launcher name is **Fitzen Native** and the application ID is `app.fitzen.nativeandroid`. It can coexist with the Capacitor client.
+Open this folder in Android Studio with JDK 21 and Android SDK 36. The launcher name is **Fitzen Native** and the app ID is `app.fitzen.nativeandroid`. The app targets Android 7.0 and newer. Test on a physical device before distributing it.
 
-The project uses Kotlin and Jetpack Compose. The catalog, exercise photos, dashboard artwork and Manrope font are bundled. No JavaScript runtime, browser, web server, login or network connection is required to use it. The catalog is a snapshot of the 90 Fitzen movements.
+## Camera workflow
 
-Build with `./gradlew :app:assembleDebug`. The local testing APK is in `app/build/outputs/apk/debug/app-debug.apk`. Run device tests with `./gradlew :app:connectedDebugAndroidTest` on a disposable emulator.
+1. Pick a movement on Home or search all 90 in Train. Choose **Start camera assessment**. Camera access is requested on first use.
+2. Face the camera and follow the randomized hand prompts, or skip them for practice. Move into the indicated front or side view. The three-second countdown starts when tracking is ready.
+3. Follow live cues, then finish the set to view the report. Each set ends at two minutes or 3,600 analyzed frames, whichever comes first. Switching away from live capture discards the attempt.
+4. Drag across the angle trace to review a simplified joint animation. Open Reports to compare eligible sets of the same movement and unit. The full-body check tracks the day's jump, squat, push-up and plank.
 
-This first version tracks sets and readings entered by hand. The weekly goal counts distinct local training days over the last seven days. Health bars show the latest ten entries per metric. Data stays in app-private preferences and is removed on uninstall. There is no account sync, camera scoring, Health Connect, coach dashboard or administration yet.
+## Local processing and storage
+
+- The UI is Kotlin and Jetpack Compose. CameraX uses a single analysis worker with keep-only-latest backpressure. The bundled [MediaPipe Pose Landmarker Lite model](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) supplies image and world landmarks.
+- QuickJS evaluates a bundled copy of Fitzen's motion engine. There is no WebView or remote execution. The Android manifest removes network permissions. Node is only needed to update the engine and reference fixtures.
+- The app stores no camera images or video. The report includes a downsampled body-relative joint trace, angles, counts and evidence. Position is normalized independently per frame for display. Use the measured report values for distance and height.
+- Android Keystore authenticates local report files. The app excludes records that fail verification. Manual logs are separate. These checks do not prevent deletion or establish who performed a movement.
+- The gesture prompt, motion plausibility flags and frame quality checks can miss replays and can flag genuine attempts. Practice, disputed and weak results are excluded from comparisons. For rep sets of 15–1,200 frames, the app cross-checks the live result against the existing offline filter. Neither estimator is ground truth.
+- Journal entries, sleep goals and readings are app-private. Uninstalling clears local data. This build does not sync accounts, coach messages, leaderboards or administrative data.
+
+## Development
+
+Build with `./gradlew :app:assembleDebug`. The test APK is in `app/build/outputs/apk/debug/app-debug.apk`. Run `./gradlew :app:connectedDebugAndroidTest` on an emulator with a virtual camera. The camera test grants camera permission to the test app.
+
+After installing workspace dependencies and building the engines package, run these commands from this folder.
+
+- `sh engine/build.sh` regenerates the bundled scoring code from the shared sources.
+- `node engine/fixtures.mjs` regenerates the Android test inputs from the workspace engine.
+- `node engine/parity.mjs` checks the live bridge against the reference implementation for every catalog movement.
+
+Synthetic replay agreement checks implementation consistency. It does not measure real-athlete accuracy. The existing engine tests expose errors with noise, lost frames, visibility and camera position. Validate against independently counted real sets and profile sustained performance on budget phones before using this for official results.
+
+## Release checks still open
+
+- Repeat the portrait curl and push jerk tests with athlete footage and independent rep labels. In the 24 fps synthetic portrait curl fixture, the live pass counts five of six reps and the second pass counts six. The Android test requires a review flag and exclusion from comparisons. The two passes can also agree on an incorrect count.
+- Check front and rear camera alignment and measure frame rate, memory and time to display a report across multiple consecutive two-minute sessions on a budget phone. Include poor light, interrupted tracking and changes of camera angle.
+- Test genuine and replayed attempts separately. Measure false alarms as well as missed replays before enabling any competitive use.
+- The standalone build covers local workouts, reports and health logging. Online accounts, coach messaging, administration, rankings, wearable connections and video import remain outside this build.

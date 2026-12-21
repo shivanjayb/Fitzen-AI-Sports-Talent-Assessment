@@ -25,6 +25,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.ui.platform.LocalContext
 import java.util.Calendar
 
 import android.os.Bundle
@@ -40,7 +43,11 @@ val cream = Color(0xFFFFE7D6)
 val ice = Color(0xFFE5EFFA)
 val white = Color.White
 val rounded = RoundedCornerShape(24.dp)
-val manrope = FontFamily(Font(R.font.manrope))
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val manrope = if(android.os.Build.VERSION.SDK_INT>=26) FontFamily(
+    Font(R.font.manrope, FontWeight.Normal, variationSettings=FontVariation.Settings(FontVariation.weight(490))),
+    Font(R.font.manrope, FontWeight.Bold, variationSettings=FontVariation.Settings(FontVariation.weight(750)))
+) else FontFamily.SansSerif
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,7 +70,12 @@ fun Label(value:String, size:Int=14, color:Color=ink, bold:Boolean=false, lines:
 
 @Composable
 fun Panel(color:Color=white, content:@Composable ColumnScope.()->Unit) {
-    Column(Modifier.fillMaxWidth().background(color,rounded).padding(19.dp),
+    val style=when(color) {
+        white -> Modifier.glass()
+        ink -> Modifier.glass(true)
+        else -> Modifier.background(color.copy(.87f),rounded).border(1.dp,white.copy(.7f),rounded)
+    }
+    Column(Modifier.fillMaxWidth().then(style).padding(19.dp),
         verticalArrangement=Arrangement.spacedBy(11.dp),content=content)
 }
 
@@ -81,6 +93,28 @@ private val tabs = listOf("Home" to Icons.Default.Home,"Train" to Icons.Default.
 fun Fitzen(j:Journal) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     var move by rememberSaveable { mutableStateOf<String?>(null) }
+    val context=LocalContext.current
+    val store=remember { AssessmentStore(context) }
+    var history by remember { mutableStateOf(emptyList<Assessment>()) }
+    var excluded by remember { mutableIntStateOf(0) }
+    var pending by remember { mutableStateOf<Assessment?>(null) }
+    var result by remember { mutableStateOf<Assessment?>(null) }
+    var capture by remember { mutableStateOf<Move?>(null) }
+    var saveFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(pending) {
+        val next=pending
+        val (loaded,invalid)=withContext(Dispatchers.IO) {
+            if(next!=null) runCatching { store.save(next) }
+            store.load()
+        }
+        excluded=invalid
+        history=loaded
+        if(next!=null) {
+            saveFailed=loaded.none { it.id==next.id }
+            result=next
+            pending=null
+        }
+    }
     var metric by rememberSaveable { mutableIntStateOf(-1) }
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("All") }
@@ -93,10 +127,34 @@ fun Fitzen(j:Journal) {
         metric=-1
         scope.launch { snack.showSnackbar("Saved on this device") }
     }
+    val camera=capture
+    val showing=result
+    if(camera!=null) {
+        Capture(camera,{capture=null; move=camera.id}) { completed ->
+            capture=null
+            pending=completed
+            page=2
+        }
+        return
+    }
+    if(pending!=null) {
+        Box(Modifier.fillMaxSize().background(ink),contentAlignment=Alignment.Center) {
+            Orbit()
+        }
+        return
+    }
+    if(showing!=null) {
+        val previous=history.firstOrNull { it.exercise==showing.exercise && it.date<showing.date && it.comparable && it.unit==showing.unit }
+        ResultPage(showing,previous,saveFailed,{result=null;page=2},{
+            capture=j.moves.find {it.id==showing.exercise}
+            result=null
+        })
+        return
+    }
     BackHandler(page!=0 && move==null && metric<0) { page=0 }
-    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(cream,Color(0xFFF6F6F4),ice)))
+    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xfffff5e9),Color(0xfff5f6f4),Color(0xffdeebff))))
         .safeDrawingPadding()) {
-        Box(Modifier.fillMaxSize().widthIn(max=760.dp),contentAlignment=Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter) {
             AnimatedContent(page,transitionSpec={
                 (fadeIn(tween(240))+slideInHorizontally { if(targetState>initialState) it/9 else -it/9 })
                     .togetherWith(fadeOut(tween(130)))
@@ -119,9 +177,9 @@ fun Fitzen(j:Journal) {
                         }
                     }
                     when(index) {
-                        0 -> home(j,{move=it},{metric=it},{page=it})
+                        0 -> home(j,{move=it},{metric=it},{page=it},history,{saveFailed=false;result=it})
                         1 -> library(j,query,category,{query=it},{category=it}) { move=it }
-                        2 -> reports(j) {page=1}
+                        2 -> reports(j,history,excluded,{saveFailed=false;result=it}) {page=1}
                         3 -> health(j) {metric=it}
                         4 -> item { Profile(j) }
                     }
@@ -130,16 +188,29 @@ fun Fitzen(j:Journal) {
         }
         Column(Modifier.align(Alignment.BottomCenter).widthIn(max=520.dp).padding(12.dp)) {
             SnackbarHost(snack)
-            Row(Modifier.fillMaxWidth().background(ink,CircleShape).padding(6.dp)) {
-                tabs.forEachIndexed { index,(name,icon) ->
-                    val active = index==page
-                    val bg by animateColorAsState(if(active) white else Color.Transparent,label="Tab")
-                    Column(Modifier.weight(1f).clip(CircleShape).background(bg).clickable {
-                        if(active) scope.launch { states[index].animateScrollToItem(0) }
-                        page=index
-                    }.padding(vertical=9.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                        Icon(icon,null,Modifier.size(21.dp),tint=if(active) orange else white)
-                        Label(name,11,if(active) ink else white,true,1)
+            val position by animateFloatAsState(page.toFloat(),spring(.77f,420f),label="Lens")
+            BoxWithConstraints(Modifier.fillMaxWidth().glass(true,CircleShape).padding(6.dp)) {
+                val slot=maxWidth/tabs.size
+                val direction=androidx.compose.ui.platform.LocalLayoutDirection.current
+                Box(Modifier.matchParentSize()) {
+                    Box(Modifier.width(slot).fillMaxHeight().graphicsLayer {
+                        translationX=slot.toPx()*position*(if(direction==LayoutDirection.Rtl) -1 else 1)
+                        scaleX=1f+.08f*kotlin.math.abs(page-position).coerceAtMost(1f)
+                    }.glass(shape=CircleShape))
+                }
+                Row(Modifier.fillMaxWidth()) {
+                    tabs.forEachIndexed { index,(name,icon) ->
+                        val active = index==page
+                        val lift by animateFloatAsState(if(active) 1.12f else 1f,spring(.58f,470f),label="Lift")
+                        val selected=kotlin.math.abs(position-index)<.48f
+                        Column(Modifier.weight(1f).clip(CircleShape).clickable {
+                            if(active) scope.launch { states[index].animateScrollToItem(0) }
+                            page=index
+                        }.padding(vertical=9.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                            Icon(icon,null,Modifier.size(21.dp).graphicsLayer {scaleX=lift;scaleY=lift},
+                                tint=if(selected) Color(0xffd75216) else white)
+                            Label(name,11,if(selected) ink else white,true,1)
+                        }
                     }
                 }
             }
@@ -147,6 +218,6 @@ fun Fitzen(j:Journal) {
     }
     val selected=j.moves.find { it.id==move }
     if(selected!=null || metric>=0) {
-        key(move,metric) { LogSheet(selected,metrics.getOrNull(metric),{move=null;metric=-1},save) }
+        key(move,metric) { LogSheet(selected,metrics.getOrNull(metric),{move=null;metric=-1},save,{capture=it;move=null}) }
     }
 }

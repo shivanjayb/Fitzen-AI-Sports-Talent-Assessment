@@ -9,7 +9,7 @@ import java.util.*
 
 data class Move(val id:String, val name:String, val category:String, val summary:String,
                 val setup:List<String>, val unit:String, val photo:Int?)
-data class Entry(val label:String, val value:Double, val unit:String, val date:Long, val workout:Boolean) {
+data class Entry(val label:String, val value:Double, val unit:String, val date:Long, val workout:Boolean,val protein:Double?=null,val note:String="") {
     val amount get() = value.toString().removeSuffix(".0") + " " + unit
 }
 fun Long.formatDay(pattern:String) = SimpleDateFormat(pattern,Locale.getDefault()).format(Date(this))
@@ -18,6 +18,12 @@ fun JSONArray.strings() = List(length()) { getString(it) }
 
 class Journal(context:Context) {
     private val prefs = context.getSharedPreferences("journal", Context.MODE_PRIVATE)
+    var sleepGoal by mutableStateOf(prefs.getFloat("sleepGoal",8f).toDouble())
+        private set
+    fun adjustGoal(hours:Double) {
+        sleepGoal=hours.coerceIn(1.0,24.0)
+        prefs.edit().putFloat("sleepGoal",sleepGoal.toFloat()).apply()
+    }
     var name by mutableStateOf(prefs.getString("name","Athlete") ?: "Athlete")
         private set
     fun rename(value:String) {
@@ -41,12 +47,12 @@ class Journal(context:Context) {
         for(i in saved.length()-1 downTo 0) {
             val o = saved.getJSONObject(i)
             entries.add(Entry(o.getString("label"),o.getDouble("value"),o.getString("unit"),
-                o.getLong("date"),o.getBoolean("workout")))
+                o.getLong("date"),o.getBoolean("workout"),o.optDouble("protein").takeIf {it.isFinite()},o.optString("note")))
         }
     }
     fun log(entry:Entry) {
         saved.put(JSONObject().put("label",entry.label).put("value",entry.value)
-            .put("unit",entry.unit).put("date",entry.date).put("workout",entry.workout))
+            .put("unit",entry.unit).put("date",entry.date).put("workout",entry.workout).put("protein",entry.protein).put("note",entry.note))
         prefs.edit().putString("entries",saved.toString()).apply()
         entries.add(0,entry)
     }

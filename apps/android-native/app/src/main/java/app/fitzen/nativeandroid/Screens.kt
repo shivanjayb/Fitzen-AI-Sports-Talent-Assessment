@@ -43,7 +43,7 @@ fun LazyListScope.library(j:Journal,query:String,category:String,search:(String)
         }
     }
     items(moves,key={it.id}) { move ->
-        Row(Modifier.fillMaxWidth().clip(rounded).background(white).clickable {open(move.id)}.padding(10.dp),
+        Row(Modifier.fillMaxWidth().glass().clickable {open(move.id)}.padding(10.dp),
             verticalAlignment=Alignment.CenterVertically) {
             Image(painterResource(move.photo?:R.drawable.strength),null,
                 Modifier.size(74.dp).clip(RoundedCornerShape(16.dp)),contentScale=ContentScale.Crop)
@@ -65,16 +65,32 @@ fun LazyListScope.history(entries:List<Entry>) {
                 Label(entry.label,16,bold=true,modifier=Modifier.weight(1f))
                 Label(entry.amount,16,bold=true)
             }
+            entry.protein?.let {Label("$it g protein",14,muted)}
+            if(entry.note.isNotEmpty()) Label(entry.note,14,muted,lines=30)
         }
     }
 }
 
-fun LazyListScope.reports(j:Journal, train:()->Unit) {
+fun LazyListScope.reports(j:Journal, measured:List<Assessment>,invalid:Int,show:(Assessment)->Unit, train:()->Unit) {
     val workouts=j.entries.filter { it.workout }
     item { Label("Reports",32,bold=true) }
+    if(invalid>0) item { Panel(cream) {
+        Label("$invalid local reports could not be authenticated. They have been excluded.",14,bold=true)
+    } }
+    item {
+        Panel(ink) {
+            Label("Camera assessments",16,white,true)
+            Label("${measured.count { it.comparable }} comparable",30,white,true)
+            Label("${measured.size} attempts  ·  ${measured.count { !it.comparable }} for review or practice",14,white)
+            Button(train,colors=ButtonDefaults.buttonColors(containerColor=white)) { Label("Start assessment",14,bold=true) }
+        }
+    }
+    item { Coaching(measured) }
+    items(measured,key={it.id}) { a -> ReportCard(a) { show(a) } }
     item {
         Panel(ink) {
             Label("Training history",16,white,true)
+            Label("Manual entries",13,white)
             Label("${workouts.size} sets",36,white,true)
             Label("${workouts.map { it.label }.distinct().size} movements   ·   ${workouts.sumOf { if(it.unit=="reps") it.value.toInt() else 0 }} reps",15,white)
         }
@@ -88,7 +104,11 @@ fun LazyListScope.health(j:Journal,open:(Int)->Unit) {
         Label("Health",32,bold=true)
         Label("Tap a card to add a reading.",14,muted)
     }
+    item { WaterLog(j) {open(4)} }
     signalRows(j,open)
+    item { RecoveryPanel(j) }
+    item { MealPanel(j) }
+    item { CheckIn(j) }
     item { Label("Reading history",20,bold=true) }
     history(j.entries.filterNot { it.workout })
 }
@@ -103,31 +123,52 @@ fun Profile(j:Journal) {
             OutlinedTextField(name,{name=it.take(35)},singleLine=true,shape=rounded)
             if(j.name!=name) Action("Save name") { j.rename(name);name=j.name }
         }
+        Panel {
+            Label("Sleep goal",17,bold=true)
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                IconButton({j.adjustGoal(j.sleepGoal-.5)},Modifier.background(ice,CircleShape)) {Label("−",22)}
+                Label("${j.sleepGoal} hours",20,bold=true)
+                IconButton({j.adjustGoal(j.sleepGoal+.5)},Modifier.background(ice,CircleShape)) {Label("+",22)}
+            }
+        }
         Panel(ice) {
             Label("On this device",18,bold=true)
             Label("Your workouts and health entries stay in this app. Uninstalling it removes these records.")
-            Label("Fitzen Native  ·  0.1",12,muted)
+            Label("Fitzen Native  ·  0.2",12,muted)
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LogSheet(move:Move?,metric:Metric?,close:()->Unit,save:(Entry)->Unit) {
+fun LogSheet(move:Move?,metric:Metric?,close:()->Unit,save:(Entry)->Unit,camera:(Move)->Unit) {
     var input by rememberSaveable { mutableStateOf("") }
     val title=move?.name?:metric!!.title
     val unit=move?.unit?:metric!!.unit
     val number=input.replace(',','.').toDoubleOrNull()
     val valid=number!=null && number>0 && number<=(metric?.max?:99999.0) && (move==null || number%1==0.0)
-    ModalBottomSheet(onDismissRequest=close,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),containerColor=white) {
+    ModalBottomSheet(onDismissRequest=close,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),containerColor=Color(0xfff8fafc),shape=RoundedCornerShape(topStart=34.dp,topEnd=34.dp)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(22.dp),
             verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Label(title,26,bold=true)
             move?.let {
                 it.photo?.let { p -> Image(painterResource(p),title,
                     Modifier.fillMaxWidth().height(165.dp).clip(rounded),contentScale=ContentScale.Fit) }
+                val exercise=it
+                Button({camera(exercise)},Modifier.fillMaxWidth().heightIn(min=54.dp),
+                    colors=ButtonDefaults.buttonColors(containerColor=ink)) {
+                    Icon(Icons.Default.PlayArrow,null,tint=orange)
+                    Label("Start camera assessment",15,white,true)
+                }
+                Label("Up to 2 minutes  ·  Saves a joint replay on this device. No video is saved.",12,muted)
                 Label(it.summary,16)
                 it.setup.forEachIndexed { i,s -> Label("${i+1}. $s",14,muted) }
+            }
+            if(move!=null) Label("Or log a manual set",15,bold=true)
+            if(metric?.title=="Water") Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                listOf(150,250,500).forEach { n ->
+                    FilterChip(input==n.toString(),{input=n.toString()},{Label("$n ml")},shape=CircleShape)
+                }
             }
             OutlinedTextField(input,{input=it.take(8)},Modifier.fillMaxWidth(),singleLine=true,
                 label={ Text("Enter $unit") },shape=rounded,

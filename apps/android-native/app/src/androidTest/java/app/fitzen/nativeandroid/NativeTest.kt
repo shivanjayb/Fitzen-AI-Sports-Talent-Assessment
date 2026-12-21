@@ -6,7 +6,13 @@ import org.junit.Rule
 import org.junit.Test
 
 class NativeTest {
-    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order=0) val screen = object : org.junit.rules.ExternalResource() {
+        override fun before() {
+            androidx.test.uiautomator.UiDevice.getInstance(
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()).wakeUp()
+        }
+    }
+    @get:Rule(order=1) val ui = createAndroidComposeRule<MainActivity>()
     @Test fun navigateAndValidate() {
         ui.onNodeWithText("Weekly activity").assertExists()
         ui.onNodeWithText("Train").performClick()
@@ -20,7 +26,7 @@ class NativeTest {
     }
     @Test fun pages() {
         ui.onNodeWithText("Reports").performClick()
-        ui.onNodeWithText("Training history").assertIsDisplayed()
+        ui.onNodeWithText("Camera assessments").assertIsDisplayed()
         ui.onNodeWithText("Health").performClick()
         ui.onNodeWithText("Sleep  +").assertExists()
         ui.onNodeWithText("Profile").performClick()
@@ -32,6 +38,7 @@ class NativeTest {
                 baseContext.getSharedPreferences("native-test-only",mode)
         }
         try {
+            context.getSharedPreferences("native-test-only",0).edit().clear().commit()
             val first = Journal(context)
             check(first.moves.size == 90)
             val set = Entry("Goblet Squat",10.0,"reps",123L,true)
