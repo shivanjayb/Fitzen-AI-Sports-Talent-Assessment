@@ -1,6 +1,9 @@
 package app.fitzen.nativeandroid
 
 import androidx.compose.animation.*
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -41,10 +44,10 @@ fun LazyListScope.home(j:Journal, open:(String)->Unit, health:(Int)->Unit, go:(I
         Label(day(0).formatDay("EEEE, MMMM d"),13,muted)
         Label("Good $greeting, "+j.name.substringBefore(" "),28,bold=true,lines=2)
     }
-    item { ActivityDeck(open) }
+    item { Week(j.entries.filter { it.workout } + history.filter {it.assessed}.map {it.entry()}) {go(2)} }
+    item { ActivityDeck(j.moves,open) }
     item { DailyCheck(history,open) }
     history.firstOrNull()?.let { latest -> item { ReportCard(latest) { show(latest) } } }
-    item { Week(j.entries.filter { it.workout } + history.filter {it.assessed}.map {it.entry()}) {go(2)} }
     item {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Label("Your signals",21,bold=true,modifier=Modifier.weight(1f))
@@ -87,46 +90,61 @@ fun LazyListScope.home(j:Journal, open:(String)->Unit, health:(Int)->Unit, go:(I
 
 @Composable
 fun Week(entries:List<Entry>, reports:()->Unit) {
-    val dates=(-6..0).map { day(it) }
-    val counts=dates.map { date->entries.count { it.date.formatDay("yyyyMMdd")==date.formatDay("yyyyMMdd") } }
+    val today=day(0).formatDay("yyyyMMdd")
+    val dates=remember(today) { (-6..0).map { day(it) } }
+    val counts=remember(entries,today) {
+        val byDay=entries.groupingBy { it.date.formatDay("yyyyMMdd") }.eachCount()
+        dates.map {byDay[it.formatDay("yyyyMMdd")]?:0}
+    }
     val active=counts.count {it>0}
-    var selected by rememberSaveable { mutableIntStateOf(6) }
-    var visible by remember {mutableStateOf(false)}
-    LaunchedEffect(Unit) {visible=true}
-    val arc by animateFloatAsState(if(visible) minOf(active,3)*120f else 0f,tween(750),label="Goal")
-    Panel {
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            Label("Weekly activity",19,bold=true,modifier=Modifier.weight(1f))
-            TextButton(reports) { Label("History ↗",13,bold=true) }
-        }
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            Box(Modifier.size(86.dp),contentAlignment=Alignment.Center) {
-                Canvas(Modifier.size(78.dp)) {
-                    repeat(36) {drawArc(ice,it*10f,8f,false,style=Stroke(7.dp.toPx()))}
-                    drawArc(orange,-90f,arc,false,style=Stroke(7.dp.toPx(),cap=StrokeCap.Round))
+    var selected by rememberSaveable(today) { mutableIntStateOf(6) }
+    val drift by animateFloatAsState((6-selected)/6f,spring(.81f,220f),label="Landscape")
+    Box(Modifier.fillMaxWidth().clip(rounded).background(ink).border(1.dp,white.copy(.65f),rounded)) {
+        Image(painterResource(R.drawable.run),null,Modifier.matchParentSize().graphicsLayer {
+            scaleX=1.06f
+            scaleY=scaleX
+            translationX=(drift-.5f)*size.width*.05f
+        },contentScale=ContentScale.Crop,alignment=Alignment.CenterEnd)
+        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(
+            Color(0xf00f1b31),Color(0x9a162337),Color.Transparent)))
+            .background(Brush.verticalGradient(listOf(Color.Transparent,Color(0x770f1927)))))
+        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start=6.dp),verticalAlignment=Alignment.CenterVertically) {
+                Label("Weekly activity",16,white,true,modifier=Modifier.weight(1f))
+                TextButton(reports,Modifier.glass(true,CircleShape)) {Label("History ↗",13,white,true)}
+            }
+            Row(Modifier.padding(start=6.dp,top=3.dp),verticalAlignment=Alignment.Bottom) {
+                Dots(active,"$active training days",48.dp)
+                Spacer(Modifier.width(10.dp))
+                Label(if(active>=3)"Goal met" else "of 3 days",17,white,true)
+            }
+            AnimatedContent(selected,label="Day count",modifier=Modifier.padding(6.dp,8.dp,0.dp,12.dp)) { i ->
+                val date=if(i==6) "Today" else dates[i].formatDay("d MMM")
+                Label(date+"  ·  "+when(val n=counts[i]) {
+                    0->"No sets logged";1->"1 set logged";else->"$n sets logged"
+                },13,white)
+            }
+            Row(Modifier.fillMaxWidth().glass(true,RoundedCornerShape(19.dp)).padding(4.dp)
+                .pointerInput(today) {
+                    detectHorizontalDragGestures { change,_ ->
+                        change.consume()
+                        selected=(change.position.x/size.width*7).toInt().coerceIn(0,6)
+                    }
+                },horizontalArrangement=Arrangement.spacedBy(2.dp)) {
+                dates.forEachIndexed { i,t ->
+                    val text=if(i==selected) ink else white
+                    val shade by animateColorAsState(if(i==selected) white else Color.Transparent,tween(190),label="Day")
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp)).background(shade)
+                        .selectable(i==selected) { selected=i }.padding(vertical=5.dp),
+                        horizontalAlignment=Alignment.CenterHorizontally) {
+                        Label(t.formatDay("EEE"),11,text,lines=1)
+                        Label(t.formatDay("d"),15,text,true)
+                        Spacer(Modifier.height(2.dp))
+                        Box(Modifier.size(5.dp).background(if(counts[i]>0)orange else text.copy(.19f),CircleShape))
+                    }
                 }
-                Label("$active/3",22,bold=true)
-            }
-            Spacer(Modifier.width(20.dp))
-            Column {
-                Label("Training days",17,bold=true)
-                Label(if(active>=3) "Weekly goal reached" else "Aim for 3 days in 7",14,muted)
             }
         }
-        Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-            dates.forEachIndexed { i,t ->
-                val text=if(i==selected) white else ink
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp)).background(
-                    if(i==selected) ink else if(counts[i]>0) cream else Color(0xfff4f5f7))
-                    .clickable {selected=i}.padding(vertical=9.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                    Label(t.formatDay("EEE").take(1),12,text)
-                    Label(t.formatDay("d"),15,text,true)
-                }
-            }
-        }
-        Label(dates[selected].formatDay("d MMM")+"  ·  "+when(val n=counts[selected]){
-            0->"No sets logged";1->"1 set logged";else->"$n sets logged"
-        },13,muted)
     }
 }
 

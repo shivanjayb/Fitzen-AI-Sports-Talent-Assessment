@@ -43,7 +43,7 @@ fun LazyListScope.library(j:Journal,query:String,category:String,search:(String)
         }
     }
     items(moves,key={it.id}) { move ->
-        Row(Modifier.fillMaxWidth().glass().clickable {open(move.id)}.padding(10.dp),
+        Row(Modifier.animateItem().fillMaxWidth().glass().clickable {open(move.id)}.padding(10.dp),
             verticalAlignment=Alignment.CenterVertically) {
             Image(painterResource(move.photo?:R.drawable.strength),null,
                 Modifier.size(74.dp).clip(RoundedCornerShape(16.dp)),contentScale=ContentScale.Crop)
@@ -52,7 +52,7 @@ fun LazyListScope.library(j:Journal,query:String,category:String,search:(String)
                 Label(move.name,16,bold=true)
                 Label(move.category+"  ·  "+move.unit,13,muted)
             }
-            Icon(Icons.Default.Add,null,tint=orange)
+            Icon(Icons.Default.ArrowForward,null,Modifier.size(38.dp).background(ice,CircleShape).padding(9.dp),tint=ink)
         }
     }
 }
@@ -99,14 +99,15 @@ fun LazyListScope.reports(j:Journal, measured:List<Assessment>,invalid:Int,show:
     history(workouts)
 }
 
-fun LazyListScope.health(j:Journal,open:(Int)->Unit) {
+fun LazyListScope.health(j:Journal,measured:List<Assessment>,open:(Int)->Unit) {
     item {
         Label("Health",32,bold=true)
-        Label("Tap a card to add a reading.",14,muted)
+        Label(day(0).formatDay("EEEE, MMMM d"),14,muted)
     }
+    item { RecoveryPanel(j,open) }
+    if(j.entries.isNotEmpty() || measured.isNotEmpty()) item { DayTrace(j,measured) }
     item { WaterLog(j) {open(4)} }
-    signalRows(j,open)
-    item { RecoveryPanel(j) }
+    item { VitalGrid(j,open) }
     item { MealPanel(j) }
     item { CheckIn(j) }
     item { Label("Reading history",20,bold=true) }
@@ -165,6 +166,7 @@ fun LogSheet(move:Move?,metric:Metric?,close:()->Unit,save:(Entry)->Unit,camera:
                 it.setup.forEachIndexed { i,s -> Label("${i+1}. $s",14,muted) }
             }
             if(move!=null) Label("Or log a manual set",15,bold=true)
+            if(metric?.title=="Water") Pour(input) {input=it}
             if(metric?.title=="Water") Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 listOf(150,250,500).forEach { n ->
                     FilterChip(input==n.toString(),{input=n.toString()},{Label("$n ml")},shape=CircleShape)

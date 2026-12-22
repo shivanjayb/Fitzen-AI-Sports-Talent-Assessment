@@ -9,6 +9,13 @@ Open this folder in Android Studio with JDK 21 and Android SDK 36. The launcher 
 3. Follow live cues, then finish the set to view the report. Each set ends at two minutes or 3,600 analyzed frames, whichever comes first. Switching away from live capture discards the attempt.
 4. Drag across the angle trace to review a simplified joint animation. Open Reports to compare eligible sets of the same movement and unit. The full-body check tracks the day's jump, squat, push-up and plank.
 
+## Exploring the Android interface
+
+- On Home, drag across the seven dates to see set counts. Swipe the exercise cards and tap the information button to turn a card over for a setup cue. Tap Start exercise to continue.
+- Tap a tab or drag across the bottom bar and release over the destination. Tapping the current tab returns to the top.
+- Health shows progress until a seven-day baseline exists. Tap How it works to see the calculation. The change column uses the original units. Points show how much each eligible reading adds to or subtracts from 50 before rounding.
+- Scrub the daily timeline or use its arrows for entries close together. The water slider only previews an amount until Save reading is pressed.
+
 ## Local processing and storage
 
 - The UI is Kotlin and Jetpack Compose. CameraX uses a single analysis worker with keep-only-latest backpressure. The bundled [MediaPipe Pose Landmarker Lite model](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) supplies image and world landmarks.

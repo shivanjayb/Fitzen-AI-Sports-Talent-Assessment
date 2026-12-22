@@ -152,12 +152,12 @@ fun Fitzen(j:Journal) {
         return
     }
     BackHandler(page!=0 && move==null && metric<0) { page=0 }
-    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xfffff5e9),Color(0xfff5f6f4),Color(0xffdeebff))))
+    Box(Modifier.fillMaxSize().sky(page)
         .safeDrawingPadding()) {
         Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter) {
             AnimatedContent(page,transitionSpec={
-                (fadeIn(tween(240))+slideInHorizontally { if(targetState>initialState) it/9 else -it/9 })
-                    .togetherWith(fadeOut(tween(130)))
+                (fadeIn(tween(270))+scaleIn(tween(330),initialScale=.963f)+slideInHorizontally(tween(330)) { if(targetState>initialState) it/10 else -it/10 })
+                    .togetherWith(fadeOut(tween(130))+scaleOut(tween(175),targetScale=.97f))
             },label="Screen") { index ->
                 LazyColumn(Modifier.widthIn(max=760.dp).fillMaxSize(),state=states[index],
                     contentPadding=PaddingValues(16.dp,8.dp,16.dp,110.dp),
@@ -180,7 +180,7 @@ fun Fitzen(j:Journal) {
                         0 -> home(j,{move=it},{metric=it},{page=it},history,{saveFailed=false;result=it})
                         1 -> library(j,query,category,{query=it},{category=it}) { move=it }
                         2 -> reports(j,history,excluded,{saveFailed=false;result=it}) {page=1}
-                        3 -> health(j) {metric=it}
+                        3 -> health(j,history) {metric=it}
                         4 -> item { Profile(j) }
                     }
                 }
@@ -188,31 +188,9 @@ fun Fitzen(j:Journal) {
         }
         Column(Modifier.align(Alignment.BottomCenter).widthIn(max=520.dp).padding(12.dp)) {
             SnackbarHost(snack)
-            val position by animateFloatAsState(page.toFloat(),spring(.77f,420f),label="Lens")
-            BoxWithConstraints(Modifier.fillMaxWidth().glass(true,CircleShape).padding(6.dp)) {
-                val slot=maxWidth/tabs.size
-                val direction=androidx.compose.ui.platform.LocalLayoutDirection.current
-                Box(Modifier.matchParentSize()) {
-                    Box(Modifier.width(slot).fillMaxHeight().graphicsLayer {
-                        translationX=slot.toPx()*position*(if(direction==LayoutDirection.Rtl) -1 else 1)
-                        scaleX=1f+.08f*kotlin.math.abs(page-position).coerceAtMost(1f)
-                    }.glass(shape=CircleShape))
-                }
-                Row(Modifier.fillMaxWidth()) {
-                    tabs.forEachIndexed { index,(name,icon) ->
-                        val active = index==page
-                        val lift by animateFloatAsState(if(active) 1.12f else 1f,spring(.58f,470f),label="Lift")
-                        val selected=kotlin.math.abs(position-index)<.48f
-                        Column(Modifier.weight(1f).clip(CircleShape).clickable {
-                            if(active) scope.launch { states[index].animateScrollToItem(0) }
-                            page=index
-                        }.padding(vertical=9.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                            Icon(icon,null,Modifier.size(21.dp).graphicsLayer {scaleX=lift;scaleY=lift},
-                                tint=if(selected) Color(0xffd75216) else white)
-                            Label(name,11,if(selected) ink else white,true,1)
-                        }
-                    }
-                }
+            GlassDock(tabs,page) { destination ->
+                if(page==destination) scope.launch { states[destination].animateScrollToItem(0) }
+                page=destination
             }
         }
     }

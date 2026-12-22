@@ -42,11 +42,100 @@ class PreviewTest {
         ui.waitForIdle()
         render("health")
         ui.onNodeWithContentDescription("Log water").performClick()
+        ui.onNodeWithContentDescription("Water serving in millilitres").performTouchInput {swipeRight()}
+        ui.onNodeWithText("Save reading").assertIsEnabled()
         ui.onNodeWithText("250 ml").performClick()
         ui.onNodeWithText("Save reading").assertIsEnabled()
     }
+    @Test fun glassNavigationAndTimeline() {
+        val data=object:android.content.ContextWrapper(ui.activity) {
+            override fun getSharedPreferences(name:String,mode:Int)=baseContext.getSharedPreferences("preview-day",mode)
+            override fun getNoBackupFilesDir()=File(cacheDir,"preview-day")
+        }
+        data.getSharedPreferences("preview-day",0).edit().clear().commit()
+        val j=Journal(data)
+        fun hour(h:Int)=java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY,h)
+            set(java.util.Calendar.MINUTE,15)
+        }.timeInMillis
+        for(i in 7 downTo 1) j.log(Entry("HRV",(52+i%4).toDouble(),"ms",day(-i),false))
+        j.log(Entry("Sleep",7.5,"hours",hour(6),false))
+        j.log(Entry("HRV",56.0,"ms",hour(7),false))
+        j.log(Entry("Resting pulse",59.0,"bpm",hour(8),false))
+        j.log(Entry("Oats and fruit",375.0,"kcal",hour(9),false,13.0))
+        j.log(Entry("Water",350.0,"ml",hour(13),false))
+        j.log(Entry("Bodyweight Squat",8.0,"reps",hour(18),true))
+        ui.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalContext provides data) {
+                Fitzen(j)
+            }
+        }
+        if(InstrumentationRegistry.getArguments().getString("motionPreview")=="1") recordPreview()
+        ui.onNodeWithContentDescription("Show Squat setup").performClick()
+        ui.onNodeWithText("Feet about shoulder width, toes slightly out.").assertIsDisplayed()
+        render("setup")
+        ui.onNodeWithContentDescription("Close setup").performClick()
+        ui.onNodeWithContentDescription("Navigation").performTouchInput {
+            swipe(androidx.compose.ui.geometry.Offset(width*.1f,centerY),androidx.compose.ui.geometry.Offset(width*.7f,centerY))
+        }
+        ui.onNodeWithText("Recovery estimate").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Earlier entry").performClick()
+        ui.onNodeWithContentDescription("Earlier entry").performClick()
+        ui.onNodeWithText("375 kcal  ·  13.0 g protein").assertIsDisplayed()
+        render("day")
+        ui.onNodeWithContentDescription("Today's timeline").performTouchInput {swipeLeft()}
+        ui.onNodeWithText("1 / 6").assertIsDisplayed()
+        ui.onNodeWithText("How it works  +").performClick()
+        ui.onNodeWithText("The last 30 days",substring=true).assertIsDisplayed()
+        ui.onNodeWithText("Points").assertIsDisplayed()
+        render("breakdown")
+        ui.onNodeWithContentDescription("Navigation").performTouchInput { swipeLeft() }
+        ui.onNodeWithText("Weekly activity").assertIsDisplayed()
+    }
+    // Optional frame capture uses only the isolated example journal above.
+    private fun recordPreview() {
+        ui.waitForIdle()
+        ui.mainClock.autoAdvance=false
+        var frame=0
+        fun frames(count:Int) {
+            repeat(count) {
+                ui.mainClock.advanceTimeBy(48)
+                render("motion-"+(frame++).toString().padStart(3,'0'))
+            }
+        }
+        try {
+            frames(2)
+            ui.onNodeWithContentDescription("Show Squat setup").performClick()
+            frames(14)
+            ui.onNodeWithContentDescription("Close setup").performClick()
+            frames(14)
+            ui.onNodeWithText("Health").performClick()
+            frames(25)
+            ui.onNodeWithContentDescription("Earlier entry").performClick()
+            frames(12)
+            ui.onNodeWithContentDescription("Earlier entry").performClick()
+            frames(12)
+            ui.onNodeWithText("How it works  +").performClick()
+            frames(13)
+            ui.onNodeWithText("Home").performClick()
+            frames(16)
+        } finally {
+            ui.mainClock.autoAdvance=true
+            ui.waitForIdle()
+        }
+    }
+    @Test fun vitalShortcuts() {
+        val journal=Journal(ui.activity)
+        var destination=-1
+        ui.setContent { VitalGrid(journal) {destination=it} }
+        listOf("Resting pulse","HRV","Weight","Sleep").forEachIndexed { index,title ->
+            ui.onNodeWithText("$title  +").performClick()
+            ui.runOnIdle { check(destination==index && metrics[destination].title==title) }
+        }
+    }
     @Test fun deck() {
-        ui.setContent { ActivityDeck {} }
+        val moves=Journal(ui.activity).moves
+        ui.setContent { ActivityDeck(moves) {} }
         ui.onNodeWithText("Start exercise").assertIsDisplayed()
         render("deck")
         ui.onNodeWithText("Squat").performTouchInput {swipeLeft()}

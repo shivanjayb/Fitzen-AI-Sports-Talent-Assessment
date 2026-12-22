@@ -153,7 +153,17 @@ private fun Viewfinder(move:Move,front:Boolean,flip:()->Unit,close:()->Unit,fini
                         }
                         Label(" "+move.unit,19,white)
                         Spacer(Modifier.weight(1f))
-                        if(move.unit=="reps") Label("${live.valid} valid",15,white,true)
+                        if(move.unit=="reps") {
+                            val ratio=if(live.count==0)0f else live.valid.toFloat()/live.count
+                            val sweep by animateFloatAsState(ratio.coerceIn(0f,1f),tween(320),label="Valid reps")
+                            Label("${live.valid} valid",15,white,true)
+                            Spacer(Modifier.width(12.dp))
+                            Canvas(Modifier.size(36.dp)) {
+                                val style=Stroke(4.dp.toPx(),cap=StrokeCap.Round)
+                                drawCircle(white.copy(.2f),style=style)
+                                drawArc(Color(0xff96e9c5),-90f,sweep*360f,false,style=style)
+                            }
+                        }
                     }
                 } else Label(when(live.stage) {
                     Stage.CHALLENGE->"Live check  ·  Follow the prompts"

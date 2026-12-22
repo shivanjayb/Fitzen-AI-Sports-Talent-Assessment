@@ -21,41 +21,37 @@ private fun Long.localDate()=formatDay("yyyyMMdd")
 
 // Mirrors recoveryEstimate in the web client. At most the most recent reading
 // per local day contributes, even if several readings were taken that morning.
-fun recovery(entries:List<Entry>,goal:Double):Int? {
+data class RecoveryFactor(val entry:Entry,val reference:Double,val normalized:Double)
+data class RecoveryDetails(val days:Map<String,Int>,val factors:List<RecoveryFactor>) {
+    val score=if(factors.isEmpty()) null else (50+20*factors.map {it.normalized}.average()).roundToInt().coerceIn(0,100)
+    fun points(factor:RecoveryFactor)=20*factor.normalized/factors.size
+}
+
+fun recovery(entries:List<Entry>,goal:Double)=recoveryDetails(entries,goal).score
+
+fun recoveryDetails(entries:List<Entry>,goal:Double):RecoveryDetails {
     val today=day(0).localDate()
     val window=(-29..0).map {day(it).localDate()}.toSet()
-    fun baseline(label:String):Double? {
+    val days=mutableMapOf<String,Int>()
+    fun baseline(label:String,direction:Double):RecoveryFactor? {
         val values=entries.filter {it.label==label && it.unit!="kcal" && it.date.localDate() in window}
             .distinctBy {it.date.localDate()}
+        days[label]=values.size
         if(values.size<7) return null
         val current=values.firstOrNull {it.date.localDate()==today}?:return null
         val base=values.filterNot {it===current}.map {it.value}
         val mean=base.average()
         val deviation=sqrt(base.map {(it-mean).pow(2)}.average()).coerceAtLeast(1.0)
-        return ((current.value-mean)/deviation).coerceIn(-2.5,2.5)
+        return RecoveryFactor(current,mean,direction*((current.value-mean)/deviation).coerceIn(-2.5,2.5))
     }
-    val signals=listOfNotNull(baseline("HRV"),baseline("Resting pulse")?.unaryMinus())
-    if(signals.isEmpty()) return null
-    val sleep=entries.firstOrNull {it.label=="Sleep" && it.unit=="hours" && it.date.localDate()==today}
-    val parts=signals+listOfNotNull(sleep?.let {((it.value-goal)/1.5).coerceIn(-2.5,2.5)})
-    return (50+20*parts.average()).roundToInt().coerceIn(0,100)
-}
-
-@Composable
-fun RecoveryPanel(j:Journal) {
-    val reading=remember(j.entries.size,j.sleepGoal,day(0).localDate()){recovery(j.entries,j.sleepGoal)}
-    var expanded by rememberSaveable {mutableStateOf(false)}
-    Column(Modifier.fillMaxWidth().glass(true).clickable {expanded=!expanded}.animateContentSize().padding(18.dp),
-        verticalArrangement=Arrangement.spacedBy(9.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            Label("Recovery estimate",18,white,true,modifier=Modifier.weight(1f))
-            Label(reading?.let {"$it / 100"}?:"—",20,white,true)
-        }
-        if(reading==null) Label("Log HRV or resting pulse on 7 days in the past 30, including today.",14,white)
-        else LinearProgressIndicator(progress={reading/100f},modifier=Modifier.fillMaxWidth(),color=orange,trackColor=white.copy(.25f))
-        Label(if(expanded)"Hide calculation   −" else "How it works   +",13,Color(0xffffc69e),true)
-        if(expanded) Label("Fitzen compares today’s readings with your recent average and includes last night’s sleep against your ${j.sleepGoal} h goal when available. This is a personal trend estimate.",14,white)
+    val factors=mutableListOf<RecoveryFactor>()
+    baseline("HRV",1.0)?.let { factors.add(it) }
+    baseline("Resting pulse",-1.0)?.let { factors.add(it) }
+    if(factors.isNotEmpty()) {
+        val sleep=entries.firstOrNull {it.label=="Sleep" && it.unit=="hours" && it.date.localDate()==today}
+        if(sleep!=null) factors.add(RecoveryFactor(sleep,goal,((sleep.value-goal)/1.5).coerceIn(-2.5,2.5)))
     }
+    return RecoveryDetails(days,factors)
 }
 
 @Composable

@@ -42,7 +42,7 @@ private val passes=listOf(
 )
 
 @Composable
-fun ActivityDeck(open:(String)->Unit) {
+fun ActivityDeck(moves:List<Move>,open:(String)->Unit) {
     val pager=rememberPagerState(initialPage=1) {passes.size}
     val scope=rememberCoroutineScope()
     Column(horizontalAlignment=Alignment.CenterHorizontally) {
@@ -51,49 +51,81 @@ fun ActivityDeck(open:(String)->Unit) {
             HorizontalPager(pager,contentPadding=PaddingValues(horizontal=edge),pageSpacing=(-5).dp,
                 beyondViewportPageCount=1,modifier=Modifier.fillMaxWidth()) { i ->
                 val pass=passes[i]
+                val movement=remember(moves,i) { moves.firstOrNull { it.id==pass.id } }
+                var turned by rememberSaveable { mutableStateOf(false) }
+                LaunchedEffect(pager.settledPage) { if(i!=pager.settledPage) turned=false }
+                val angle by animateFloatAsState(if(turned)180f else 0f,tween(470),label="Turn pass")
+                val back=angle>90
                 val offset={ (i-pager.currentPage-pager.currentPageOffsetFraction).coerceIn(-1f,1f) }
                 val pct=abs(offset())
                 val lift by animateFloatAsState(if(pager.settledPage==i) 1f else 0f,
                     spring(.61f,280f),label="Equipment")
-                Box(Modifier.zIndex(1f-pct).padding(vertical=25.dp)
+                Box(Modifier.zIndex(1f-pct).padding(vertical=17.dp)
                     .graphicsLayer {
                         val d=offset()
-                        rotationZ=d*9
+                        cameraDistance=12f*density
+                        rotationY=(if(back)angle-180 else angle)-d*9
+                        rotationZ=d*8
+                        scaleY=1f-.05f*sin(angle*PI.toFloat()/180)
                         translationY=abs(d)*15.dp.toPx()
                         scaleX=1-abs(d)*.105f
-                        scaleY=scaleX
+                        scaleY*=scaleX
                     }.shadow(12.dp,rounded,ambientColor=ink.copy(.26f),spotColor=ink.copy(.32f))
                     .clip(rounded).background(Brush.linearGradient(listOf(pass.paper,lerp(pass.paper,pass.accent,.27f))))
                     .border(1.25.dp,white.copy(.75f),rounded)
-                    .clickable { if(i==pager.currentPage) open(pass.id) else scope.launch {pager.animateScrollToPage(i)} }
+                    .clickable { when {
+                        i!=pager.currentPage -> scope.launch {pager.animateScrollToPage(i)}
+                        turned -> turned=false
+                        else -> open(pass.id)
+                    } }
                     .semantics {contentDescription=pass.title+" assessment"}) {
-                    Canvas(Modifier.matchParentSize()) {
-                        repeat(22) { n ->
-                            drawCircle(white.copy(.31f),size.width*(.075f+n*.057f),
-                                Offset(size.width*.94f,size.height*.27f),style=Stroke(1.dp.toPx()))
+                    if(back && movement!=null) {
+                        movement.photo?.let { photo ->
+                            Image(painterResource(photo),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+                        }
+                        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(
+                            ink.copy(.48f),ink.copy(.04f),ink.copy(.96f)))))
+                    } else {
+                        Canvas(Modifier.matchParentSize()) {
+                            repeat(22) { n ->
+                                drawCircle(white.copy(.34f),size.width*(.075f+n*.057f),
+                                    Offset(size.width*.94f,size.height*.27f),style=Stroke(1.dp.toPx()))
+                            }
                         }
                     }
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal=15.dp,vertical=10.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
-                            Label("0${i+1}",12,bold=true,modifier=Modifier.glass(shape=CircleShape).padding(9.dp,5.dp))
+                            Label(if(back)"Setup" else "0${i+1}",12,bold=true,
+                                modifier=Modifier.glass(shape=CircleShape).padding(10.dp,5.dp))
                             Spacer(Modifier.weight(1f))
-                            Icon(if(i==pager.currentPage) Icons.Default.Check else Icons.Default.Add,null,
-                                Modifier.size(28.dp).background(ink,CircleShape).padding(6.dp),tint=white)
+                            IconButton({if(i==pager.currentPage) turned=!turned else scope.launch {pager.animateScrollToPage(i)}},
+                                Modifier.size(44.dp)) {
+                                Icon(if(back) Icons.Default.Close else Icons.Default.Info,
+                                    if(back)"Close setup" else "Show ${pass.title} setup",
+                                    Modifier.size(31.dp).background(ink,CircleShape).padding(6.dp),tint=white)
+                            }
                         }
-                        Canvas(Modifier.fillMaxWidth().height(145.dp).graphicsLayer {
-                            val d=offset()
-                            rotationZ= -9*d + (1-lift)*8
-                            translationX= -d*12.dp.toPx()
-                            scaleX=.86f+.14f*lift
-                            scaleY=scaleX
-                        }) { equipment(i,pass.accent) }
-                        Label(pass.title,25,bold=true)
-                        Label(pass.kind+"   ·   Side view",13)
+                        if(back) {
+                            Box(Modifier.fillMaxWidth().height(154.dp),contentAlignment=Alignment.BottomStart) {
+                                Label(movement?.setup?.firstOrNull()?:pass.title,14,white,true,4,
+                                    Modifier.fillMaxWidth().glass(true,RoundedCornerShape(14.dp)).padding(10.dp))
+                            }
+                        } else {
+                            Canvas(Modifier.fillMaxWidth().height(105.dp).graphicsLayer {
+                                val d=offset()
+                                rotationZ= -9*d + (1-lift)*8
+                                translationX= -d*12.dp.toPx()
+                                scaleX=.9f+.22f*lift
+                                scaleY=scaleX
+                            }) { equipment(i,pass.accent) }
+                            Label(pass.title,24,bold=true)
+                            Label(pass.kind+"   ·   Side view",13)
+                        }
                     }
                 }
             }
         }
-        Row(Modifier.padding(bottom=14.dp),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+        Row(Modifier.padding(bottom=10.dp),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
             passes.forEachIndexed { i,_ ->
                 val w by animateDpAsState(if(pager.currentPage==i) 22.dp else 6.dp,spring(.7f,360f),label="Page")
                 Box(Modifier.size(w,6.dp).background(if(pager.currentPage==i) ink else ink.copy(.16f),CircleShape))
