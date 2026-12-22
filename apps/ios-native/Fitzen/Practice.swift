@@ -1,7 +1,8 @@
 import AVFoundation
 import JavaScriptCore
+import MediaPipeTasksCommon
+import MediaPipeTasksVision
 import SwiftUI
-import Vision
 
 // Confine the context and camera pipeline to a single serial worker.
 final class PracticeEngine {
@@ -56,7 +57,12 @@ final class PracticeEngine {
             let reps = report["reps"] as? [String: Any]
             let hold = report["hold"] as? [String: Any]
             let events = report["events"] as? [Any]
-            if report["formScore"] as? Int == sample["score"] as? Int,
+            let assessment = Assessment.capture(result, live: true, gap: false)
+            if assessment.integrity.str("verdict") == sample.str("integrity"),
+              id != "dumbbell-curl" || (assessment.disputed && !assessment.comparable),
+              sample.str("name") != "bodyweight-squat"
+                || !(result["replay"] as? [[Any]] ?? []).isEmpty,
+              report["formScore"] as? Int == sample["score"] as? Int,
               report["assessmentStatus"] as? String == sample["status"] as? String,
               (reps?["count"] as? Int ?? 0) == sample["reps"] as? Int,
               (reps?["valid"] as? Int ?? 0) == sample["valid"] as? Int,
@@ -64,76 +70,96 @@ final class PracticeEngine {
               (hold?["bestSec"] as? Double ?? 0) == sample["seconds"] as? Double
             {
               matches += 1
+              if sample.str("name") == "bodyweight-squat" {
+                let demo = Assessment.capture(result, live: false, gap: false)
+                try? JSONSerialization.data(withJSONObject: demo.raw).write(
+                  to: URL.cachesDirectory.appending(path: "demo.json"))
+              }
             }
           }
         }
-        try? "Initialized \(count) exercises, matched \(matches) samples".write(
-          to: URL.cachesDirectory.appending(path: "checks.txt"), atomically: true, encoding: .utf8)
+        try?
+          "Initialized \(count) exercises, matched \(matches) samples, \(Detector.verify()), protection \(verifyProtection())"
+          .write(
+            to: URL.cachesDirectory.appending(path: "checks.txt"), atomically: true, encoding: .utf8
+          )
       }
     }
   #endif
 }
 
-final class Tracker: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBufferDelegate {
+enum Stage { case gesture, setup, active, finishing, failed }
+struct Live {
+  var stage = Stage.gesture
+  var points: [CGPoint?] = []
+  var cue = "Preparing camera…"
+  var count = 0, valid = 0, seconds = 0
+  var zones: [String: String] = [:]
+  var fps = 0.0
+  var progress = 0.0
+  var aspect: CGFloat = 0.75
+}
+final class Tracker: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBufferDelegate,
+  @unchecked Sendable
+{
   let session = AVCaptureSession()
   private let worker = DispatchQueue(label: "fitzen.camera", qos: .userInitiated)
-  private let request = VNDetectHumanBodyPoseRequest()
+  private var detector: Detector?
   private var engine: PracticeEngine?
-  private var startTime: Double?
-  private var recording = false
-  private var frames = 0
-  @Published var cue = "Preparing the camera…"
-  @Published var count = 0
-  @Published var valid = 0
-  @Published var tracking = false
-  @Published var active = false
-  @Published var result: Record?
-  @Published var points: [CGPoint?] = []
-  @Published var aspect: CGFloat = 0.75
-  @Published var view = "side"
-  @Published var failed = false
   private var move: Movement?
-  private let pairs: [(Int, VNHumanBodyPoseObservation.JointName)] = [
-    (0, .nose), (2, .leftEye), (5, .rightEye), (7, .leftEar), (8, .rightEar),
-    (11, .leftShoulder), (12, .rightShoulder), (13, .leftElbow), (14, .rightElbow),
-    (15, .leftWrist), (16, .rightWrist), (23, .leftHip), (24, .rightHip),
-    (25, .leftKnee), (26, .rightKnee), (27, .leftAnkle), (28, .rightAnkle),
-  ]
-  func fail(_ text: String) {
-    DispatchQueue.main.async {
-      self.failed = true
-      self.cue = text
-      self.tracking = false
-      self.active = false
-    }
-    stop()
+  private var front = true
+  private var state = Live()
+  private var challenge = Challenge()
+  private var last: Int?, confirmed: Int?, tracked: Int?, ready: Int?, start: Int?
+  private var gap = false
+  private var frames = 0
+  @Published var live = Live()
+  @Published var view = ""
+  @Published var result: Assessment?
+  private func publish() {
+    let snapshot = state
+    DispatchQueue.main.async { self.live = snapshot }
   }
-  func prepare(_ exercise: Movement) async {
-    guard AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front) != nil
+  private func fail(_ reason: String) {
+    worker.async {
+      self.state.stage = .failed
+      self.state.cue = reason
+      self.shutdown()
+      self.publish()
+    }
+  }
+  func prepare(_ exercise: Movement, front: Bool) async {
+    guard
+      AVCaptureDevice.default(
+        .builtInWideAngleCamera, for: .video, position: front ? .front : .back) != nil
     else {
       fail("Camera practice needs a physical iPhone. Manual logging is available on this device.")
       return
     }
     guard await AVCaptureDevice.requestAccess(for: .video) else {
-      fail("Allow Camera access in Settings to use practice mode.")
+      fail("Allow Camera access in Settings to use assessments.")
       return
     }
     guard !Task.isCancelled else { return }
     worker.async {
       guard
         let device = AVCaptureDevice.default(
-          .builtInWideAngleCamera, for: .video, position: .front),
+          .builtInWideAngleCamera, for: .video, position: front ? .front : .back),
         let input = try? AVCaptureDeviceInput(device: device), self.session.canAddInput(input),
-        let engine = PracticeEngine(), let angle = engine.call("start", [exercise.id])
+        let detector = try? Detector(), let engine = PracticeEngine(),
+        let angle = engine.call("start", [exercise.id])
       else {
         self.fail("Could not prepare practice.")
         return
       }
+      self.detector = detector
+      self.front = front
       self.move = exercise
       self.engine = engine
       self.session.sessionPreset = .vga640x480
       self.session.addInput(input)
       let output = AVCaptureVideoDataOutput()
+      output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
       output.alwaysDiscardsLateVideoFrames = true
       output.setSampleBufferDelegate(self, queue: self.worker)
       guard self.session.canAddOutput(output) else {
@@ -156,96 +182,122 @@ final class Tracker: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleB
       self.session.startRunning()
     }
   }
-  func begin() {
-    worker.async {
-      guard let move = self.move, !self.recording else { return }
-      _ = self.engine?.call("start", [move.id])
-      self.recording = true
-      DispatchQueue.main.async { self.active = true }
-    }
+  private func shutdown() {
+    engine = nil
+    detector = nil
+    session.stopRunning()
   }
-  func stop() {
+  func stop() { worker.async { self.shutdown() } }
+  func skip() {
     worker.async {
-      self.engine = nil
-      self.session.stopRunning()
+      guard self.state.stage == .gesture else { return }
+      self.state.stage = .setup
+      self.state.cue = "Step into view"
+      self.publish()
     }
   }
   func finish() { worker.async { self.complete() } }
   private func complete() {
-    guard recording, let engine, let move else { return }
-    recording = false
-    self.engine = nil
-    session.stopRunning()
-    guard let summary = engine.object("finish", []), summary["assessed"] as? Bool == true,
-      let value = summary["value"] as? Double, let unit = summary["unit"] as? String,
-      let report = summary["report"] as? [String: Any]
-    else {
-      fail("Insufficient tracking. Try again with your full body in view.")
+    guard let engine, state.stage == .active else { return }
+    state.stage = .finishing
+    state.cue = "Reviewing your movement…"
+    publish()
+    shutdown()
+    guard let summary = engine.object("finish", []) else {
+      fail("Unable to analyse this set. Please retry.")
       return
     }
-    let integrity = (summary["integrity"] as? [String: Any])?["verdict"] as? String
-    let disputed = (summary["review"] as? [String: Any])?["agrees"] as? Bool == false
-    let note =
-      (disputed || integrity != "ok" ? "Review needed. " : "")
-      + "Estimated form \(report["formScore"] as? Int ?? 0)/100 · Unverified 2D practice"
-    DispatchQueue.main.async {
-      self.result = Record(
-        title: move.name, amount: value, unit: unit, source: "Camera practice", note: note)
-    }
+    let item = Assessment.capture(summary, live: confirmed != nil, gap: gap)
+    DispatchQueue.main.async { self.result = item }
   }
   func captureOutput(
     _ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
     from connection: AVCaptureConnection
   ) {
-    guard let engine, let image = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-    let t = CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds
-    guard t.isFinite else { return }
-    let ratio = Double(CVPixelBufferGetWidth(image)) / Double(CVPixelBufferGetHeight(image))
-    do {
-      try VNImageRequestHandler(cvPixelBuffer: image, orientation: .up).perform([request])
-    } catch {
-      fail("Pose tracking unavailable.")
-      return
-    }
-    let pose = try? request.results?.first?.recognizedPoints(.all)
-    var p = Array(repeating: 0.0, count: 132)
-    var overlay = [CGPoint?](repeating: nil, count: 33)
-    for (i, joint) in pairs {
-      guard let joint = pose?[joint], joint.confidence > 0 else { continue }
-      p[i * 4] = joint.location.x
-      p[i * 4 + 1] = 1 - joint.location.y
-      p[i * 4 + 3] = Double(joint.confidence)
-      if joint.confidence > 0.5 {
-        overlay[i] = CGPoint(x: 1 - joint.location.x, y: 1 - joint.location.y)
+    guard let engine, let detector, let move,
+      let buffer = CMSampleBufferGetImageBuffer(sampleBuffer)
+    else { return }
+    let time = CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds
+    guard time.isFinite else { return }
+    let ms = Int(time * 1000)
+    if let last {
+      if ms <= last {
+        gap = true
+        return
+      }
+      state.fps = state.fps * 0.85 + 150 / Double(ms - last)
+      if ms - last > 650 {
+        ready = nil
+        if confirmed != nil || start != nil { gap = true }
       }
     }
-    guard let live = engine.object("frame", [Int(t * 1000), ratio, pose == nil ? [] : p]) else {
-      fail("Could not score these frames.")
+    last = ms
+    let points: [Float]
+    do { points = try detector.detect(MPImage(sampleBuffer: sampleBuffer), at: ms) } catch {
+      fail("Body tracking stopped. Please retry.")
+      return
+    }
+    state.aspect = CGFloat(CVPixelBufferGetWidth(buffer)) / CGFloat(CVPixelBufferGetHeight(buffer))
+    state.points = stride(from: 0, to: min(132, points.count), by: 4).map { i in
+      guard points[i + 3] > 0.5 else { return nil }
+      return CGPoint(x: CGFloat(front ? 1 - points[i] : points[i]), y: CGFloat(points[i + 1]))
+    }
+    if state.stage == .gesture {
+      if challenge.push(points, ms) {
+        confirmed = ms
+        tracked = ms
+        state.stage = .setup
+      }
+      state.cue = challenge.prompt
+      state.progress = Double(2 - challenge.targets.count) / 2
+      publish()
+      return
+    }
+    guard let live = engine.object("frame", [ms, Double(state.aspect), points]) else {
+      fail("Assessment unavailable.")
       return
     }
     frames += 1
-    if recording {
-      if startTime == nil {
-        startTime = t
-        frames = 1
-      }
-      if t - (startTime ?? t) >= 120 || frames >= 3600 {
+    if let tracked, ms - tracked > 650 { gap = true }
+    if !points.isEmpty { tracked = ms }
+    state.cue = live.str("cue")
+    if let start {
+      state.zones = live["zones"] as? [String: String] ?? [:]
+      state.count = Int(live.num("count"))
+      state.valid = Int(live.num("valid"))
+      state.seconds = (ms - start) / 1000
+      state.progress = Double(ms - start) / 120000
+      if frames >= 3600 || ms - start >= 120000 {
         complete()
         return
       }
-    } else if frames >= 240, let move {
-      _ = engine.call("start", [move.id])
-      frames = 0
+    } else {
+      if live.flag("tracking") && live.flag("angle") {
+        if ready == nil { ready = ms }
+        let elapsed = ms - (ready ?? ms)
+        state.progress = Double(elapsed) / 3000
+        state.cue = "Get ready · \(max(1,3-elapsed/1000))"
+        if elapsed >= 3000 {
+          if let confirmed, ms - confirmed > 30000 { self.confirmed = nil }
+          start = ms
+          tracked = ms
+          state.stage = .active
+          state.cue = "Begin"
+          state.progress = 0
+        }
+      } else {
+        ready = nil
+        state.progress = 0
+      }
+      if start != nil || frames >= 240 {
+        guard engine.call("start", [move.id]) != nil else {
+          fail("Could not start set.")
+          return
+        }
+        frames = 0
+      }
     }
-    let running = recording
-    DispatchQueue.main.async {
-      self.aspect = ratio
-      self.points = overlay
-      self.tracking = live["tracking"] as? Bool ?? false
-      self.cue = live["cue"] as? String ?? "Step into view"
-      self.count = running ? live["count"] as? Int ?? 0 : 0
-      self.valid = running ? live["valid"] as? Int ?? 0 : 0
-    }
+    publish()
   }
 }
 final class VideoSurface: UIView {
@@ -265,63 +317,98 @@ struct Video: UIViewRepresentable {
 struct Practice: View {
   let move: Movement
   let done: () -> Void
-  @StateObject private var tracker = Tracker()
+  @State private var front = true
+  @State private var attempt = UUID()
+  @State private var report: Assessment?
   @EnvironmentObject var data: Journal
   @Environment(\.dismiss) var dismiss
-  @Environment(\.scenePhase) var phase
+  @State private var saved = false
   var body: some View {
+    if let report {
+      ReportView(
+        item: report, saved: saved, close: done,
+        retry: {
+          self.report = nil
+          attempt = UUID()
+        })
+    } else {
+      CameraView(move: move, front: $front, close: { dismiss() }) { item in
+        saved = data.saveReport(item)
+        report = item
+      }.id(attempt.uuidString + String(front))
+    }
+  }
+}
+struct CameraView: View {
+  let move: Movement
+  @Binding var front: Bool
+  let close: () -> Void
+  let finished: (Assessment) -> Void
+  @Environment(\.scenePhase) var phase
+  @StateObject private var tracker = Tracker()
+  var body: some View {
+    let state = tracker.live
     ZStack {
       midnight.ignoresSafeArea()
       Video(session: tracker.session).overlay {
-        Canvas { context, size in
-          for (a, b) in [
-            (11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (11, 23), (12, 24), (23, 24),
-            (23, 25), (25, 27), (24, 26), (26, 28),
-          ] {
-            guard tracker.points.count > b, let x = tracker.points[a], let y = tracker.points[b]
-            else { continue }
-            var path = Path()
-            path.move(to: CGPoint(x: x.x * size.width, y: x.y * size.height))
-            path.addLine(to: CGPoint(x: y.x * size.width, y: y.y * size.height))
-            context.stroke(path, with: .color(.mint), lineWidth: 3)
+        Canvas { ctx, size in
+          let pts = state.points.map {
+            $0.map { CGPoint(x: $0.x * size.width, y: $0.y * size.height) }
           }
+          drawPose(&ctx, pts, live: true, zones: state.zones)
         }
-      }.aspectRatio(tracker.aspect, contentMode: .fit)
+      }.aspectRatio(state.aspect, contentMode: .fit)
       VStack {
         HStack {
           Text(move.name).font(.headline)
           Spacer()
-          Button("Close") { dismiss() }
-        }
-        Spacer()
-        VStack(alignment: .leading, spacing: 12) {
-          if let result = tracker.result {
-            Text(result.reading).font(.largeTitle.bold())
-            Text(result.note)
-            Button("Save practice") { if data.save(result) { done() } }.primaryAction()
-          } else {
-            if tracker.active {
-              Text("\(tracker.count) \(move.unit)").font(.largeTitle.bold()).contentTransition(
-                .numericText())
-              if move.mode == "reps" { Text("\(tracker.valid) valid") }
-            }
-            Text("Practice only · \(tracker.view.capitalized) view").bold()
-            Text(tracker.cue)
-            if !tracker.failed {
-              Button(tracker.active ? "Finish set" : "Start set") {
-                if tracker.active { tracker.finish() } else { tracker.begin() }
-              }
-              .primaryAction().disabled(!tracker.active && !tracker.tracking).opacity(
-                tracker.active || tracker.tracking ? 1 : 0.45)
+          if state.stage == .gesture || state.stage == .setup {
+            Button {
+              front.toggle()
+            } label: {
+              Label("Flip camera", systemImage: "camera.rotate").labelStyle(.iconOnly).frame(
+                width: 44, height: 44)
             }
           }
-        }.panel().foregroundStyle(midnight)
-      }.padding().foregroundStyle(.white)
-    }.task { await tracker.prepare(move) }.onDisappear { tracker.stop() }
+          Button("Close", action: close)
+        }.padding().background(.black.opacity(0.65), in: Capsule()).foregroundStyle(.white)
+        Spacer()
+        VStack(alignment: .leading, spacing: 10) {
+          switch state.stage {
+          case .gesture:
+            Text("Live check  ·  \(min(2,1+Int(state.progress*2))) of 2").bold()
+          case .setup: Text("\(tracker.view.capitalized) view  ·  Full body in frame").bold()
+          case .active:
+            HStack {
+              Text("\(state.count) \(move.unit)").font(.largeTitle.bold()).contentTransition(
+                .numericText()
+              ).animation(.snappy, value: state.count)
+              Spacer()
+              Text("\(state.seconds)s · \(Int(state.fps)) fps").monospacedDigit()
+            }
+            if move.mode == "reps" { Text("\(state.valid) valid").bold() }
+          case .finishing: ProgressView()
+          case .failed: Text("Camera unavailable").bold()
+          }
+          Text(state.cue).font(.headline)
+          if state.stage != .failed { ProgressView(value: min(1, state.progress)).tint(ember) }
+          if state.stage == .gesture {
+            Button("Skip and practise without comparison", action: tracker.skip).font(
+              .subheadline.bold()
+            ).padding(.vertical, 8)
+          }
+          if state.stage == .active { Button("Finish set", action: tracker.finish).primaryAction() }
+        }.panel()
+      }.padding()
+    }.task { await tracker.prepare(move, front: front) }
+      .onDisappear { tracker.stop() }
+      .onChange(of: tracker.result?.id) { _, _ in
+        if let result = tracker.result { finished(result) }
+      }
       .onChange(of: phase) { _, p in
         if p == .background {
           tracker.stop()
-          dismiss()
+          close()
         }
       }
   }

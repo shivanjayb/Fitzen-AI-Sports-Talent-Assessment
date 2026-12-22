@@ -32,6 +32,7 @@ struct Week: View {
     let counts = days.map { d in
       data.records.filter { $0.source != "Health" && calendar.isDate($0.date, inSameDayAs: d) }
         .count
+        + data.reports.filter { $0.assessed && calendar.isDate($0.date, inSameDayAs: d) }.count
     }
     let active = counts.filter { $0 > 0 }.count
     VStack(alignment: .leading, spacing: 10) {
@@ -84,6 +85,8 @@ struct Week: View {
 struct Home: View {
   @EnvironmentObject var data: Journal
   @AppStorage("name") var name = "Athlete"
+  @State var metric: Metric?
+  @Binding var latest: Assessment?
   @Binding var tab: Int
   @Binding var selected: Movement?
   let ids = ["bodyweight-squat", "countermovement-jump", "push-up", "plank"]
@@ -138,11 +141,37 @@ struct Home: View {
         }.scrollTargetLayout()
       }.scrollIndicators(.hidden).scrollTargetBehavior(.viewAligned).scrollClipDisabled().frame(
         height: 204)
+      if let item = data.reports.first {
+        Button {
+          latest = item
+        } label: {
+          VStack(alignment: .leading, spacing: 7) {
+            Label("Latest assessment", systemImage: "waveform.path.ecg").font(.subheadline.bold())
+            HStack {
+              Text(item.name)
+              Spacer()
+              Text(item.reading)
+            }.font(.headline)
+            Text(item.verdict + "  ·  View report ↗").font(.subheadline)
+          }.panel()
+        }
+      }
+      DailyCheck(selected: $selected)
+      HStack {
+        Text("Your signals").font(.title2.bold())
+        Spacer()
+        Button("All vitals ↗") { tab = 3 }
+      }
+      SignalGrid(selection: $metric)
+      FeaturedMoves(selected: $selected)
       Button {
         tab = 2
       } label: {
         Label("View training history", systemImage: "clock.arrow.circlepath").primaryAction()
       }
+    }.sheet(item: $metric) { m in
+      ScrollView { EntryForm(title: m.title, unit: m.unit, source: "Health", cap: m.cap).padding() }
+        .presentationDetents([.medium, .large])
     }
   }
 }
@@ -279,7 +308,7 @@ struct Exercise: View {
       Button {
         camera = true
       } label: {
-        Label("Camera practice", systemImage: "camera.fill").primaryAction()
+        Label("Start camera assessment", systemImage: "camera.fill").primaryAction()
       }
       Text(move.summary).font(.headline)
       ForEach(move.setup, id: \.self) { Label($0, systemImage: "checkmark.circle") }

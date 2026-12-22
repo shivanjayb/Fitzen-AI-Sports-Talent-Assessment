@@ -15,6 +15,7 @@ struct Record: Codable, Identifiable {
   var unit: String
   var source: String
   var note: String = ""
+  var protein: Double?
   var reading: String { amount.formatted(.number.precision(.fractionLength(0...2))) + " " + unit }
 }
 
@@ -22,6 +23,15 @@ final class Journal: ObservableObject {
   let moves: [Movement]
   @Published private(set) var records: [Record] = []
   @Published var error: String?
+  @Published var reports: [Assessment] = []
+  @Published var excluded = 0
+  func saveReport(_ item: Assessment) -> Bool {
+    do {
+      try Vault.save(item)
+      reports.insert(item, at: 0)
+      return true
+    } catch { return false }
+  }
   let file: URL
   private var writable = true
   init() {
@@ -33,6 +43,9 @@ final class Journal: ObservableObject {
     } catch {
       moves = []
       self.error = "Could not open the exercise library."
+    }
+    do { (reports, excluded) = try Vault.load() } catch {
+      self.error = "Unable to read saved assessments."
     }
     if FileManager.default.fileExists(atPath: file.path) {
       do { records = try JSONDecoder().decode([Record].self, from: Data(contentsOf: file)) } catch {
@@ -63,11 +76,16 @@ let midnight = Color(red: 0.075, green: 0.105, blue: 0.17)
 let ember = Color(red: 1, green: 0.38, blue: 0.14)
 
 extension View {
+  @ViewBuilder func glassPanel() -> some View {
+    if #available(iOS 26, *) {
+      self.glassEffect(.regular, in: .rect(cornerRadius: 26))
+    } else {
+      self.background(.regularMaterial, in: .rect(cornerRadius: 26))
+    }
+  }
   func panel() -> some View {
     self.padding(17).frame(maxWidth: .infinity, alignment: .leading)
-      .background(.ultraThinMaterial, in: .rect(cornerRadius: 25))
-      .background(Color.white.opacity(0.56), in: .rect(cornerRadius: 25))
-      .overlay(RoundedRectangle(cornerRadius: 25).stroke(.white.opacity(0.8)))
+      .glassPanel()
   }
   func primaryAction() -> some View {
     self.font(.headline).foregroundStyle(.white).frame(maxWidth: .infinity).padding(.vertical, 16)
@@ -95,6 +113,7 @@ struct Page<Content: View>: View {
 @main
 struct FitzenApp: App {
   @StateObject var data = Journal()
+  @State var selected: Assessment?
   @State var tab = 0
   @State var exercise: Movement?
   @AppStorage("name") var name = "Athlete"
@@ -102,21 +121,30 @@ struct FitzenApp: App {
   var body: some Scene {
     WindowGroup {
       TabView(selection: $tab) {
-        Home(tab: $tab, selected: $exercise).tabItem { Label("Home", systemImage: "house.fill") }
-          .tag(0)
+        Home(latest: $selected, tab: $tab, selected: $exercise).tabItem {
+          Label("Home", systemImage: "house.fill")
+        }
+        .tag(0)
         Library(selected: $exercise).tabItem {
           Label("Train", systemImage: "figure.strengthtraining.traditional")
         }.tag(1)
         Page {
           Text("Reports").font(.largeTitle.bold())
           Week()
+          Button("Start assessment") { tab = 1 }.primaryAction()
+          Reports(selected: $selected)
           Text("Training history").font(.title2.bold())
           let workouts = data.records.filter { $0.source != "Health" }
-          if workouts.isEmpty {
+          if workouts.isEmpty && data.reports.isEmpty {
             ContentUnavailableView(
               "No sets yet", systemImage: "chart.xyaxis.line",
               description: Text("Your first set will appear here."))
-            Button("Choose an exercise") { tab = 1 }.primaryAction()
+          } else {
+            let manual = workouts.filter { $0.source == "Manual" }
+            Text(
+              "\(manual.count) manual sets  ·  \(Set(manual.map(\.title)).count) movements  ·  \(manual.filter{$0.unit=="reps"}.reduce(0){$0+Int($1.amount)}) reps"
+            ).panel()
+            Button("Log a workout") { tab = 1 }.primaryAction()
           }
           ForEach(workouts) { EntryView(record: $0) }
         }.tabItem { Label("Reports", systemImage: "chart.bar.fill") }.tag(2)
@@ -135,6 +163,15 @@ struct FitzenApp: App {
         }.tabItem { Label("Profile", systemImage: "person.fill") }.tag(4)
       }
       .sheet(item: $exercise) { move in Exercise(move: move).presentationDragIndicator(.visible) }
+      .sheet(item: $selected) { item in
+        ReportView(
+          item: item, close: { selected = nil },
+          retry: {
+            selected = nil
+            exercise = data.moves.first { $0.id == item.exercise }
+          }
+        ).presentationDragIndicator(.visible)
+      }
       .environmentObject(data).tint(midnight).preferredColorScheme(.light)
       .alert(
         "Fitzen", isPresented: Binding(get: { data.error != nil }, set: { _ in data.error = nil })
@@ -145,6 +182,12 @@ struct FitzenApp: App {
       }
       #if DEBUG
         .onAppear {
+          if ProcessInfo.processInfo.arguments.contains("-previewReplay"),
+            let bytes = try? Data(contentsOf: URL.cachesDirectory.appending(path: "demo.json")),
+            let raw = try? JSONSerialization.jsonObject(with: bytes) as? JSON
+          {
+            selected = Assessment(raw: raw)
+          }
           if let index = ProcessInfo.processInfo.arguments.firstIndex(of: "-previewTab"),
             let n = Int(ProcessInfo.processInfo.arguments.dropFirst(index + 1).first ?? "")
           {
@@ -169,6 +212,7 @@ struct EntryView: View {
         Spacer()
         Text(record.reading).bold()
       }
+      if let protein = record.protein { Text("\(protein.formatted()) g protein") }
       if !record.note.isEmpty { Text(record.note).font(.subheadline) }
     }.panel()
   }

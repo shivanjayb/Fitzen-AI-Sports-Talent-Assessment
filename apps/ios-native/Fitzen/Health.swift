@@ -20,17 +20,25 @@ struct EntryForm: View {
   var cap = 99999.0
   @State var input = ""
   @State var meal = ""
+  @State var protein = ""
   @EnvironmentObject var data: Journal
   @Environment(\.dismiss) var dismiss
   var body: some View {
     let n = Double(input.replacingOccurrences(of: ",", with: ".")) ?? 0
+    let grams = Double(protein.replacingOccurrences(of: ",", with: "."))
     let valid =
-      n > 0 && n <= cap && (source == "Health" || n.rounded() == n)
+      (protein.isEmpty || (0...1000).contains(grams ?? -1)) && n > 0 && n <= cap
+      && (source == "Health" || n.rounded() == n)
       && (unit != "kcal" || !meal.trimmingCharacters(in: .whitespaces).isEmpty)
     VStack(alignment: .leading, spacing: 14) {
       Text(source == "Health" ? title : "Log a manual set").font(.title2.bold())
       if unit == "kcal" { TextField("Meal name", text: $meal).textFieldStyle(.roundedBorder) }
+      if unit == "kcal" {
+        TextField("Protein in grams (optional)", text: $protein).keyboardType(.decimalPad)
+          .textFieldStyle(.roundedBorder)
+      }
       if unit == "ml" {
+        WaterGlass(ml: n.isFinite && n >= 0 && n <= cap ? n : 0)
         Slider(
           value: Binding(
             get: { min(1000, max(0, n.isFinite ? n : 0)) }, set: { input = String(Int($0)) }),
@@ -47,7 +55,9 @@ struct EntryForm: View {
       Button {
         if valid
           && data.save(
-            Record(title: unit == "kcal" ? meal : title, amount: n, unit: unit, source: source))
+            Record(
+              title: unit == "kcal" ? meal : title, amount: n, unit: unit, source: source,
+              protein: grams))
         {
           dismiss()
         }
@@ -108,6 +118,7 @@ struct Health: View {
             let factor = baseline.factors[i]
             HStack {
               Text(factor.0)
+              Text(factor.2).font(.caption)
               Spacer()
               Text(String(format: "%+.1f points", factor.1 * 20 / Double(baseline.factors.count)))
             }
@@ -121,6 +132,7 @@ struct Health: View {
           ], startPoint: .bottomLeading, endPoint: .topTrailing), in: .rect(cornerRadius: 27)
       )
       .onAppear { withAnimation(.easeOut(duration: 0.85)) { appeared = true } }
+      DayTrace()
       Button {
         metric = metrics[4]
       } label: {
@@ -137,24 +149,21 @@ struct Health: View {
             x: min(1, water / 2000), anchor: .leading)
         }
       }
-      LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
-        ForEach(metrics.prefix(4)) { m in
-          Button {
-            metric = m
-          } label: {
-            VStack(alignment: .leading, spacing: 7) {
-              Text(m.title + "  +").font(.subheadline.bold())
-              Text(entries.first { $0.unit == m.unit }?.reading ?? "— " + m.unit).font(
-                .title3.bold())
-            }.panel()
-          }
+      SignalGrid(selection: $metric)
+      let meals = today.filter { $0.unit == "kcal" }
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Nutrition today").bold()
+        Text("\(meals.reduce(0){$0+$1.amount}.formatted()) kcal").font(.title.bold())
+        Text(
+          "\(meals.reduce(0){$0+($1.protein ?? 0)}.formatted()) g protein logged  ·  \(meals.count) meals"
+        )
+        Button {
+          metric = metrics[5]
+        } label: {
+          Label("Add meal", systemImage: "fork.knife").primaryAction()
         }
-      }
-      Button {
-        metric = metrics[5]
-      } label: {
-        Label("Add meal", systemImage: "fork.knife").primaryAction()
-      }
+      }.panel()
+      CheckIn()
       Text("Reading history").font(.title2.bold())
       ForEach(entries) { EntryView(record: $0) }
     }.sheet(item: $metric) { m in
@@ -166,7 +175,7 @@ struct Health: View {
 
 struct Baseline {
   var days = 0
-  var factors: [(String, Double)] = []
+  var factors: [(String, Double, String)] = []
   var score: Int? {
     factors.isEmpty
       ? nil : Int((50 + 20 * factors.reduce(0.0) { $0 + $1.1 } / Double(factors.count)).rounded())
@@ -188,12 +197,20 @@ struct Baseline {
       let mean = prior.reduce(0, +) / Double(prior.count)
       let sd = sqrt(prior.reduce(0) { $0 + pow($1 - mean, 2) } / Double(prior.count))
       let z = (current.amount - mean) / max(1, sd)
-      factors.append((m.title, max(-2.5, min(2.5, m.unit == "bpm" ? -z : z))))
+      factors.append(
+        (
+          m.title, max(-2.5, min(2.5, m.unit == "bpm" ? -z : z)),
+          String(format: "%+.1f ", current.amount - mean) + m.unit
+        ))
     }
     if !factors.isEmpty,
       let sleep = entries.first(where: { $0.unit == "hours" && cal.isDateInToday($0.date) })
     {
-      factors.append(("Sleep", max(-2.5, min(2.5, (sleep.amount - goal) / 1.5))))
+      factors.append(
+        (
+          "Sleep", max(-2.5, min(2.5, (sleep.amount - goal) / 1.5)),
+          String(format: "%+.1f h", sleep.amount - goal)
+        ))
     }
   }
 }

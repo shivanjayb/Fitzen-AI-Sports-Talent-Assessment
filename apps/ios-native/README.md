@@ -1,15 +1,28 @@
 # Fitzen for iPhone
 
-Open Fitzen.xcodeproj in Xcode and choose Fitzen on an iOS 17 or newer iPhone simulator. For a physical device, choose your development team under Signing & Capabilities. A signed distribution build has not been produced.
+Open Fitzen.xcodeproj and choose the Fitzen scheme. The deployment target is iOS 17. Use an Apple silicon Mac for simulator testing. Select your development team under Signing & Capabilities to install on an iPhone. Xcode needs network access on the first build to resolve the pinned MediaPipe binary dependencies.
 
-This native SwiftUI app runs without a server, WebView or Android installation. Build from within the repository. Xcode copies the catalog, photos and scoring bundle from the existing Android resource directory without modifying those files. The scoring bundle is the shared engine built by ../android-native/engine/build.sh. JavaScriptCore runs it inside the app.
+## Training on device
+
+1. Choose an exercise in Train, then Start camera assessment. Set the iPhone upright and choose the front or rear camera.
+2. Face the camera with your wrists and shoulders visible. Follow the two random hand prompts, returning to neutral in between. Skipping creates a practice attempt.
+3. Move into the requested view. The three-second countdown restarts if tracking or the camera angle fails. Setup frames are excluded from scoring.
+4. Finish the set to see the report. Sets end automatically at two minutes or 3,600 analysed frames. Backgrounding the camera discards the attempt.
+5. Play the simplified joint replay or scrub its angle curve. Replays start at the first invalid rep when available. The head marker follows the torso. Each pose is centred and scaled independently, so use the report for measured heights.
+6. In Reports, compare up to eight eligible attempts per movement and unit. Manual entries stay separate. Home tracks today's jump, squat, push-up and plank. Health includes readings, recovery, water, calories, protein, notes and a daily timeline.
+
+## Architecture and limits
+
+SwiftUI uses system Liquid Glass on iOS 26 or newer and material panels on older systems. AVFoundation sends portrait BGRA frames to one serial worker and discards late frames. The local PoseRuntime package pins the vision subset of Google's MediaPipe Tasks 1.5.0 distribution. It includes the upstream privacy manifest, which declares performance data. On-device assessment does not require a server or WebView.
+
+Build within this repository. Xcode copies the pose model, exercise catalog, imagery and motion.js from the Android resources without modifying them. JavaScriptCore runs the same bundled scoring engine locally on 33 image and 33 world landmarks. Rebuild that shared bundle with ../android-native/engine/build.sh when the shared scoring source changes.
+
+The app saves results and a sparse body-relative trace, without video, face coordinates or raw landmark streams. Reports use file protection and HMAC-SHA256 with a device-only Keychain key. Changed or unreadable reports are excluded. This cannot prevent deletion or guarantee verification after transferring devices. The app has no account sync.
+
+Practice, interrupted, disputed and weak-evidence attempts are excluded from comparisons. Rep sets of 15–1,200 frames with a measured frame rate get an independent filtering pass through the shared engine. Agreement cannot guarantee accuracy. Motion and gesture signals can flag genuine attempts or miss replays. They do not prove identity.
 
 ## Verification
 
-Boot an iPhone simulator, then run `./verify-simulator.sh` with its optional device UDID. The debug launch checks catalog initialization and compares seven synthetic landmark sequences with the shared reference values. These checks bypass Vision and do not establish camera accuracy. Sample data stays in simulator cache and is excluded from release builds.
+Boot one iPhone simulator and run `./verify-simulator.sh` or pass its UDID. The debug checks initialise 90 movements, compare seven synthetic landmark sequences with Android expectations, run a bundled exercise image through a BGRA video sample buffer and the pose detector, and exercise gesture sequencing, comparison exclusions and report authentication. After verification, run `xcrun simctl launch --terminate-running-process booted app.fitzen.nativeios -previewReplay` to inspect the cached example without saving it in the journal. Test fixtures and preview switches are excluded from release builds.
 
-## Current limitations
-
-- Live practice uses the front camera in portrait and Apple's Vision 2D pose detector. Seventeen joint positions map to the shared engine, with zero visibility for missing landmarks. There is no depth or world-space view check. Movement types requiring feet, hand detail, multiple planes or precise jump timing need validation. The app labels all camera results as unverified practice.
-- A physical iPhone is required to validate camera geometry, rep accuracy and sustained performance. No gesture challenge, signed comparison results or interactive replay yet.
-- Health readings, meal calories and training summaries stay in the app's local journal. The first version does not include account sync, coaching chat, admin, competitions or wearable integrations.
+Before distribution, test both lenses in airplane mode on physical iPhones. Confirm left/right prompts, overlay alignment, lighting and tracking interruptions. Compare counts and cues with independently labelled footage for each exercise. Measure missed replays and false positives, memory, frame rate and report latency over consecutive two-minute sessions on older devices.
