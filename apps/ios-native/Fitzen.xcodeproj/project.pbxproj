@@ -1,0 +1,31 @@
+// !$*UTF8*$!
+{ archiveVersion=1; classes={}; objectVersion=56; objects={
+000000000000000000000001 = { isa=XCBuildConfiguration; name=Debug; buildSettings={SDKROOT=iphoneos; IPHONEOS_DEPLOYMENT_TARGET=17.0; SWIFT_VERSION=5.0; CLANG_ENABLE_MODULES=YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG; SWIFT_OPTIMIZATION_LEVEL="-Onone";}; };
+000000000000000000000002 = { isa=XCBuildConfiguration; name=Release; buildSettings={SDKROOT=iphoneos; IPHONEOS_DEPLOYMENT_TARGET=17.0; SWIFT_VERSION=5.0; CLANG_ENABLE_MODULES=YES;}; };
+000000000000000000000003 = { isa=XCConfigurationList; buildConfigurations=(000000000000000000000001,000000000000000000000002); defaultConfigurationName=Release; };
+000000000000000000000004 = { isa=XCBuildConfiguration; name=Debug; buildSettings={GENERATE_INFOPLIST_FILE=YES; INFOPLIST_KEY_CFBundleDisplayName=Fitzen; INFOPLIST_KEY_NSCameraUsageDescription="Fitzen analyzes movement on this iPhone for practice and stores only session results."; INFOPLIST_KEY_UILaunchScreen_Generation=YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation=YES; INFOPLIST_KEY_UISupportedInterfaceOrientations=UIInterfaceOrientationPortrait; PRODUCT_BUNDLE_IDENTIFIER=app.fitzen.nativeios; PRODUCT_NAME=Fitzen; TARGETED_DEVICE_FAMILY=1; CURRENT_PROJECT_VERSION=1; MARKETING_VERSION=0.1.0; CODE_SIGN_STYLE=Automatic; SUPPORTS_MACCATALYST=NO; ASSETCATALOG_COMPILER_APPICON_NAME=AppIcon; SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEBUG; SWIFT_OPTIMIZATION_LEVEL="-Onone";}; };
+000000000000000000000005 = { isa=XCBuildConfiguration; name=Release; buildSettings={GENERATE_INFOPLIST_FILE=YES; INFOPLIST_KEY_CFBundleDisplayName=Fitzen; INFOPLIST_KEY_NSCameraUsageDescription="Fitzen analyzes movement on this iPhone for practice and stores only session results."; INFOPLIST_KEY_UILaunchScreen_Generation=YES; INFOPLIST_KEY_UIApplicationSceneManifest_Generation=YES; INFOPLIST_KEY_UISupportedInterfaceOrientations=UIInterfaceOrientationPortrait; PRODUCT_BUNDLE_IDENTIFIER=app.fitzen.nativeios; PRODUCT_NAME=Fitzen; TARGETED_DEVICE_FAMILY=1; CURRENT_PROJECT_VERSION=1; MARKETING_VERSION=0.1.0; CODE_SIGN_STYLE=Automatic; SUPPORTS_MACCATALYST=NO; ASSETCATALOG_COMPILER_APPICON_NAME=AppIcon;}; };
+000000000000000000000006 = { isa=XCConfigurationList; buildConfigurations=(000000000000000000000004,000000000000000000000005); defaultConfigurationName=Release; };
+000000000000000000000007 = { isa=PBXFileReference; explicitFileType=wrapper.application; path=Fitzen.app; sourceTree=BUILT_PRODUCTS_DIR; };
+000000000000000000000008 = { isa=PBXFileReference; lastKnownFileType=sourcecode.swift; path="Fitzen/FitzenApp.swift"; sourceTree=SOURCE_ROOT; };
+000000000000000000000009 = { isa=PBXBuildFile; fileRef=000000000000000000000008; };
+00000000000000000000000A = { isa=PBXFileReference; lastKnownFileType=sourcecode.swift; path="Fitzen/Training.swift"; sourceTree=SOURCE_ROOT; };
+00000000000000000000000B = { isa=PBXBuildFile; fileRef=00000000000000000000000A; };
+00000000000000000000000C = { isa=PBXFileReference; lastKnownFileType=sourcecode.swift; path="Fitzen/Health.swift"; sourceTree=SOURCE_ROOT; };
+00000000000000000000000D = { isa=PBXBuildFile; fileRef=00000000000000000000000C; };
+00000000000000000000000E = { isa=PBXFileReference; lastKnownFileType=sourcecode.swift; path="Fitzen/Practice.swift"; sourceTree=SOURCE_ROOT; };
+00000000000000000000000F = { isa=PBXBuildFile; fileRef=00000000000000000000000E; };
+000000000000000000000010 = { isa=PBXSourcesBuildPhase; buildActionMask=2147483647; files=(000000000000000000000009,00000000000000000000000B,00000000000000000000000D,00000000000000000000000F); runOnlyForDeploymentPostprocessing=0; };
+000000000000000000000011 = { isa=PBXFileReference; lastKnownFileType=folder; path="../android-native/app/src/main/res/drawable-nodpi"; sourceTree=SOURCE_ROOT; };
+000000000000000000000012 = { isa=PBXBuildFile; fileRef=000000000000000000000011; };
+000000000000000000000013 = { isa=PBXFileReference; lastKnownFileType=text.json; path="../android-native/app/src/main/assets/movements.json"; sourceTree=SOURCE_ROOT; };
+000000000000000000000014 = { isa=PBXBuildFile; fileRef=000000000000000000000013; };
+000000000000000000000015 = { isa=PBXFileReference; lastKnownFileType=text; path="../android-native/app/src/main/assets/motion.js"; sourceTree=SOURCE_ROOT; };
+000000000000000000000016 = { isa=PBXBuildFile; fileRef=000000000000000000000015; };
+000000000000000000000017 = { isa=PBXFileReference; lastKnownFileType=folder.assetcatalog; path="Fitzen/Assets.xcassets"; sourceTree=SOURCE_ROOT; };
+000000000000000000000018 = { isa=PBXBuildFile; fileRef=000000000000000000000017; };
+000000000000000000000019 = { isa=PBXResourcesBuildPhase; buildActionMask=2147483647; files=(000000000000000000000012,000000000000000000000014,000000000000000000000016,000000000000000000000018); runOnlyForDeploymentPostprocessing=0; };
+00000000000000000000001A = { isa=PBXGroup; children=(000000000000000000000008,00000000000000000000000A,00000000000000000000000C,00000000000000000000000E,000000000000000000000011,000000000000000000000013,000000000000000000000015,000000000000000000000017,000000000000000000000007); sourceTree="<group>"; };
+00000000000000000000001B = { isa=PBXNativeTarget; buildConfigurationList=000000000000000000000006; buildPhases=(000000000000000000000010,000000000000000000000019); buildRules=(); dependencies=(); name=Fitzen; productName=Fitzen; productReference=000000000000000000000007; productType="com.apple.product-type.application"; };
+00000000000000000000001C = { isa=PBXProject; buildConfigurationList=000000000000000000000003; compatibilityVersion="Xcode 14.0"; developmentRegion=en; knownRegions=(en,Base); mainGroup=00000000000000000000001A; targets=(00000000000000000000001B); projectDirPath=""; projectRoot=""; };
+}; rootObject=00000000000000000000001C; }
