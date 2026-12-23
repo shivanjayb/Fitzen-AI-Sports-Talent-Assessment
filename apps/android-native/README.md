@@ -19,11 +19,11 @@ Open this folder in Android Studio with JDK 21 and Android SDK 36. The launcher 
 ## Local processing and storage
 
 - The UI is Kotlin and Jetpack Compose. CameraX uses a single analysis worker with keep-only-latest backpressure. The bundled [MediaPipe Pose Landmarker Lite model](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task) supplies image and world landmarks.
-- QuickJS evaluates a bundled copy of Fitzen's motion engine. There is no WebView or remote execution. The Android manifest removes network permissions. Node is only needed to update the engine and reference fixtures.
+- QuickJS evaluates a bundled copy of Fitzen's motion engine. There is no WebView or remote execution. Account sync and coach messages use the internet. Training and meal estimates work offline. Node is only needed to update the engine and reference fixtures.
 - The app stores no camera images or video. The report includes a downsampled body-relative joint trace, angles, counts and evidence. Position is normalized independently per frame for display. Use the measured report values for distance and height.
 - Android Keystore authenticates local report files. The app excludes records that fail verification. Manual logs are separate. These checks do not prevent deletion or establish who performed a movement.
 - The gesture prompt, motion plausibility flags and frame quality checks can miss replays and can flag genuine attempts. Practice, disputed and weak results are excluded from comparisons. For rep sets of 15–1,200 frames, the app cross-checks the live result against the existing offline filter. Neither estimator is ground truth.
-- Journal entries, sleep goals and readings are app-private. Uninstalling clears local data. This build does not sync accounts, coach messages, leaderboards or administrative data.
+- Guest records stay local. Signed-in sets and supported health records sync to Supabase. Uninstalling clears local copies. See [account and privacy notes](../../docs/native-accounts.md).
 
 ## Development
 

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase, useIdentity } from '../lib/supabase';
-import { authDestination, callbackError, passwordAuth, requestSignIn } from '../lib/auth';
+import { authDestination, callbackError, googleAuth, passwordAuth, requestSignIn } from '../lib/auth';
 import { Icon, Marker } from './ui';
 import { setSampleMode } from './sample';
 import { authMessage, authProblem } from './authMessage';
@@ -77,6 +77,13 @@ export default function XAuth() {
         <p className="x-auth-sub">{create ? 'Your sessions, reports and records, private to your account.' : 'Your training, measured clearly, starts here.'}</p>
         {!supabase ? <p className="x-empty" role="status">Online accounts are not configured in this build. You can still use every assessment on this device.</p>
           : <form onSubmit={submit} className="x-auth-fields">
+            <button className="x-btn ghost" type="button" disabled={busy} onClick={() => {
+              setBusy(true); setError(null); setNotice('');
+              void googleAuth(supabase, location.origin, next).catch(() => {
+                setError('Google sign-in is unavailable. Use email or try again later.');
+                setBusy(false);
+              });
+            }}>Continue with Google</button>
             <label className="x-field"><span>Email address</span>
               <input type="email" required maxLength={254} autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} /></label>
             <label className="x-field"><span>Password</span>

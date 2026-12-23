@@ -22,6 +22,7 @@ android {
     kotlinOptions { jvmTarget = '17' }
 }
 dependencies {
+    implementation "com.google.mlkit:image-labeling:17.0.9"
     implementation "io.github.dokar3:quickjs-kt:1.0.5"
     implementation "com.google.mediapipe:tasks-vision:0.10.29"
     implementation "androidx.camera:camera-camera2:1.4.2"

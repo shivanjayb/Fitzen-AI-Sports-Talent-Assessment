@@ -248,7 +248,9 @@ struct SignalGrid: View {
     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
       ForEach(metrics.prefix(4)) { m in
         let points = Array(
-          data.records.lazy.filter { $0.source == "Health" && $0.unit == m.unit }.prefix(10))
+          data.records.lazy.filter {
+            $0.source == "Health" && $0.title == m.title && $0.unit == m.unit
+          }.prefix(10))
         Button {
           selection = m
         } label: {

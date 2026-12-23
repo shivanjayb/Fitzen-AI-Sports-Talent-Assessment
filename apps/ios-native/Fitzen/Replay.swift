@@ -289,6 +289,9 @@ struct ReportView: View {
         }
       }.font(.subheadline).panel()
       if item.assessed { Details(report: r) }
+      if item.raw.str("source").isEmpty { WatchReadings(attempt: item) }
+      DisclosureGroup("Ask a coach") { CoachPanel(item: item) }.panel()
+      Button("Ask AI · Coming soon") {}.disabled(true).primaryAction().opacity(0.6)
       Button("Try again", action: retry).primaryAction()
     }
   }

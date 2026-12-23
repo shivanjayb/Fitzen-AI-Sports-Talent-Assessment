@@ -61,3 +61,11 @@ class PoseDetector(context:Context):Closeable {
     }
     override fun close() = model.close()
 }
+
+// Meal descriptions are data, never executable code.
+suspend fun estimateMeal(context:Context,description:String):JSONObject=kotlinx.coroutines.withContext(Dispatchers.Default){
+    QuickJs.create(Dispatchers.IO).use{js->
+        val code=context.assets.open("motion.js").bufferedReader().use{it.readText()}
+        JSONObject(js.evaluate<String>(code+"\n;Motion.mealEstimate("+JSONObject.quote(description)+")"))
+    }
+}

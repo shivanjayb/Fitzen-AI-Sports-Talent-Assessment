@@ -1,11 +1,6 @@
-/**
- * Two ways to get a review of one session: an AI coach (Google Gemini through the ai-coach edge function, numbers
- * only) and a real coach (request + chat, migration 010). Without an account or a configured key the AI review falls
- * back to the on-device summary, and says so.
- */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { assessEvidence, exerciseById, summarizeReport } from '@fitzen/engines';
+import { assessEvidence, exerciseById } from '@fitzen/engines';
 import { supabase, useUser } from '../lib/supabase';
 import { getHistory, getProfile, isEligibleSession, measureOf, type SavedSession } from './store';
 import { IconSparkle } from './icons';
@@ -37,12 +32,13 @@ export function reviewContext(s: SavedSession) {
   };
 }
 
+interface Offer { coach_id: string; rate_inr: number; billing_unit: string; expertise: string; athletes_coached: number | null }
 interface CoachRow { id: string; display_name: string; organisation: string | null; temporary: boolean }
 
 export default function Review({ session }: { session: SavedSession }) {
   const user = useUser();
-  const [ai, setAi] = useState<{ state: 'idle' | 'busy' | 'done'; text?: string; note?: string }>({ state: 'idle' });
   const [coaches, setCoaches] = useState<CoachRow[] | null>(null);
+  const [offers,setOffers] = useState<Offer[]>([]);
   const [open, setOpen] = useState(false);
   const [coach, setCoach] = useState('');
   const [note, setNote] = useState('');
@@ -50,29 +46,11 @@ export default function Review({ session }: { session: SavedSession }) {
   const [busy, setBusy] = useState(false);
   const r = session.report;
 
-  const local = (why: string) => {
-    const ex = exerciseById(r.exerciseId), s = summarizeReport(ex, r, assessEvidence(ex, r, session.view));
-    setAi({ state: 'done', note: why, text: [s.verdict, s.strengths.length ? `Going well: ${s.strengths.join('; ')}.` : '', s.focus ? `Fix next: ${s.focus.title}. ${s.focus.detail}` : '', s.next].filter(Boolean).join('\n\n') });
-  };
-  const askAi = async () => {
-    const age = getProfile().age;
-    if (!supabase || !user) { local('On-device summary. Sign in to get a written AI review.'); return; }
-    if (age !== null && age < 18) { local('On-device summary. AI reviews are for adults: a parent’s consent does not cover AI processing.'); return; }
-    setAi({ state: 'busy' });
-    try {
-      const { data, error } = await supabase.functions.invoke('ai-coach', { body: { context: reviewContext(session) } });
-      const text = (data as { text?: string } | null)?.text;
-      if (error || !text) throw error ?? new Error('empty');
-      setAi({ state: 'done', text });
-    } catch (e) {
-      const status = (e as { context?: { status?: number } } | null)?.context?.status;
-      local(status === 429 ? 'On-device summary. You have used today’s AI reviews; they reset tomorrow.' : status === 503 || status === 404 ? 'On-device summary. The AI coach is not switched on for this app yet.' : 'On-device summary. The AI coach could not be reached; try again when you are online.');
-    }
-  };
   const openCoaches = async () => {
     setOpen(true); setMsg(null);
     if (coaches || !supabase || !user) return;
-    const { data, error } = await supabase.rpc('coach_directory');
+    const [{ data, error }, listings] = await Promise.all([supabase.rpc('coach_directory'),supabase.from('coach_offers').select('*').eq('listed',true)]);
+    setOffers(listings.data ?? []);
     if (error) setMsg({ ok: false, text: 'Could not load coaches. Check your connection and try again.' }); else { setCoaches(data as CoachRow[]); setCoach((data as CoachRow[])[0]?.id ?? ''); }
   };
   const send = async () => {
@@ -91,8 +69,8 @@ export default function Review({ session }: { session: SavedSession }) {
       <div className="rv-grid">
         <div className="rv-option">
           <b>{t('AI coach')}</b>
-          <p className="muted">{t('Reads this report, your earlier attempts and your other exercises, then tells you what changed and what to fix. Sends numbers only to Google Gemini: no video, name or email.')}</p>
-          <button className="btn primary press" disabled={ai.state === 'busy'} onClick={() => void askAi()}>{t(ai.state === 'busy' ? 'Reading your report…' : ai.state === 'done' ? 'Ask again' : 'Ask the AI coach')}</button>
+          <p className="muted">Personalised AI review is coming soon. Your report stays in Fitzen.</p>
+          <button className="btn primary press" disabled>Ask AI</button>
         </div>
         <div className="rv-option">
           <b>{t('A real coach')}</b>
@@ -100,19 +78,23 @@ export default function Review({ session }: { session: SavedSession }) {
           <button className="btn glass press" aria-expanded={open} onClick={() => void openCoaches()}>{t('Ask a coach')}</button>
         </div>
       </div>
-      {ai.state === 'done' && <div className="rv-answer" role="status">
-        {ai.note && <small className="faint">{t(ai.note)}</small>}
-        {ai.text!.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
-        {!ai.note && <small className="faint">{t('Written by an AI from single-camera estimates. It can be wrong; a coach who watches you train knows more.')}</small>}
-      </div>}
       {open && <div className="rv-answer">
         {!supabase || !user ? <p>{t('Sign in to ask a coach.')} <Link to={`/auth?next=${encodeURIComponent(`/results/${session.id}`)}`}>{t('Sign in')}</Link></p>
           : session.source === 'demo' ? <p>{t('This is a demo session. Record your own attempt to ask a coach about it.')}</p>
           : coaches === null ? (msg ? null : <div className="spinner" aria-label={t('Loading coaches')} />)
           : coaches.length === 0 ? <p>{t('No coaches have joined yet. Invite yours to open the Coach portal from their Profile.')}</p>
           : <form className="rv-form" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-            <label className="field"><span>{t('Coach')}</span>
-              <select value={coach} onChange={(e) => setCoach(e.target.value)}>{coaches.map((c) => <option key={c.id} value={c.id}>{c.display_name}{c.organisation ? ` · ${c.organisation}` : ''}{c.temporary ? ' · temporary coach' : ''}</option>)}</select></label>
+            <fieldset style={{border:0,padding:0}}><legend>Choose a coach</legend>
+            {coaches.map(c=>{
+              const listing=offers.find(o=>o.coach_id===c.id);
+              return <label key={c.id} className="glass panel" style={{display:'block',marginBlock:8}}>
+                <input type="radio" name="coach" checked={coach===c.id} onChange={()=>setCoach(c.id)}/> <b>{c.display_name}</b>
+                {c.temporary && ' · Trial coach'} {c.organisation}
+                <p>{listing ? listing.expertise+' · ₹'+listing.rate_inr+' per '+listing.billing_unit : 'Rates and expertise not listed'}</p>
+                {c.id===coach && listing?.athletes_coached!=null && <small>{listing.athletes_coached} athletes coached · self-reported</small>}
+              </label>;
+            })}</fieldset>
+            <label><input type="checkbox" required key={coach}/> I agree to share this summary now and my synced training reports, including past and future sets, once accepted. I can disconnect in Messages. No payment is taken.</label>
             <label className="field"><span>{t('Your question (optional)')}</span><textarea rows={2} maxLength={600} value={note} placeholder={t('e.g. My knees cave in on the last reps. What should I change?')} onChange={(e) => setNote(e.target.value)} /></label>
             <div className="row" style={{ flexWrap: 'wrap' }}><button className="btn primary" disabled={busy || !coach}>{t(busy ? 'Sending…' : 'Send request')}</button><Link className="btn glass" to="/messages">{t('Open messages')}</Link></div>
           </form>}

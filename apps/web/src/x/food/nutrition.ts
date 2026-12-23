@@ -304,3 +304,39 @@ export function parseMeal(text: string): { items: ParsedItem[]; unmatched: strin
   }
   return { items, unmatched };
 }
+
+// USDA FoodData Central SR Legacy, April 2018, per 100 g. FDC ID in each comment.
+// Nutrient IDs 1079 (g), 1087, 1089, 1092, 1093, 1162 (mg), in order.
+const micro:Record<string,number[]> = {
+  watermelon: [0.4, 7.0, 0.24, 112.0, 1.0, 8.1], // 167765
+  dates: [6.7, 64.0, 0.9, 696.0, 1.0, 0.0], // 168191
+  sweet_potato: [3.3, 38.0, 0.69, 475.0, 36.0, 19.6], // 168483
+  orange: [2.4, 40.0, 0.1, 181.0, 0.0, 53.2], // 169097
+  brown_rice: [1.6, 3.0, 0.56, 86.0, 4.0, 0.0], // 169704
+  mango: [1.6, 11.0, 0.16, 168.0, 1.0, 36.4], // 169910
+  papaya: [1.7, 20.0, 0.25, 182.0, 8.0, 60.9], // 169926
+  walnuts: [6.7, 98.0, 2.91, 441.0, 2.0, 1.3], // 170187
+  boiled_potato: [1.8, 5.0, 0.31, 379.0, 4.0, 13.0], // 170438
+  almonds: [12.5, 269.0, 3.71, 733.0, 1.0, 0.0], // 170567
+  greek_yogurt: [0.0, 110.0, 0.07, 141.0, 36.0, 0.0], // 170894
+  milk: [0.0, 113.0, 0.03, 132.0, 43.0, 0.0], // 171265
+  tofu: [2.3, 683.0, 2.66, 237.0, 14.0, 0.2], // 172475
+  boiled_egg: [0.0, 50.0, 1.19, 126.0, 124.0, 0.0], // 173424
+  boiled_chana: [7.6, 49.0, 2.89, 291.0, 7.0, 1.3], // 173757
+  banana: [2.6, 5.0, 0.26, 358.0, 1.0, 8.7], // 173944
+  peanut_butter: [5.0, 49.0, 1.74, 558.0, 426.0, 0.0], // 174266
+  rice: [0.4, 10.0, 0.2, 35.0, 1.0, 0.0], // 169757
+  apple: [2.4, 6.0, 0.12, 107.0, 1.0, 4.6], // 171688
+  hummus: [5.5, 47.0, 2.54, 312.0, 426.0, 0.0], // 174289
+};
+
+export function nutrientNote(items: {food: Food;servings:number}[]):string {
+  const matched=items.filter(i=>Array.isArray(micro[i.food.id]));
+  if(!matched.length)return '';
+  const labels=['Fibre','Calcium','Iron','Potassium','Sodium','Vitamin C'];
+  const sums=labels.map((label,k)=>{
+    const amount=matched.reduce((a,i)=>a+micro[i.food.id]![k]!*i.food.grams*i.servings/100,0);
+    return label+' '+one(amount)+(k===0?' g':' mg');
+  });
+  return 'USDA estimate for '+matched.length+'/'+items.length+' foods · '+sums.join(' · ');
+}

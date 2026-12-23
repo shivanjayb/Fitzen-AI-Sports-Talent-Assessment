@@ -89,3 +89,9 @@ test('Indian portions sit in realistic ranges and every entry is Atwater-consist
     assert.ok(Math.abs(atwater - x.kcal) <= x.kcal * 0.125, `${x.id}: ${x.kcal} vs ${atwater}`);
   }
 });
+test('micronutrients are scaled to grams and show incomplete coverage',()=>{
+ const values=api.nutrientNote([{food:api.foodById('banana'),servings:100/118},{food:api.foodById('jalebi'),servings:1}]);
+ assert.match(values,/1\/2 foods/);
+ assert.match(values,/Potassium 358 mg/);
+ assert.equal(api.nutrientNote([{food:api.foodById('jalebi'),servings:1}]),'');
+});

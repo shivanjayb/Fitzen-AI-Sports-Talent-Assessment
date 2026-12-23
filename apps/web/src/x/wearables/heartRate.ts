@@ -78,14 +78,29 @@ export async function startLiveHr() {
   set({ status: 'connecting', error: '', samples: [], rr: [], bpm: null });
   try {
     const c = await connectHeartRate((s) => {
-      if (!s.bpm) return;
+      if (!s.bpm || s.bpm >= 300) return;
       const samples = [...live.samples.slice(-MAX + 1), { t: Date.now(), bpm: s.bpm }];
       set({ bpm: s.bpm, samples, rr: s.rr.length ? [...live.rr, ...s.rr].slice(-MAX * 2) : live.rr });
-    }, () => { conn = null; set({ status: 'idle', bpm: null }); });
+    }, () => { conn = null; configureWorkoutHeart(false,null); set({ status: 'idle', bpm: null }); });
     conn = c; set({ status: 'live', device: c.name });
   } catch (e) {
     const cancelled = e instanceof Error && e.name === 'NotFoundError';
     set({ status: cancelled ? 'idle' : 'error', error: cancelled ? '' : e instanceof Error ? e.message : 'Could not connect.' });
   }
 }
-export function stopLiveHr() { conn?.disconnect(); conn = null; set({ status: 'idle', bpm: null }); }
+export function stopLiveHr() { conn?.disconnect(); conn = null; configureWorkoutHeart(false,null); set({ status: 'idle', bpm: null }); }
+
+// Per connection only. Never silently attach health data to a shared report.
+export let includeInReports = false;
+export let bpmReminder: number | null = null;
+export function configureWorkoutHeart(enabled:boolean, reminder:number|null) {
+  includeInReports = enabled;
+  bpmReminder = reminder && Number.isInteger(reminder) && reminder > 0 && reminder < 300 ? reminder : null;
+}
+export function workoutSummary(samples: {t:number;bpm:number}[], threshold:number|null) {
+  const valid=samples.filter(s=>Number.isInteger(s.bpm)&&s.bpm>0&&s.bpm<300);
+  if(valid.length<3)return undefined;
+  const peak=Math.max(...valid.map(s=>s.bpm));
+  return {count:valid.length,average:Math.round(valid.reduce((sum,s)=>sum+s.bpm,0)/valid.length),
+    peak, threshold, exceeded:threshold!==null&&peak>=threshold};
+}

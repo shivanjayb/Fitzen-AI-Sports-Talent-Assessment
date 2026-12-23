@@ -350,6 +350,9 @@ export default function Results() {
 
       <PreviousPerformance session={saved} />
 
+      {saved.pulse && <section className="glass panel"><h2>Workout heart rate</h2>
+        <b>{saved.pulse.average} bpm average · {saved.pulse.peak} bpm peak</b>
+        <p>{saved.pulse.count} sensor readings during active movement. {saved.pulse.exceeded && 'Your personal reminder level was reached.'} Missing readings are excluded.</p></section>}
       <Review session={saved} />
       <p className="no-print" style={{ margin: '10px 0 0' }}><button className="x-text-button" onClick={() => openAssistant({ kind: 'result', sessionId: id })}>{t('Open the offline guide for this session')}</button></p>
 

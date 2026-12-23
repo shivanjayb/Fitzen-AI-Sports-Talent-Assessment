@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { saveWellnessRecord, validateWellness, wellnessToday } from '../../app/wellnessStore';
 import { Dialog, Icon, toast } from '../ui';
 import { fmt } from '../sample';
-import { foodById, scaleFood, searchFoods, totalPortions, type Food } from './nutrition';
+import { nutrientNote, foodById, scaleFood, searchFoods, totalPortions, type Food } from './nutrition';
 import { recognizeFood, type Download, type Prediction } from './recognize';
 
 export const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack'] as const;
@@ -51,13 +51,14 @@ export function MealEstimate({ day, photo, start = [], unmatched = [], onClose, 
   const remove = (key: number) => setItems((cur) => cur.filter((i) => i.key !== key));
   const total = totalPortions(items);
   const results = searchFoods(query);
+  const nutrients=nutrientNote(items);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!items.length) return setError('Pick at least one food.');
     if (items.some((i) => !(i.servings > 0))) return setError('Each portion must be more than zero.');
     const title = items.map((i) => i.servings === 1 ? i.food.name : `${fmt(Math.round(i.servings * 100) / 100)}× ${i.food.name}`).join(', ');
-    const input = { kind: 'nutrition' as const, date, title: title.length > 100 ? `${title.slice(0, 99)}…` : title, note: meal, unit: 'kcal', values: total };
+    const input = { kind: 'nutrition' as const, date, title: title.length > 100 ? `${title.slice(0, 99)}…` : title, note: [meal,nutrients].filter(Boolean).join(' · '), unit: 'kcal', values: total };
     const problem = validateWellness(input);
     if (problem) return setError(problem);
     try { saveWellnessRecord(input); toast('Meal added to your food journal.'); onSaved(date); }
@@ -112,6 +113,7 @@ export function MealEstimate({ day, photo, start = [], unmatched = [], onClose, 
         <label className="x-field">Day<input type="date" value={date} max={wellnessToday()} required onChange={(e) => { if (e.target.value) setDate(e.target.value); }} /></label>
       </div>
       <p className="x-food-total" aria-live="polite"><b>{fmt(total.calories)} kcal</b> · Protein {total.protein} g · Carbs {total.carbs} g · Fat {total.fat} g</p>
+      {nutrients && <p>{nutrients}</p>}
       {error && <p className="x-nutrition-error" role="alert">{error}</p>}
       <div className="x-nutrition-dialog-foot"><span>Typical values from USDA and Indian food tables. Your portion and recipe may differ.</span><button className="x-btn" type="submit">Save meal</button></div>
     </form>

@@ -18,6 +18,8 @@ export interface Profile {
   updatedAt?: string;
 }
 export interface SavedSession {
+  pulse?: {average:number;peak:number;count:number;threshold:number|null;exceeded:boolean};
+  native?: { comparable: boolean; gesture: boolean; gap: boolean };
   id: string; report: SessionReport; source: 'camera' | 'video' | 'demo';
   /** Uploaded videos only: physics plausibility of the raw landmarks, and container metadata forensics. */
   integrity?: IntegrityReport; forensics?: ForensicsReport;
@@ -83,7 +85,7 @@ export function saveSession(s: SavedSession): boolean {
 }
 /** Eligible and captured well enough to compare fairly with other attempts (trends, since-last deltas). */
 export const isComparableSession = (s: SavedSession) => isEligibleSession(s) && assessEvidence(exerciseById(s.report.exerciseId), s.report, s.view).comparable;
-export const isEligibleSession = (s: SavedSession) => s.source !== 'demo' && s.integrity?.verdict !== 'fail' &&
+export const isEligibleSession = (s: SavedSession) => s.native?.comparable !== false && s.source !== 'demo' && s.integrity?.verdict !== 'fail' &&
   !s.forensics?.flags.some((f) => f.severity === 'strong') && isAssessedReport(s.report);
 const isCloudMetric = (s: SavedSession, metric: NonNullable<ReturnType<typeof measureOf>>) =>
   metric.metric !== 'jumpHeightCm' || CLOUD_JUMP_EXERCISES.has(s.report.exerciseId);
@@ -121,7 +123,7 @@ export function verdictOf(s: SavedSession): Verdict {
   const r = s.report;
   const wrong = r.mismatched?.length ?? 0, counted = r.reps?.count ?? r.events?.length ?? 0;
   if (s.integrity?.verdict === 'fail' || s.forensics?.flags.some((f) => f.severity === 'strong') || (wrong >= 2 && wrong >= counted)) return 'suspect';
-  if (s.integrity?.verdict === 'warn' || s.forensics?.flags.some((f) => f.severity === 'warn') || wrong > 0 || !isAssessedReport(r) || r.trackedPct < 60) return 'review';
+  if (s.native?.comparable === false || s.integrity?.verdict === 'warn' || s.forensics?.flags.some((f) => f.severity === 'warn') || wrong > 0 || !isAssessedReport(r) || r.trackedPct < 60) return 'review';
   return 'genuine';
 }
 

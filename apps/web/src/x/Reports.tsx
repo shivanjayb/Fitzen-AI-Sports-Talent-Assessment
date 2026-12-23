@@ -1,3 +1,4 @@
+import {supabase,useUser} from '../lib/supabase';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { exerciseById, isAssessedReport, standardReps } from '@fitzen/engines';
@@ -29,6 +30,13 @@ function LinkCard({ to, title, icon, text }: { to: string; title: string; icon: 
 }
 
 export default function Reports() {
+  const user=useUser();
+  const [manual,setManual]=useState<{title:string;unit:string;amount:number;recorded_at:string}[]>([]);
+  useEffect(()=>{
+    let live=true;
+    if(supabase && user) void supabase.from('training_log').select('title,unit,amount,recorded_at').eq('user_id',user.id).order('recorded_at',{ascending:false}).limit(100).then(({data})=>{if(live)setManual(data??[])});
+    return ()=>{live=false};
+  },[user?.id]);
   const [, refresh] = useState(0);
   const [filter, setFilter] = useState<'all' | 'camera' | 'video'>('all');
   useEffect(() => {
@@ -119,5 +127,8 @@ export default function Reports() {
         {all.length > 0 && <p className="x-reports-note">Open <Link to="/history">full history</Link> to compare attempts of one movement. Reports stay on this device; sign in from Profile to back them up.</p>}
       </Card>
     </div>
+    {user && manual.length>0 && <Card><CardHead title="Manual training and water"/><details><summary>{manual.length} recent mobile entries · excluded from rankings</summary>
+      {manual.map((r,i)=><p key={i}>{when(r.recorded_at)} · {r.title} · {r.amount} {r.unit}</p>)}
+    </details></Card>}
   </div>;
 }

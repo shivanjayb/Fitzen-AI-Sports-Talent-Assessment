@@ -81,5 +81,14 @@ export function finish() {
   const value=jump??standardReps(r)??r.hold?.bestSec??r.events?.length??0
   const unit=jump!=null?'cm':r.reps?'reps':r.hold?'sec':'attempts'
   return JSON.stringify({assessed:isAssessedReport(r),evidence,unit,value,integrity,review,replay,label,view:view.summary(),
-    report:{...r,series:undefined,reps:r.reps&&{...r.reps,list:r.reps.list.map(({valid,fullRange,startMs,endMs,eccentricMs,durationMs,extreme,faults,score})=>({valid,fullRange,startMs,endMs,eccentricMs,durationMs,extreme,faults,score}))}}})
+    report:{...r,series:undefined}})
+}
+export {accountRows,cloudReports} from './account'
+
+import {parseMeal, totalPortions, nutrientNote} from '../../web/src/x/food/nutrition'
+export function mealEstimate(text:string) {
+  const {items,unmatched}=parseMeal(text)
+  if(!items.length || unmatched.length)return JSON.stringify({error:'Check the food names and amounts, or enter the label values.'})
+  return JSON.stringify({...totalPortions(items),note:nutrientNote(items),
+    portions:items.map(i=>i.food.name+' '+Math.round(i.servings*i.food.grams)+' g').join(', ')})
 }

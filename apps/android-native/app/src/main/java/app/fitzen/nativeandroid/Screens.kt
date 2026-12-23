@@ -106,6 +106,7 @@ fun LazyListScope.health(j:Journal,measured:List<Assessment>,open:(Int)->Unit) {
     }
     item { RecoveryPanel(j,open) }
     if(j.entries.isNotEmpty() || measured.isNotEmpty()) item { DayTrace(j,measured) }
+    item { Watch(j) }
     item { WaterLog(j) {open(4)} }
     item { VitalGrid(j,open) }
     item { MealPanel(j) }
@@ -134,7 +135,7 @@ fun Profile(j:Journal) {
         }
         Panel(ice) {
             Label("On this device",18,bold=true)
-            Label("Your workouts and health entries stay in this app. Uninstalling it removes these records.")
+            Label("Guest records stay local. Signed-in assessments and supported readings sync to your account. Removing the app clears local copies.")
             Label("Fitzen Native  ·  0.2",12,muted)
         }
     }

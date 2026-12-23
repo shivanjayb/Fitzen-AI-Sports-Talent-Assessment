@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, Dialog, Icon, PageHead, Soon, toast } from './ui';
-import { bluetooth, restingHeartRate, rmssd, startLiveHr, stopLiveHr } from './wearables/heartRate';
+import { configureWorkoutHeart, includeInReports, bpmReminder, bluetooth, restingHeartRate, rmssd, startLiveHr, stopLiveHr } from './wearables/heartRate';
 import { useLiveHeartRate } from './wearables/useLiveHeartRate';
 import { addHistory, importHistory, MAX_BYTES, readExports, saveDays, saveToday, undoImport } from './wearables/importer';
 import { CSV_TEMPLATE } from './wearables/parse';
@@ -107,6 +107,7 @@ function LiveCard({ onImport }: { onImport: () => void }) {
       <span className="x-source-name"><h2>Bluetooth watch or strap</h2><small>Live heart rate · {supported ? 'Available in this browser' : 'Not available in this browser'}</small></span>
       {hr.status === 'live' && <span className="x-badge">Live</span>}
     </div>
+    <p>WHOOP users can enable Heart Rate Broadcast. For boAt and Noise, check whether your model broadcasts Bluetooth heart rate. Otherwise import compatible records from your companion app or Apple Health.</p>
     {!supported ? <>
       <p>This browser cannot use Bluetooth. Safari on iPhone and iPad does not support Web Bluetooth, and Apple Watch does not broadcast heart rate to other apps. Use Chrome or Edge on a computer or Android phone, or import your Apple Health export instead.</p>
       <div className="x-source-actions">{importBtn('Import a file instead', onImport, true)}</div>
@@ -115,6 +116,11 @@ function LiveCard({ onImport }: { onImport: () => void }) {
         <span className="x-live-heart" style={hr.bpm ? { animationDuration: `${60 / hr.bpm}s` } : undefined} aria-hidden><Icon name="heart" /></span>
         <b>{hr.bpm ?? '–'}</b><small>bpm · {hr.device} · {secs}s recorded</small>
       </div>
+      <label>Personal workout reminder in bpm (optional)
+        <input type="number" min="1" max="299" defaultValue={bpmReminder??''} onChange={e=>configureWorkoutHeart(includeInReports,Number(e.target.value)||null)}/>
+      </label>
+      <p>Only while connected. This reminder can miss readings and cannot detect a medical problem.</p>
+      <label><input type="checkbox" defaultChecked={includeInReports} onChange={e=>configureWorkoutHeart(e.target.checked,bpmReminder)}/> Include average and peak heart rate in camera reports. Synced reports are visible to authorised coaches.</label>
       <p>Resting heart rate uses your lowest steady minute; sit still for a few minutes first. {hr.rr.length ? 'HRV (RMSSD) needs a minute of clean beat-to-beat data.' : 'This device does not send beat-to-beat intervals, so HRV cannot be measured.'}</p>
       <div className="x-source-actions">
         <button type="button" className="x-btn accent" disabled={rest === null} onClick={() => rest !== null && save({ rhr: rest }, `Resting heart rate ${rest} bpm`)}>Save resting heart rate{rest !== null ? ` (${rest})` : ''}</button>

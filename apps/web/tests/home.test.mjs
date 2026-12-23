@@ -54,8 +54,14 @@ test('calendar-day distance for sleep windows ignores DST and clock time', () =>
   assert.equal(S.daysBefore(new Date(2026, 2, 7, 12), day(2026, 3, 9)), 2); // across spring-forward
 });
 
-test('60 imported days from truth.json: averages, debt, recovery', async () => {
-  const truth = JSON.parse(await readFile('/Users/shiv/my_projects/fitzen-test-data/truth.json', 'utf8'));
+test('60 daily readings: averages, debt, recovery', async () => {
+  // Deterministic readings with bedtimes on both sides of midnight.
+  const truth = process.env.FITZEN_TRUTH_FILE ? JSON.parse(await readFile(process.env.FITZEN_TRUTH_FILE, 'utf8'))
+    : Array.from({length: 60}, (_, i) => ({
+      date: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10),
+      active: 500 + 5 * i, basal: 1660, hrv: 42 + i % 9, rhr: 60 - i % 4,
+      sleep: 6.5 + (i % 5) / 2, bed: 1360 + (i % 6) * 20,
+    }));
   const today = new Date(`${truth.at(-1).date}T00:00:00`);
   const pts = (k) => truth.map((t) => ({ date: new Date(`${t.date}T00:00:00`), value: t[k] }));
   // Home Calories: Apple import stores burned = active + basal

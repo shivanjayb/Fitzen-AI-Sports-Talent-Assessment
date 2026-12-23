@@ -1,4 +1,5 @@
 package app.fitzen.nativeandroid
+import kotlinx.coroutines.launch
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.*
@@ -60,6 +61,11 @@ fun MealPanel(j:Journal) {
     var food by rememberSaveable { mutableStateOf("") }
     var calories by rememberSaveable { mutableStateOf("") }
     var protein by rememberSaveable { mutableStateOf("") }
+    val ctx=androidx.compose.ui.platform.LocalContext.current
+    val scope=rememberCoroutineScope()
+    var carbs by rememberSaveable{mutableStateOf("")}
+    var fat by rememberSaveable{mutableStateOf("")}
+    var detail by rememberSaveable{mutableStateOf("")}
     val today=day(0).localDate()
     val meals=j.entries.filter {it.unit=="kcal" && !it.workout && it.date.localDate()==today}
     val cal=calories.toIntOrNull()
@@ -72,13 +78,36 @@ fun MealPanel(j:Journal) {
                 Label("Nutrition today",17,white,true)
                 Label("${meals.sumOf {it.value.toInt()}} kcal",29,white,true)
                 Label("%.1f g protein  ·  %d meals".format(meals.sumOf {it.protein?:0.0},meals.size),13,white)
+                Label("%.1f g carbs · %.1f g fat logged".format(meals.sumOf{it.carbs?:0.0},meals.sumOf{it.fat?:0.0}),13,white)
                 TextButton({adding=!adding},Modifier.glass(shape=CircleShape)) {
                     Label(if(adding)"Cancel" else "Add meal  +",14,bold=true)
                 }
             }
         }
         if(adding) Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(food,{food=it.take(60)},Modifier.fillMaxWidth(),singleLine=true,label={ Text("Meal name") })
+            OutlinedTextField(food,{food=it.take(100);detail="";calories="";protein="";carbs="";fat=""},Modifier.fillMaxWidth(),singleLine=true,label={ Text("Meal name") })
+            MealPhoto{food=it;detail="";calories="";protein="";carbs="";fat=""}
+            TextButton({
+                val input=food
+                scope.launch{
+                    val result=runCatching{estimateMeal(ctx,input)}.getOrNull()
+                    if(input==food){
+                        if(result==null || result.has("error"))detail="Try 2 eggs and 1 banana, or use label values."
+                        else{
+                            calories=result.getString("calories")
+                            protein=result.getString("protein")
+                            carbs=result.getString("carbs")
+                            fat=result.getString("fat")
+                            detail=result.getString("portions")+" · "+result.getString("note")
+                        }
+                    }
+                }
+            },enabled=food.isNotBlank()){Text("Estimate from description")}
+            if(detail.isNotEmpty()) Label(detail,13,muted)
+            Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                OutlinedTextField(carbs,{carbs=it.take(6)},Modifier.weight(1f),label={Text("Carbs g")})
+                OutlinedTextField(fat,{fat=it.take(6)},Modifier.weight(1f),label={Text("Fat g")})
+            }
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(calories,{calories=it.take(5)},Modifier.weight(1f),singleLine=true,
                     keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),label={ Text("Calories") })
@@ -86,9 +115,9 @@ fun MealPanel(j:Journal) {
                     keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),label={ Text("Protein (g)") })
             }
             Button({
-                j.log(Entry(food.trim(),cal!!.toDouble(),"kcal",System.currentTimeMillis(),false,grams))
-                food="";calories="";protein="";adding=false
-            },enabled=food.isNotBlank() && cal!=null && cal>0 && grams!=null && grams in 0.0..1000.0) {Text("Save meal")}
+                j.log(Entry(food.trim(),cal!!.toDouble(),"kcal",System.currentTimeMillis(),false,grams,note=detail.takeIf{it.contains(" g")} ?: "",carbs=carbs.toDoubleOrNull(),fat=fat.toDoubleOrNull()))
+                food="";calories="";protein="";detail="";carbs="";fat="";adding=false
+            },enabled=food.isNotBlank() && cal!=null && cal in 1..10000 && listOf(carbs,fat).all{ it.isBlank() || (it.toDoubleOrNull()?:-1.0) in 0.0..1000.0 } && grams!=null && grams in 0.0..1000.0) {Text("Save meal")}
         }
     }
 }
@@ -117,4 +146,43 @@ fun CheckIn(j:Journal) {
             }
         }
     }
+}
+
+@Composable
+private fun MealPhoto(select:(String)->Unit){
+    val context=androidx.compose.ui.platform.LocalContext.current
+    var status by remember{mutableStateOf("")}
+    var choices by remember{mutableStateOf(emptyList<String>())}
+    val scope=rememberCoroutineScope()
+    val capture=androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.TakePicturePreview()
+    ){ bitmap->
+        if(bitmap!=null){
+            choices=emptyList()
+            status="Checking this photo on your phone…"
+            val labeler=com.google.mlkit.vision.label.ImageLabeling.getClient(
+                com.google.mlkit.vision.label.defaults.ImageLabelerOptions.DEFAULT_OPTIONS)
+            labeler.process(com.google.mlkit.vision.common.InputImage.fromBitmap(bitmap,0))
+                .addOnSuccessListener{labels->
+                    scope.launch{
+                        choices=labels.take(8).map{it.text}.filter{
+                            runCatching{estimateMeal(context,it).has("calories")}.getOrDefault(false)
+                        }.distinct().take(4)
+                        status=if(choices.isEmpty())"No clear food match. Type the name and portion." else "Select a food, check the portion and estimate."
+                    }
+                }
+                .addOnFailureListener{status="Photo unavailable. Enter the food and portion."}
+                .addOnCompleteListener{labeler.close()}
+        }
+    }
+    fun take(){runCatching{capture.launch(null)}.onFailure{status="Camera unavailable. Type a description instead."}}
+    val permission=androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ){if(it)take() else status="Camera permission is needed for a meal photo."}
+    TextButton({
+        if(context.checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED)take()
+        else permission.launch(android.Manifest.permission.CAMERA)
+    }){Text("Photograph meal")}
+    if(status.isNotBlank())Label(status,13,muted)
+    choices.forEach{food->TextButton({select(food)}){Text(food)}}
 }

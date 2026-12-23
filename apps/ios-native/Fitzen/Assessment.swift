@@ -128,7 +128,7 @@ struct Assessment: Identifiable {
   }
 }
 enum Vault {
-  static let folder = URL.applicationSupportDirectory.appending(path: "assessments")
+
   static func key() throws -> SymmetricKey {
     let query: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
@@ -161,12 +161,12 @@ enum Vault {
     else { return nil }
     return Assessment(raw: json)
   }
-  static func save(_ item: Assessment) throws {
+  static func save(_ item: Assessment, folder: URL) throws {
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     try seal(item, key: key()).write(
       to: folder.appending(path: item.id + ".fit"), options: [.atomic, .completeFileProtection])
   }
-  static func load() throws -> ([Assessment], Int) {
+  static func load(folder: URL) throws -> ([Assessment], Int) {
     guard FileManager.default.fileExists(atPath: folder.path) else { return ([], 0) }
     let files = try FileManager.default.contentsOfDirectory(
       at: folder, includingPropertiesForKeys: nil

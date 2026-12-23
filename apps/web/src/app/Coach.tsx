@@ -40,7 +40,7 @@ export default function Coach() {
   const refresh = () => void getAccount().then(setAcct, (e) => setErr(errText(e)));
   return <main className="page" style={{ maxWidth: 980 }}>{head}
     {isTemporaryCoach(acct) && <div className="fz-banner" role="status"><b>{t('Temporary coach account.')}</b> {t('You have coach access until')} {day(acct.coach_trial_until ?? null)}. {t('Athletes see you marked as a temporary coach. Apply below to keep access.')}</div>}
-    {isCoach(acct) ? <><p className="row" style={{ gap: 8, flexWrap: 'wrap' }}><Link className="btn primary" to="/messages">{t('Messages and requests')}</Link></p><Talent /><Squads />{!isTemporaryCoach(acct) && <ApiKeys />}{isTemporaryCoach(acct) && <Apply />}</>
+    {isCoach(acct) ? <><p className="row" style={{ gap: 8, flexWrap: 'wrap' }}><Link className="btn primary" to="/messages">{t('Messages and requests')}</Link></p>{!isTemporaryCoach(acct) && <Listing key={user.id} id={user.id}/>}<Talent /><Squads />{!isTemporaryCoach(acct) && <ApiKeys />}{isTemporaryCoach(acct) && <Apply />}</>
       : <><Trial used={!!acct.coach_trial_until} done={refresh} /><Apply /></>}
   </main>;
 }
@@ -283,4 +283,31 @@ function ApiKeys() {
       </details>
     </section>
   </>);
+}
+
+function Listing({id}:{id:string}) {
+  const [entry,setEntry]=useState({expertise:'',rate_inr:0,billing_unit:'session',athletes_coached:null as number|null,listed:false});
+  const [ready,setReady]=useState(false);
+  const [status,setStatus]=useState('');
+  useEffect(()=>{
+    let active=true;
+    void supabase!.from('coach_offers').select('expertise,rate_inr,billing_unit,athletes_coached,listed').eq('coach_id',id).maybeSingle()
+      .then(({data,error})=>{if(active && !error){if(data)setEntry(data);setReady(true)}});
+    return ()=>{active=false};
+  },[id]);
+  if(!ready)return null;
+  return <form className="glass panel" onSubmit={async e=>{
+    e.preventDefault();
+    const {error}=await supabase!.from('coach_offers').upsert({...entry,coach_id:id});
+    setStatus(error?'Could not update your listing.':'Listing saved.');
+  }}>
+    <h2>Coaching rates</h2>
+    <label className="field">Expertise<input required maxLength={160} value={entry.expertise} onChange={e=>setEntry({...entry,expertise:e.target.value})}/></label>
+    <label className="field">Fee in rupees<input required type="number" min={0} max={100000} value={entry.rate_inr} onChange={e=>setEntry({...entry,rate_inr:Number(e.target.value)})}/></label>
+    <label className="field">Charge per<select value={entry.billing_unit} onChange={e=>setEntry({...entry,billing_unit:e.target.value})}><option>session</option><option>minute</option></select></label>
+    <label className="field">Athletes coached (optional)<input type="number" min={0} max={1000000} value={entry.athletes_coached??''} onChange={e=>setEntry({...entry,athletes_coached:e.target.value===''?null:Number(e.target.value)})}/></label>
+    <label><input type="checkbox" checked={entry.listed} onChange={e=>setEntry({...entry,listed:e.target.checked})}/> Show to signed-in athletes</label>
+    <p>These are published rates only. Fitzen does not collect payment.</p>
+    <button className="btn primary">Save listing</button><p role="status">{status}</p>
+  </form>;
 }

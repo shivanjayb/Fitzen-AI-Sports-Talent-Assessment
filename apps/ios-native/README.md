@@ -17,7 +17,7 @@ SwiftUI uses system Liquid Glass on iOS 26 or newer and material panels on older
 
 Build within this repository. Xcode copies the pose model, exercise catalog, imagery and motion.js from the Android resources without modifying them. JavaScriptCore runs the same bundled scoring engine locally on 33 image and 33 world landmarks. Rebuild that shared bundle with ../android-native/engine/build.sh when the shared scoring source changes.
 
-The app saves results and a sparse body-relative trace, without video, face coordinates or raw landmark streams. Reports use file protection and HMAC-SHA256 with a device-only Keychain key. Changed or unreadable reports are excluded. This cannot prevent deletion or guarantee verification after transferring devices. The app has no account sync.
+The app saves results and a sparse body-relative trace, without video, face coordinates or raw landmark streams. Reports use file protection and HMAC-SHA256 with a device-only Keychain key. Changed or unreadable reports are excluded. This cannot prevent deletion or guarantee verification after transferring devices. Guest records stay local. Signed-in sets and supported readings sync to Supabase. See [account and privacy notes](../../docs/native-accounts.md).
 
 Practice, interrupted, disputed and weak-evidence attempts are excluded from comparisons. Rep sets of 15–1,200 frames with a measured frame rate get an independent filtering pass through the shared engine. Agreement cannot guarantee accuracy. Motion and gesture signals can flag genuine attempts or miss replays. They do not prove identity.
 

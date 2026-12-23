@@ -51,8 +51,8 @@ data class Assessment(val json:JSONObject) {
 // Manual journal entries never enter this store. The MAC protects the original
 // serialized bytes, including the session ID, evidence and source. It cannot
 // attest to identity or prove physical presence on a compromised device.
-class AssessmentStore(context:Context) {
-    private val dir=File(context.noBackupFilesDir,"assessments")
+class AssessmentStore(context:Context,owner:String="") {
+    private val dir=File(context.noBackupFilesDir,"assessments"+owner)
     private val key:SecretKey by lazy {
         val alias="fitzen.assessments.v1"
         val store=KeyStore.getInstance("AndroidKeyStore").apply {load(null)}

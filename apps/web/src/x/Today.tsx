@@ -1,3 +1,4 @@
+import {useFreshPulse} from './wearables/useLiveHeartRate';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { assessEvidence, exerciseById, standardReps, summarizeReport } from '@fitzen/engines';
@@ -70,6 +71,7 @@ function TrainingWeek({ sessions, now }: { sessions: SavedSession[]; now: Date }
 }
 
 export default function Today({ sessions }: { sessions: SavedSession[] }) {
+  const pulse=useFreshPulse();
   const real = sessions.filter(isEligibleSession);
   const last = real[0];
   const ex = last ? exerciseById(last.report.exerciseId) : undefined;
@@ -87,6 +89,7 @@ export default function Today({ sessions }: { sessions: SavedSession[] }) {
       <div><Link to="/compete" aria-label="Leaderboards"><Icon name="trophy" size={18}/><span>Leaderboards</span></Link>
         <Link to="/train" aria-label="Browse movements"><Icon name="train" size={18}/><span>Browse movements</span></Link></div>
     </div>
+    {pulse && <div className="last-check"><Link to="/integrations">Live heart rate · {pulse.bpm} bpm {pulse.above && ' · Personal limit reached'}</Link></div>}
     <div className="day-layout"><Spotlight/><TrainingWeek sessions={real} now={now}/></div>
     {last && ex && m && value !== null && <div className="last-check">
       <Link to={`/results/${last.id}`}><Icon name="reports" size={20}/><span>Last result · {last.report.name}<b>{Number(value.toFixed(1))} {m.unit} · Form {last.report.formScore}/100</b></span></Link>

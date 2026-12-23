@@ -1,3 +1,5 @@
+import {includeInReports, bpmReminder, getLiveHr, subscribeLiveHr, workoutSummary} from '../x/wearables/heartRate';
+import {useFreshPulse} from '../x/wearables/useLiveHeartRate';
 import { getLanguage, t } from './language';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -126,6 +128,12 @@ export default function Session() {
   const prev = useRef({ reps: 0, events: 0, cue: '' as string | null, wrong: 0 });
   const forensics = useRef<ForensicsReport | undefined>(undefined);
 
+  const pulse=useFreshPulse();
+  const pulseSamples=useRef<{t:number;bpm:number}[]>([]);
+  useEffect(()=>subscribeLiveHr(()=>{
+    const hr=getLiveHr(), last=hr.samples.at(-1);
+    if(src==='camera' && stageRef.current==='active' && includeInReports && hr.status==='live' && last && last.t!==(pulseSamples.current.at(-1)?.t??0)) pulseSamples.current.push(last);
+  }),[src]);
   const [stage, setStageState] = useState<Stage>('loading');
   const [status, setStatus] = useState('Starting…');
   const [error, setError] = useState<string | null>(null);
@@ -169,7 +177,7 @@ export default function Session() {
     const s = session.current;
     if (!s || !def) { nav(-1); return; }
     let report = s.finish();
-    let extra = {};
+    let extra: Partial<import("./store").SavedSession> = src==="camera" && includeInReports ? {pulse:workoutSummary(pulseSamples.current,bpmReminder)} : {};
     if (src === 'video' && source.current instanceof VideoFilePoseSource) {
       // Offline: the live pass above was only a preview. Re-analyse the whole clip with zero-phase filtering
       // (no One Euro lag) and check the RAW landmarks for physical plausibility.
@@ -388,6 +396,7 @@ export default function Session() {
   const resume = () => { if (stageRef.current === 'paused') { setStage('active'); say('Go', voiceRef.current); } };
   /** Discard this attempt and set up again. Nothing from it is saved. */
   const retake = () => {
+    pulseSamples.current=[];
     setConfirmExit(false);
     session.current = null; probe.current = null; okSince.current = null; badSince.current = null; pauseTs.current = null; offset.current = 0;
     setLive(null); setLostFor(0);
@@ -420,6 +429,7 @@ export default function Session() {
           <button className="btn icon glass press" onClick={close} aria-label={t(running ? 'Cancel attempt' : 'Close')}><IconClose /></button>
           <div className="hud-title glass">
             <span>{t(def.name)}</span>
+            {src==='camera' && pulse && <span className="tag" role="status">{pulse.above?'Personal limit · ':''}{pulse.bpm} bpm</span>}
             {src === 'demo' && <span className="tag">DEMO</span>}
             {view && stage !== 'loading' && <span className={`cap-view ${view.ok ? 'ok' : 'no'}`} title={t('Estimated from 3D landmarks')}>{t(def.camera === 'side' ? 'Side view' : 'Front view')} {view.ok ? '✓' : `${Math.round(view.errorDeg)}° ${t('off')}`}</span>}
             {running && <span className={`cap-state ${stage}`} role="status"><i aria-hidden />{t(stage === 'paused' ? 'Paused' : src === 'video' ? 'Analysing' : 'Measuring')}</span>}
@@ -477,7 +487,7 @@ export default function Session() {
       </div>
 
       {stage === 'loading' && <div className="center-card glass" role="status"><div className="spinner" /><b>{t(status.replace(/ \d+%$/, ''))}{status.match(/ \d+%$/)?.[0]}</b>
-        <p className="cap-hint">{t(src === 'camera' ? 'Allow camera access when your browser asks. The pose model runs on this device; nothing is uploaded.' : 'Pose model runs on this device. Nothing is uploaded.')}</p>
+        <p className="cap-hint">{t(src === 'camera' ? 'Allow camera access when your browser asks. Pose tracking runs on this device. Signed-in reports sync without video.' : 'Pose model runs on this device. Nothing is uploaded.')}</p>
         {typeof navigator !== 'undefined' && !navigator.onLine && <p className="cap-hint">{t('You are offline. Tracking starts only if the pose model was loaded on this device before.')}</p>}
       </div>}
       {stage === 'analysing' && <div className="center-card glass" role="status"><div className="spinner" /><b>{t('Building your report…')}</b><p className="cap-hint">{t('Measurements only. No video was saved.')}</p></div>}

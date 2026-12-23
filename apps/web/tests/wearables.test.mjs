@@ -110,3 +110,7 @@ test('CSV: day-first dates, European separators, epoch seconds, CR-only lines, p
   assert.equal(d['2026-03-01'].vitals.steps, 7000);
   assert.equal(d['2026-02-01'].vitals.steps, 8000, 'the same day in two files is not doubled');
 });
+test('workout summaries require three plausible readings and respect a personal reminder',()=>{
+  assert.equal(hr.workoutSummary([{bpm:0},{bpm:90},{bpm:100},{bpm:999}],105),undefined);
+  assert.deepEqual(hr.workoutSummary([{bpm:90},{bpm:100},{bpm:110}],105),{count:3,average:100,peak:110,threshold:105,exceeded:true});
+});

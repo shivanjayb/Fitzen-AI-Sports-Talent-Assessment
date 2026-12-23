@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 /** Only known app routes may be a post-login destination. Never accept an external URL. */
 export function authDestination(value: string | null): string {
-  if (!value || !/^\/(home|app|profile|progress|history|compete|guided|validation|consent|coach|admin|recovery|vitals|sleep|body|nutrition|journal|blood-records|integrations)(?:[?#]|$)/.test(value) || /[\\\r\n]/.test(value)) return '/profile';
+  if (!value || !/^\/(home|app|profile|progress|history|messages|compete|guided|validation|consent|coach|admin|recovery|vitals|sleep|body|nutrition|journal|blood-records|integrations)(?:[?#]|$)/.test(value) || /[\\\r\n]/.test(value)) return '/profile';
   return value;
 }
 
@@ -60,5 +60,15 @@ export async function setPassword(client: SupabaseClient | null, password: strin
 export async function signOut(client: SupabaseClient | null): Promise<void> {
   if (!client) return;
   const { error } = await client.auth.signOut({ scope: 'local' });
+  if (error) throw error;
+}
+
+export async function googleAuth(client: SupabaseClient | null, origin: string, next: string) {
+  if (!client) throw new Error('Online accounts are not configured.');
+  const callback = new URL('/auth/callback', origin);
+  callback.searchParams.set('next', authDestination(next));
+  const { error } = await client.auth.signInWithOAuth({
+    provider: 'google', options: { redirectTo: callback.href, queryParams: { prompt: 'select_account' } },
+  });
   if (error) throw error;
 }

@@ -49,13 +49,21 @@ val manrope = if(android.os.Build.VERSION.SDK_INT>=26) FontFamily(
     Font(R.font.manrope, FontWeight.Bold, variationSettings=FontVariation.Settings(FontVariation.weight(750)))
 ) else FontFamily.SansSerif
 class MainActivity : ComponentActivity() {
+    private lateinit var account:Account
+    private val work= kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+Dispatchers.Main.immediate)
+    override fun onNewIntent(intent:android.content.Intent){
+        super.onNewIntent(intent)
+        account.callback(intent.data)
+    }
+    override fun onDestroy(){work.coroutineContext[kotlinx.coroutines.Job]?.cancel();super.onDestroy()}
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val journal = Journal(this)
+        account=Account(applicationContext,work)
+        account.callback(intent.data)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary=ink, surface=white, onSurface=ink)) {
-                ProvideTextStyle(LocalTextStyle.current.copy(fontFamily=manrope,color=ink)) { Fitzen(journal) }
+                ProvideTextStyle(LocalTextStyle.current.copy(fontFamily=manrope,color=ink)) { key(account.owner){Fitzen(remember{Journal(this@MainActivity,account.owner)},account)} }
             }
         }
     }
@@ -90,11 +98,11 @@ private val tabs = listOf("Home" to Icons.Default.Home,"Train" to Icons.Default.
     "Reports" to Icons.Default.DateRange,"Health" to Icons.Default.Favorite,"Profile" to Icons.Default.Person)
 
 @Composable
-fun Fitzen(j:Journal) {
+fun Fitzen(j:Journal,account:Account) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     var move by rememberSaveable { mutableStateOf<String?>(null) }
     val context=LocalContext.current
-    val store=remember { AssessmentStore(context) }
+    val store=remember { AssessmentStore(context,j.owner) }
     var history by remember { mutableStateOf(emptyList<Assessment>()) }
     var excluded by remember { mutableIntStateOf(0) }
     var pending by remember { mutableStateOf<Assessment?>(null) }
@@ -115,6 +123,7 @@ fun Fitzen(j:Journal) {
             pending=null
         }
     }
+    LaunchedEffect(history,j.entries.size){account.sync(j,history)}
     var metric by rememberSaveable { mutableIntStateOf(-1) }
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("All") }
@@ -148,7 +157,7 @@ fun Fitzen(j:Journal) {
         ResultPage(showing,previous,saveFailed,{result=null;page=2},{
             capture=j.moves.find {it.id==showing.exercise}
             result=null
-        })
+        },account)
         return
     }
     BackHandler(page!=0 && move==null && metric<0) { page=0 }
@@ -179,9 +188,33 @@ fun Fitzen(j:Journal) {
                     when(index) {
                         0 -> home(j,{move=it},{metric=it},{page=it},history,{saveFailed=false;result=it})
                         1 -> library(j,query,category,{query=it},{category=it}) { move=it }
-                        2 -> reports(j,history,excluded,{saveFailed=false;result=it}) {page=1}
-                        3 -> health(j,history) {metric=it}
-                        4 -> item { Profile(j) }
+                        2 -> {
+                            reports(j,history,excluded,{saveFailed=false;result=it}) {page=1}
+                            if(account.manual.isNotEmpty()){
+                              item{Label("Other devices · manual log",18,bold=true)}
+                              items(account.manual.size){i->val r=account.manual[i];Panel{
+                                Label(r.optString("title")+" · "+r.optString("amount")+" "+r.optString("unit"),bold=true)
+                                Label(r.optString("recorded_at").take(10))
+                              }}
+                            }
+                            if(account.remote.isNotEmpty()){
+                              item { Label("From your account",20,bold=true) }
+                              items(account.remote.size){i->val row=account.remote[i];ReportCard(row){saveFailed=false;result=row}}
+                            }
+                        }
+                        3 -> {
+                            health(j,history) {metric=it}
+                            if(account.wellness.isNotEmpty()){
+                                item{Label("Account readings",20,bold=true)}
+                                items(account.wellness.size){i->
+                                  val row=account.wellness[i]
+                                  val values=row.getJSONObject("values")
+                                  Panel{Label(row.getString("recorded_on")+" · "+row.getString("title"),bold=true)
+                                  Label(values.keys().asSequence().joinToString(" · "){it+" "+values.get(it)})}
+                                }
+                            }
+                        }
+                        4 -> item { Column { AccountPanel(account,j,history);Spacer(Modifier.height(12.dp));Profile(j) } }
                     }
                 }
             }

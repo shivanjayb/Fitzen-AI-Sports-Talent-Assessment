@@ -56,7 +56,7 @@ private fun JSONObject.number(key:String):String =
     optDouble(key).takeIf { it.isFinite() }?.let { "%.1f".format(it) } ?: "—"
 
 @Composable
-fun ResultPage(a:Assessment,previous:Assessment?,saveFailed:Boolean,back:()->Unit,again:()->Unit) {
+fun ResultPage(a:Assessment,previous:Assessment?,saveFailed:Boolean,back:()->Unit,again:()->Unit,account:Account?=null) {
     BackHandler(onBack=back)
     val r=a.report
     val reps=r.optJSONObject("reps")
@@ -134,6 +134,9 @@ fun ResultPage(a:Assessment,previous:Assessment?,saveFailed:Boolean,back:()->Uni
                     if(a.disputed) Label("The filtered movement gave a different count. Retest with steady lighting and the whole movement in view. This set is excluded from comparisons.",14,muted)
                 }
             }
+            if(a.json.optString("source")=="camera")item { Watch(null,a) }
+            if(account!=null)item { CoachPanel(account,a) }
+            item { Button(onClick={},enabled=false){Label("Ask AI · Coming soon")} }
             if(a.assessed && (a.json.optJSONArray("replay")?.length()?:0)>1) item { FormReplay(a) }
             if(missed.isNotEmpty()) item { Panel(cream) {
                 Label("${missed.size} movements excluded",17,bold=true)
