@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase, useIdentity } from '../lib/supabase';
-import { authDestination, callbackError, googleAuth, passwordAuth, requestSignIn } from '../lib/auth';
+import { authDestination, callbackError, clearGoogleDestination, googleDestination, googleAuth, passwordAuth, requestSignIn } from '../lib/auth';
 import { Icon, Marker } from './ui';
 import { setSampleMode } from './sample';
 import { authMessage, authProblem } from './authMessage';
@@ -15,7 +15,8 @@ export default function XAuth() {
   const loc = useLocation();
   const navigate = useNavigate();
   const identity = useIdentity();
-  const next = authDestination(new URLSearchParams(loc.search).get('next'));
+  const [googleNext] = useState(() => loc.pathname === '/auth/callback' ? googleDestination() : null);
+  const next = authDestination(new URLSearchParams(loc.search).get('next') ?? googleNext);
   const [create, setCreate] = useState(new URLSearchParams(loc.search).get('mode') === 'create');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,6 +32,7 @@ export default function XAuth() {
   }, []);
   useEffect(() => {
     // Supabase has already consumed the URL fragment by the time this route renders.
+    if (loc.pathname === '/auth/callback') clearGoogleDestination();
     if (loc.hash) window.history.replaceState(null, '', loc.pathname + loc.search);
     if (identity.ready && identity.user && !error) navigate(next, { replace: true });
   }, [identity.ready, identity.user, error, next, navigate, loc.hash, loc.pathname, loc.search]);

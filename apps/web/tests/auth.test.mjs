@@ -5,7 +5,7 @@ import ts from 'typescript';
 
 const source = await readFile(new URL('../src/lib/auth.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-const { googleAuth, authDestination, callbackError, requestSignIn, passwordAuth, signOut } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+const { googleAuth, googleDestination, clearGoogleDestination, authDestination, callbackError, requestSignIn, passwordAuth, signOut } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
 
 test('sign-in destinations reject external, encoded and unknown routes', () => {
   for (const path of [null, '//evil.example', 'https://evil.example', '/auth', '/auth/callback', '/profile/../../evil', '/profile\\evil', '/%2f%2fevil', '/profile\n']) assert.equal(authDestination(path), '/profile');
@@ -64,7 +64,9 @@ test('sign-up with an address that already has an account explains instead of cl
   const client = { auth: { signUp: async () => ({ data: { user: { id: 'x', identities: [] }, session: null }, error: null }) } };
   await assert.rejects(passwordAuth(client, 'a@b.co', 'long-enough', true, 'https://f.app', '/profile'), /already has a Fitzen account/);
 });
-test('Google sign-in returns to an allowed route only', async () => {
+test('Google uses the exact callback and remembers only a safe tab-local destination', async () => {
+  const tab = new Map();
+  globalThis.sessionStorage = {setItem:(k,v)=>tab.set(k,v), getItem:k=>tab.get(k), removeItem:k=>tab.delete(k)};
   let payload;
   const client = {auth:{signInWithOAuth:async p=>{payload=p;return {error:null}}}};
   for (const next of ['/history', '//untrusted.invalid']) {
@@ -72,6 +74,9 @@ test('Google sign-in returns to an allowed route only', async () => {
     assert.equal(payload.provider,'google');
     const url = new URL(payload.options.redirectTo);
     assert.equal(url.pathname,'/auth/callback');
-    assert.equal(url.searchParams.get('next'), next === '/history' ? next : '/profile');
+    assert.equal(url.search, '');
+    assert.equal(googleDestination(), next === '/history' ? next : '/profile');
+    clearGoogleDestination();
+    assert.equal(googleDestination(), '/profile');
   }
 });

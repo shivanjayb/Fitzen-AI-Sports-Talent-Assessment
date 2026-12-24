@@ -63,10 +63,20 @@ export async function signOut(client: SupabaseClient | null): Promise<void> {
   if (error) throw error;
 }
 
+const googleTarget = 'fitzen.google.next';
+export function googleDestination(): string {
+  try { return authDestination(sessionStorage.getItem(googleTarget)); }
+  catch { return '/profile'; }
+}
+export function clearGoogleDestination() {
+  try { sessionStorage.removeItem(googleTarget); } catch { /* private browsing */ }
+}
+
 export async function googleAuth(client: SupabaseClient | null, origin: string, next: string) {
   if (!client) throw new Error('Online accounts are not configured.');
   const callback = new URL('/auth/callback', origin);
-  callback.searchParams.set('next', authDestination(next));
+  // The provider allowlist contains this exact path, without a query string.
+  try { sessionStorage.setItem(googleTarget, authDestination(next)); } catch { /* default to profile */ }
   const { error } = await client.auth.signInWithOAuth({
     provider: 'google', options: { redirectTo: callback.href, queryParams: { prompt: 'select_account' } },
   });
