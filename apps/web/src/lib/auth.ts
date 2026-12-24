@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 /** Only known app routes may be a post-login destination. Never accept an external URL. */
 export function authDestination(value: string | null): string {
-  if (!value || !/^\/(home|app|profile|progress|history|compete|guided|validation|consent|coach|admin|recovery|vitals|sleep|body|nutrition|journal|blood-records|integrations)(?:[?#]|$)/.test(value) || /[\\\r\n]/.test(value)) return '/profile';
+  if (!value || !/^\/(home|app|profile|progress|history|messages|compete|guided|validation|consent|coach|admin|recovery|vitals|sleep|body|nutrition|journal|blood-records|integrations)(?:[?#]|$)/.test(value) || /[\\\r\n]/.test(value)) return '/profile';
   return value;
 }
 
@@ -60,5 +60,25 @@ export async function setPassword(client: SupabaseClient | null, password: strin
 export async function signOut(client: SupabaseClient | null): Promise<void> {
   if (!client) return;
   const { error } = await client.auth.signOut({ scope: 'local' });
+  if (error) throw error;
+}
+
+const googleTarget = 'fitzen.google.next';
+export function googleDestination(): string {
+  try { return authDestination(sessionStorage.getItem(googleTarget)); }
+  catch { return '/profile'; }
+}
+export function clearGoogleDestination() {
+  try { sessionStorage.removeItem(googleTarget); } catch { /* private browsing */ }
+}
+
+export async function googleAuth(client: SupabaseClient | null, origin: string, next: string) {
+  if (!client) throw new Error('Online accounts are not configured.');
+  const callback = new URL('/auth/callback', origin);
+  // The provider allowlist contains this exact path, without a query string.
+  try { sessionStorage.setItem(googleTarget, authDestination(next)); } catch { /* default to profile */ }
+  const { error } = await client.auth.signInWithOAuth({
+    provider: 'google', options: { redirectTo: callback.href, queryParams: { prompt: 'select_account' } },
+  });
   if (error) throw error;
 }

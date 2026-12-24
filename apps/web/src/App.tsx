@@ -48,8 +48,13 @@ export default function App() {
     if (!identity.ready || !identity.user) return;
     const retry = () => { void syncHistory(); void syncWellness(); };
     retry();
+    const resume = () => { if (document.visibilityState === 'visible') retry(); };
+    document.addEventListener('visibilitychange', resume);
     window.addEventListener('online', retry);
-    return () => window.removeEventListener('online', retry);
+    return () => {
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('online', retry);
+    };
   }, [identity.ready, identity.user?.id]);
   if (!identity.ready) return <Loading />;
   return (
