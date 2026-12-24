@@ -49,6 +49,11 @@ val manrope = if(android.os.Build.VERSION.SDK_INT>=26) FontFamily(
     Font(R.font.manrope, FontWeight.Bold, variationSettings=FontVariation.Settings(FontVariation.weight(750)))
 ) else FontFamily.SansSerif
 class MainActivity : ComponentActivity() {
+    private var resumeVersion by mutableIntStateOf(0)
+    override fun onResume() {
+        super.onResume()
+        resumeVersion++
+    }
     private lateinit var account:Account
     private val work= kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+Dispatchers.Main.immediate)
     override fun onNewIntent(intent:android.content.Intent){
@@ -63,7 +68,7 @@ class MainActivity : ComponentActivity() {
         account.callback(intent.data)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary=ink, surface=white, onSurface=ink)) {
-                ProvideTextStyle(LocalTextStyle.current.copy(fontFamily=manrope,color=ink)) { key(account.owner){Fitzen(remember{Journal(this@MainActivity,account.owner)},account)} }
+                ProvideTextStyle(LocalTextStyle.current.copy(fontFamily=manrope,color=ink)) { key(account.owner){Fitzen(remember{Journal(this@MainActivity,account.owner)},account,resumeVersion)} }
             }
         }
     }
@@ -98,7 +103,7 @@ private val tabs = listOf("Home" to Icons.Default.Home,"Train" to Icons.Default.
     "Reports" to Icons.Default.DateRange,"Health" to Icons.Default.Favorite,"Profile" to Icons.Default.Person)
 
 @Composable
-fun Fitzen(j:Journal,account:Account) {
+fun Fitzen(j:Journal,account:Account,resumeVersion:Int) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     var move by rememberSaveable { mutableStateOf<String?>(null) }
     val context=LocalContext.current
@@ -123,7 +128,7 @@ fun Fitzen(j:Journal,account:Account) {
             pending=null
         }
     }
-    LaunchedEffect(history,j.entries.size){account.sync(j,history)}
+    LaunchedEffect(history,j.entries.size,resumeVersion){account.sync(j,history)}
     var metric by rememberSaveable { mutableIntStateOf(-1) }
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("All") }

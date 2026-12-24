@@ -77,10 +77,14 @@ export function saveProfile(p: Profile): boolean {
 
 export const getHistory = (): SavedSession[] => read<SavedSession[]>(key(HISTORY), []);
 export const getSession = (id: string) => getHistory().find((s) => s.id === id);
+// A newer page of cloud history must never evict a set still waiting for upload.
+const trimHistory = (rows: SavedSession[], owner: string) =>
+  rows.filter((row, i) => i < MAX || (owner !== 'guest' && row.source !== 'demo' && !row.backedUp));
 export function saveSession(s: SavedSession): boolean {
   const saved = { ...s, cloudId: s.cloudId ?? crypto.randomUUID() };
-  const ok = write(key(HISTORY), [saved, ...getHistory().filter((x) => x.id !== s.id)].slice(0, MAX));
-  if (ok) void uploadResult(saved).then(() => backupSession(saved));
+  const owner = storageOwner();
+  const ok = write(key(HISTORY), trimHistory([saved, ...getHistory().filter((x) => x.id !== s.id)], owner));
+  if (ok && owner !== 'guest') void uploadResult(saved).then(() => backupSession(saved, owner));
   return ok;
 }
 /** Eligible and captured well enough to compare fairly with other attempts (trends, since-last deltas). */
@@ -138,8 +142,7 @@ const markHistory = (owner: string, id: string, patch: Partial<SavedSession>) =>
   write(key(HISTORY, owner), read<SavedSession[]>(key(HISTORY, owner), []).map((x) => x.id === id ? { ...x, ...patch } : x));
 
 /** Save the full session (report, integrity, forensics, check-in) to the account. Demos stay local. Never throws. */
-async function backupSession(s: SavedSession): Promise<boolean> {
-  const owner = storageOwner();
+async function backupSession(s: SavedSession, owner: string): Promise<boolean> {
   if (s.source === 'demo' || !s.cloudId || !cloudCopy) return false;
   try {
     if (!(await stillOwner(owner))) return false;
@@ -177,11 +180,12 @@ async function pullCloud(owner: string): Promise<void> {
     changed = write(key(PROFILE, owner), { ...remote.profile, updatedAt: remote.updated_at });
   }
   const hidden = new Set(read<string[]>(key(HIDDEN, owner), []));
+  for (const id of read<string[]>(key('fitzen.deletions', owner), [])) hidden.add(id);
   const history = read<SavedSession[]>(key(HISTORY, owner), []);
   const have = new Set(history.flatMap((x) => [x.cloudId, x.id]));
   const fresh = ((rows.data ?? []) as Array<{ id: string; data: SavedSession }>).filter((r) => !have.has(r.id) && !have.has(r.data.id) && !hidden.has(r.id))
     .map((r) => ({ ...r.data, cloudId: r.id, backedUp: true, synced: false })); // results upsert ignores duplicates, so re-upload is a no-op
-  if (fresh.length) changed = write(key(HISTORY, owner), [...history, ...fresh].sort((a, b) => b.report.startedAt.localeCompare(a.report.startedAt)).slice(0, MAX)) || changed;
+  if (fresh.length) changed = write(key(HISTORY, owner), trimHistory([...history, ...fresh].sort((a, b) => b.report.startedAt.localeCompare(a.report.startedAt)), owner)) || changed;
   if (changed) window.dispatchEvent(new Event(SYNCED));
 }
 /** Fired after the account's data lands on this device, so open screens can re-read it. */
@@ -198,11 +202,15 @@ export function deleteSession(id: string, everywhere = false): boolean {
   if (everywhere && ok) void syncHistory();
   return ok;
 }
-let inflight: Promise<{ uploaded: number; pending: number }> | null = null;
+const inflight = new Map<string, Promise<{ uploaded: number; pending: number }>>();
 /** Pull the account's data, then push everything waiting on this device. Safe to call often (one run at a time). */
 export function syncHistory(): Promise<{ uploaded: number; pending: number }> {
-  inflight ??= runSync().finally(() => { inflight = null; });
-  return inflight;
+  const owner = storageOwner();
+  const existing = inflight.get(owner);
+  if (existing) return existing;
+  const task = runSync().finally(() => inflight.delete(owner));
+  inflight.set(owner, task);
+  return task;
 }
 const needsResult = (x: SavedSession) => { const m = measureOf(x.report); return isEligibleSession(x) && m !== null && isCloudMetric(x, m) && !x.synced; };
 const needsBackup = (x: SavedSession) => cloudCopy && x.source !== 'demo' && !x.backedUp;
@@ -210,12 +218,15 @@ async function runSync(): Promise<{ uploaded: number; pending: number }> {
   const owner = storageOwner();
   let uploaded = 0;
   try { if (await stillOwner(owner)) await pullCloud(owner); } catch { /* offline: push what we can */ }
-  await pushProfile();
+  if (storageOwner() === owner) await pushProfile();
   for (const s of getHistory().filter((x) => needsResult(x) || needsBackup(x))) {
     if (storageOwner() !== owner) break;
     const cur = { ...s, cloudId: s.cloudId ?? crypto.randomUUID() };
     let ok = !needsResult(cur) || await uploadResult(cur);
-    ok = (!needsBackup(cur) || await backupSession(read<SavedSession[]>(key(HISTORY, owner), []).find((x) => x.id === s.id) ?? cur)) && ok;
+    if (storageOwner() !== owner) break;
+    const latest = read<SavedSession[]>(key(HISTORY, owner), []).find((x) => x.id === s.id);
+    if (!latest) continue;
+    ok = (!needsBackup(latest) || await backupSession({ ...latest, cloudId: latest.cloudId ?? cur.cloudId }, owner)) && ok;
     if (ok) uploaded++;
   }
   const k = key('fitzen.deletions', owner);
@@ -239,7 +250,7 @@ export function importGuestHistory(): boolean {
   if (storageOwner() === 'guest') return false;
   const guest = read<SavedSession[]>(HISTORY, []);
   const mine = getHistory();
-  return write(key(HISTORY), [...mine, ...guest.filter((s) => !mine.some((m) => m.id === s.id)).map((s) => ({ ...s, cloudId: crypto.randomUUID(), synced: false, backedUp: false }))].slice(0, MAX));
+  return write(key(HISTORY), trimHistory([...mine, ...guest.filter((s) => !mine.some((m) => m.id === s.id)).map((s) => ({ ...s, cloudId: crypto.randomUUID(), synced: false, backedUp: false }))], storageOwner()));
 }
 export function saveReadiness(id: string, r: ReadinessInput): void {
   write(key(HISTORY), getHistory().map((s) => (s.id === id ? { ...s, readiness: r, backedUp: false } : s)));
