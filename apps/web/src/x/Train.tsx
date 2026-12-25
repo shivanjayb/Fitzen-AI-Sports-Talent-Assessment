@@ -7,7 +7,6 @@ import { ExerciseArt } from '../app/Figure';
 import { setPendingVideo } from '../app/pendingVideo';
 import { getHistory, isEligibleSession, measureOf } from '../app/store';
 import { Card, CardHead, Icon, PageHead, Stat } from './ui';
-import './train.css';
 
 const PAGE_SIZE = 8;
 const MODE = { reps: 'Reps', hold: 'Hold', event: 'Power' } as const;

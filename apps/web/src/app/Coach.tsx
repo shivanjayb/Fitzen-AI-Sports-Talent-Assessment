@@ -10,7 +10,6 @@ import { Link } from 'react-router-dom';
 import { exerciseById, responseProfile, type SessionReport } from '@fitzen/engines';
 import { getAccount, isCoach, isTemporaryCoach, publicApi, supabase, useUser, type Account } from '../lib/supabase';
 import { EXERCISES } from '@fitzen/engines';
-import './social.css';
 import { measureOf, type SavedSession, type Verdict } from './store';
 import { PageHeader } from './Shell';
 

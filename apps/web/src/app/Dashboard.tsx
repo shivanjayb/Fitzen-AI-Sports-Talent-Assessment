@@ -8,7 +8,6 @@ import { openAssistant } from './openAssistant';
 import { IconChevron, IconFlag, IconHistory, IconSparkle } from './icons';
 import { t } from './language';
 import { getWellnessRecords, subscribeWellness } from './wellnessStore';
-import './dashboard.css';
 
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const format = (n: number, unit: string) => n.toLocaleString(undefined, { maximumFractionDigits: unit === 'reps' ? 0 : 1 });

@@ -66,7 +66,7 @@
 html.x-root body:has(.x-auth) {
   background:radial-gradient(ellipse at top left,#ffdab9,transparent 54%),linear-gradient(154deg,#eee1ed,#f7f5f1 65%);
 }
-.x.x-auth {grid-template-rows:auto minmax(0,1fr);align-content:start;font-family:'Manrope Variable',sans-serif}
+.x.x-auth {grid-template-rows:auto minmax(0,1fr);align-content:start;font-family:'Hanken Grotesk Variable',sans-serif}
 .x .x-auth-hero.x-tile {
   isolation:isolate;display:flex;justify-content:flex-end;min-height:255px;
   background:linear-gradient(145deg,#ffad63,#ef6727 65%,#da5019);

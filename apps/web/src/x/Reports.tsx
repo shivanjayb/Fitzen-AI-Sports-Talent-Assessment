@@ -7,7 +7,6 @@ import { Thumb } from '../app/Figure';
 import { getHistory, isEligibleSession, measureOf, SYNCED, verdictOf, type SavedSession, type Verdict } from '../app/store';
 import { dayStart, shortDate } from './sample';
 import { Card, CardHead, Icon, Marker, MiniChart, PageHead, Stat } from './ui';
-import './reports.css';
 
 const SOURCE = { camera: 'Camera', video: 'Video', demo: 'Demo' } as const;
 const VERDICT: Record<Verdict, string> = { genuine: 'Verified', review: 'Review', suspect: 'Flagged' };

@@ -10,7 +10,6 @@ import { supabase, useUser } from '../lib/supabase';
 import { PageHeader } from './Shell';
 import { Report, type Row } from './Coach';
 import { t } from './language';
-import './social.css';
 
 export interface Conn { id: string; i_am: 'coach' | 'athlete'; other_name: string; status: 'pending' | 'accepted' | 'declined'; started_by_me: boolean; exercise_id: string | null; created_at: string; last_body: string | null; last_at: string | null; last_mine: boolean | null }
 interface Msg { id: number; sender: string; body: string; created_at: string }

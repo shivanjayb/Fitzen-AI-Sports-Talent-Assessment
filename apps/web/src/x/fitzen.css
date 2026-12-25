@@ -2,7 +2,6 @@
    Chalk canvas, graphite ink, ember as the single brand colour; green/amber/red are reserved for form zones.
    One variable family (Archivo): normal width for reading, condensed and heavy for numbers, like a scoreboard.
    Solid surfaces for content; translucent material only on floating chrome (top bar, tab bar, camera HUD). */
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap');
 
 :root {
   --x-canvas: #ebe8e1; --x-frame: #f3f1ec; --x-surface: #fff; --x-well: #f1efe9;
@@ -16,7 +15,7 @@
   --x-glass-edge: inset 0 0 0 1px var(--x-line), 0 1px 2px #1214170a, 0 12px 28px -18px #12141733;
   --x-ambient: radial-gradient(900px 600px at 100% -10%, #ffd9c2 0%, #ffd9c200 60%);
   --x-ease: cubic-bezier(.32, .72, 0, 1);
-  --fz-font: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fz-font: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fz-chrome: color-mix(in srgb, var(--x-frame) 78%, transparent);
   --good: #1f8a4c; --ok: #b86e00; --bad: #c8322b;
 }
@@ -34,7 +33,7 @@
 .x-card-head h2, .x-card-head h3, .x .section-title { font-weight: 650; letter-spacing: -.01em; }
 .x .section-title { font-size: 20px; font-stretch: 92%; margin: 34px 0 12px; }
 .x-stat b, .x-figure, .x-stats3 strong, .rx-result b, .rx-score b, .x .kv b, .x .kv > div b, .fz-num {
-  font-family: var(--fz-font); font-weight: 700 !important; font-stretch: 72%; letter-spacing: -.02em !important; font-variant-numeric: tabular-nums lining-nums; }
+  font-family: var(--fz-font); font-weight: 700; font-stretch: 72%; letter-spacing: -.02em; font-variant-numeric: tabular-nums lining-nums; }
 .x-stat b { font-size: 46px; line-height: 44px; }
 .x-caption { font-size: 12.5px; }
 

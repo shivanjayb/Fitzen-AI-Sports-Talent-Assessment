@@ -58,7 +58,7 @@ html[data-theme=dark] .x .x-frame .x-topbar .x-icon-btn {background:var(--x-well
 /* One palette for the dashboard, account flows and assessment tools. */
 :root {
   --fit-selected:#812b08;
-  --lg-font:'Manrope Variable',system-ui,sans-serif;
+  --lg-font:'Hanken Grotesk Variable',system-ui,sans-serif;
   --lg-accent:#b8430d;
   --lg-tab-selection:#ff7a3029;
   --lg-segment-selection:#ff823529;

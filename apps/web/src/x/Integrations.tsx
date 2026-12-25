@@ -7,7 +7,6 @@ import { configureWorkoutHeart, includeInReports, bpmReminder, bluetooth, restin
 import { useLiveHeartRate } from './wearables/useLiveHeartRate';
 import { addHistory, importHistory, MAX_BYTES, readExports, saveDays, saveToday, undoImport } from './wearables/importer';
 import { CSV_TEMPLATE } from './wearables/parse';
-import './account.css';
 
 type Vendor = 'apple' | 'fitbit' | 'whoop' | 'garmin' | 'samsung';
 const VENDORS: Record<Vendor, { name: string; record: string; how: string; accept: string; lb?: boolean }> = {

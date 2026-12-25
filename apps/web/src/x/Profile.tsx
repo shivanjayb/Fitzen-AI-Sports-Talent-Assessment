@@ -10,7 +10,6 @@ import { getWellnessRecords, purgeWellnessRecords } from '../app/wellnessStore';
 import { getAccount, isMinor, isMissingSchema, supabase, useIdentity, type Account as Acct } from '../lib/supabase';
 import { setPassword, signOut } from '../lib/auth';
 import { Card, Dialog, Icon, Marker, PageHead, Soon, toast } from './ui';
-import './account.css';
 
 const DEMO = exerciseById('goblet-squat') ?? EXERCISES[0]!;
 const VIEW_KEY = 'fitzen-body-view';

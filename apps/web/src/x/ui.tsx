@@ -51,11 +51,11 @@ export type Tone = 'light' | 'dark' | 'night' | 'pulse' | 'orange';
 export const Marker = () => <span className="x-marker" aria-hidden />;
 export const Soon = ({ label = 'Coming soon' }: { label?: string }) => <span className="x-soon-tag">{label}</span>;
 
-export function Card({ tone = 'light', className = '', style, children, as = 'section', onClick, label }: {
-  tone?: Tone; className?: string; style?: React.CSSProperties; children: ReactNode; as?: 'section' | 'div' | 'article'; onClick?: () => void; label?: string;
+export function Card({ tone = 'light', className = '', style, children, as = 'section', onClick, label, metric }: {
+  tone?: Tone; className?: string; style?: React.CSSProperties; children: ReactNode; as?: 'section' | 'div' | 'article'; onClick?: () => void; label?: string; metric?: string;
 }) {
   const Tag = as;
-  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-theme={tone === 'dark' || tone === 'night' || tone === 'pulse' ? 'dark' : undefined}>
+  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-metric={metric} data-theme={tone === 'dark' || tone === 'night' || tone === 'pulse' ? 'dark' : undefined}>
     {tone === 'light' && <GlassCard className="fit-pane" aria-hidden padding="0" radius="inherit" />}
     {children}
   </Tag>;
@@ -77,29 +77,27 @@ export const Stat = ({ value, unit, big }: { value: ReactNode; unit?: ReactNode;
   <div className="x-stat"><b style={big ? { fontSize: big, lineHeight: `${big}px` } : undefined}>{value}</b>{unit && <small>{unit}</small>}</div>
 );
 
-/** 14-day mini chart: grey bars (last one orange) or an ink line with an end dot, dashed average + "avg" chip. */
-export function MiniChart({ points, kind, tone = 'light', digits = 0, lastLabel = 'Today', label }: {
-  points: Point[]; kind: 'bars' | 'line'; tone?: Tone; digits?: number; lastLabel?: string; label: string;
+/** 14-day mini chart: dotted columns (latest in orange) or a thin line with an end dot, plus the average. Colours come from CSS. */
+export function MiniChart({ points, kind, digits = 0, lastLabel = 'Today', label }: {
+  points: Point[]; kind: 'bars' | 'line'; digits?: number; lastLabel?: string; label: string;
 }) {
   const vals = points.map((p) => p.value);
   const avg = mean(vals);
   const lo = Math.min(...vals, avg), hi = Math.max(...vals, avg);
   const span = hi - lo || 1;
-  const darkish = tone !== 'light';
   const y = (v: number) => kind === 'bars' ? 100 - ((v - lo * .6) / (hi - lo * .6)) * 96 : 92 - ((v - lo) / span) * 84;
   const avgY = y(avg);
   const n = vals.length, step = 100 / n;
   const xs = vals.map((_, i) => step * (i + .5));
   const last = vals[n - 1]!;
-  return <div className="x-mini">
-    <div className="x-mini-plot">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`${label}, last ${n} days`}>
-        {kind === 'bars' ? vals.map((v, i) => <rect key={i} rx="1.8" x={xs[i]! - 2} width={4} y={y(v)} height={100 - y(v)}
-          fill={i === n - 1 ? 'var(--x-accent)' : darkish ? '#ffffff2e' : 'var(--x-line-strong)'} />)
-          : <polyline points={vals.map((v, i) => `${xs[i]},${y(v)}`).join(' ')} fill="none" stroke={tone === 'pulse' ? '#fff' : darkish ? 'var(--x-on-dark)' : 'var(--x-ink)'}
-            strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />}
-        <line x1={0} x2={100} y1={avgY} y2={avgY} stroke={darkish ? '#bdbdb7' : '#686862'} strokeWidth={1} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-      </svg>
+  return <div className="x-mini" data-kind={kind}>
+    <div className="x-mini-plot" role="img" aria-label={`${label}, last ${n} days, latest ${fmt(last, digits)}, average ${fmt(avg, digits)}`}>
+      {kind === 'bars'
+        ? <div className="x-dots" aria-hidden>{vals.map((v, i) => <i key={i} style={{ height: `${v ? 100 - y(v) : 0}%` }} />)}</div>
+        : <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+          <polyline points={vals.map((v, i) => `${xs[i]},${y(v)}`).join(' ')} fill="none" stroke="currentColor"
+            strokeWidth={1.6} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+        </svg>}
       <span className={`x-mini-avg${avgY < 22 ? ' below' : ''}`} style={{ top: `${avgY}%` }}>avg {fmt(avg, digits)}</span>
       {kind === 'line' && <i className="x-mini-now" style={{ left: `${xs[n - 1]}%`, top: `${y(last)}%` }} />}
     </div>
@@ -170,7 +168,7 @@ function MetricExplorer({ id, group, onMove, onClose }: { id: string; group: str
   if (!pts.length) return <Dialog open onClose={onClose} kicker="Your trend" title={m.label}>
     <p className="x-empty">No {m.label.toLowerCase()} recorded in the last {days} days. Connect a watch or import a file in <Link to="/integrations">Integrations</Link>, or turn on sample data to explore.</p>
     <GlassSegmented aria-label="Time period" size="sm" options={['7 days','30 days','90 days']} value={[7,30,90].indexOf(days)} onChange={i => setDays(([7,30,90] as const)[i]!)} />
-    <section className="x-explainer"><h3>What {m.label.toLowerCase()} means</h3><p>{m.what}</p><p>{m.context}</p></section>
+    <section className="x-explainer"><h3>What {m.label === 'HRV' ? 'HRV' : m.label.toLowerCase()} means</h3><p>{m.what}</p><p>{m.context}</p></section>
   </Dialog>;
   const i = Math.min(sel, pts.length - 1);
   const vals = pts.map((p) => p.value), avg = mean(vals);
@@ -186,9 +184,9 @@ function MetricExplorer({ id, group, onMove, onClose }: { id: string; group: str
   const line = vals.map((v, k) => `${X(k)},${Y(v)}`).join(' ');
   return <Dialog open onClose={onClose} kicker={sample ? 'Sample data / Your trend' : 'Your trend'} title={m.label}>
     {group.length > 1 && <nav className="x-switch" aria-label="Metrics">
-      <Action disabled={pos <= 0} onClick={() => onMove(group[pos - 1]!)}>{pos > 0 ? `← ${METRICS[group[pos - 1]!]!.label}` : ''}</Action>
+      <Action disabled={pos <= 0} onClick={() => onMove(group[pos - 1]!)}>{pos > 0 && <><Icon name="back" />{METRICS[group[pos - 1]!]!.label}</>}</Action>
       <span>{pos + 1} of {group.length}</span>
-      <Action disabled={pos >= group.length - 1} onClick={() => onMove(group[pos + 1]!)}>{pos < group.length - 1 ? `${METRICS[group[pos + 1]!]!.label} →` : ''}</Action>
+      <Action disabled={pos >= group.length - 1} onClick={() => onMove(group[pos + 1]!)}>{pos < group.length - 1 && <>{METRICS[group[pos + 1]!]!.label}<Icon name="chevron" /></>}</Action>
     </nav>}
     <div className="x-readout">
       <div><span className="date">{longDate(pts[i]!.date)}</span><div className="x-figure">{fmt(pts[i]!.value, m.digits)}<small>{m.unit}</small></div></div>
@@ -200,12 +198,12 @@ function MetricExplorer({ id, group, onMove, onClose }: { id: string; group: str
       onPointerMove={(e) => pick(e.clientX)} onPointerDown={(e) => pick(e.clientX)}
       onKeyDown={(e) => { if (e.key === 'ArrowLeft') setSel(Math.max(0, i - 1)); if (e.key === 'ArrowRight') setSel(Math.min(pts.length - 1, i + 1)); }}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-        <defs><linearGradient id="x-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ff6a1a" stopOpacity=".28" /><stop offset="1" stopColor="#ff6a1a" stopOpacity="0" /></linearGradient></defs>
-        {[20, 45, 70, 95].map((g) => <line key={g} x1={3} x2={97} y1={g} y2={g} stroke="#e6e6e3" strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
+        <defs><linearGradient id="x-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--x-accent)" stopOpacity=".28" /><stop offset="1" stopColor="var(--x-accent)" stopOpacity="0" /></linearGradient></defs>
+        {[20, 45, 70, 95].map((g) => <line key={g} x1={3} x2={97} y1={g} y2={g} stroke="var(--x-line)" strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
         <path d={`M${X(0)},96 L${line.replace(/ /g, ' L')} L${X(pts.length - 1)},96 Z`} fill="url(#x-fill)" />
-        <polyline points={line} fill="none" stroke="#ff6a1a" strokeWidth={1.75} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-        <line x1={3} x2={97} y1={Y(avg)} y2={Y(avg)} stroke="#686862" strokeDasharray="3 3" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-        <line x1={X(i)} x2={X(i)} y1={4} y2={96} stroke="#16161655" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        <polyline points={line} fill="none" stroke="var(--x-accent)" strokeWidth={1.75} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+        <line x1={3} x2={97} y1={Y(avg)} y2={Y(avg)} stroke="var(--x-ink-3)" strokeDasharray="3 3" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        <line x1={X(i)} x2={X(i)} y1={4} y2={96} stroke="var(--x-ink-3)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
       </svg>
       <i className="x-mini-now" style={{ left: `${X(i)}%`, top: `${Y(pts[i]!.value)}%` }} />
     </div>
@@ -217,7 +215,7 @@ function MetricExplorer({ id, group, onMove, onClose }: { id: string; group: str
       <div><span>Daily range</span><strong>{fmt(lo, m.digits)} – {fmt(hi, m.digits)}</strong></div>
     </div>
     <p className="x-method">Readings from {sample ? 'Sample data' : 'your saved and imported records'}. Dashed line: the {days}-day average of daily values; missing days are left out. The change compares a day with your other days in the last {days}.</p>
-    <section className="x-explainer"><h3>What {m.label.toLowerCase()} means</h3><p>{m.what}</p><p>{m.context}</p></section>
+    <section className="x-explainer"><h3>What {m.label === 'HRV' ? 'HRV' : m.label.toLowerCase()} means</h3><p>{m.what}</p><p>{m.context}</p></section>
   </Dialog>;
 }
 
@@ -239,12 +237,12 @@ export function MetricTile({ id, tone = 'light', group, lastLabel, className, st
   const recent = month.slice(-14);
   const latest = month[month.length - 1]!.date;
   const caption = sample || +latest === +dayStart() ? last : `Last recorded ${shortDate(latest)}`;
-  return <Card tone={tone} className={className} style={style}>
+  return <Card tone={tone} metric={id} className={className} style={style}>
     <CardHead title={m.label} badge={month.length > 1 ? vs.text : undefined} badgeTitle={vs.title} onOpen={() => open(id, group)} />
     <Stat value={fmt(vs.last, m.digits)} unit={m.unit} />
     <span className="x-caption">{caption}</span>
     {children}
-    {recent.length > 1 && <MiniChart points={recent} kind={m.chart} tone={tone} digits={m.digits} lastLabel={sample ? last : shortDate(latest)} label={m.label} />}
+    {recent.length > 1 && <MiniChart points={recent} kind={m.chart} digits={m.digits} lastLabel={sample ? last : shortDate(latest)} label={m.label} />}
   </Card>;
 }
 

@@ -7,7 +7,6 @@ import { Card, CardHead, Icon, PageHead, toast } from './ui';
 import { dayStart, fmt, realSeries, useSampleMode } from './sample';
 import { recoveryDays } from './recovery';
 import { readGoals } from './sleepGoals';
-import './journal.css';
 
 const MOODS = ['Great', 'Good', 'Okay', 'Low', 'Rough'] as const;
 type Mood = typeof MOODS[number];
@@ -160,7 +159,7 @@ export default function Journal() {
         <CardHead title={<>Check-ins <span className="x-journal-muted">· {list.length}{sample ? ' · Sample data' : ''}</span></>}>
           <Action className="x-icon-btn small" aria-label="Reload check-ins" onClick={reload}><Icon name="refresh" /></Action>
         </CardHead>
-        {list.length ? <div className="x-journal-entries">{list.map((e) => <article key={e.key} className={`x-journal-entry${e.record ? '' : ' is-sample'}`}>
+        {list.length ? <div className="x-journal-entries" tabIndex={0} role="region" aria-label="Check-ins">{list.map((e) => <article key={e.key} className={`x-journal-entry${e.record ? '' : ' is-sample'}`}>
           <div className="x-journal-entry-head">
             <time dateTime={e.date}>{fullDate(e.date)}</time>
             <span className="x-badge">{e.mood}</span>

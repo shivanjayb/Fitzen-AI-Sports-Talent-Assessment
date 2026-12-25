@@ -1,4 +1,4 @@
-import { GlassRow, Action, RouteAction } from '../Controls';
+import { Action } from '../Controls';
 import {useFreshPulse} from './wearables/useLiveHeartRate';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -20,22 +20,22 @@ function Spotlight() {
   const [index, setIndex] = useState(0);
   const item = features[index]!;
   const move = (by: number) => setIndex((i) => (i + by + features.length) % features.length);
-  return <section className="spotlight" data-feature={index} aria-label="Featured assessments" aria-roledescription="carousel">
+  return <section className="spotlight" data-feature={index} data-theme="dark" aria-label="Featured assessments" aria-roledescription="carousel">
     <img key={item.image} src={item.image} alt="" />
-    <div className="spot-copy" key={index} aria-live="polite">
-      <span><Icon name="flag" size={15} />{item.label}</span>
-      <h2>{item.title}</h2>
-      <p>{item.detail}</p>
-      <RouteAction className="x-btn ghost" to={item.to}><Icon name="play" size={17} />{item.action}</RouteAction>
-    </div>
-    <div className="spot-controls" data-theme="dark">
-      <Action type="button" onClick={() => move(-1)} aria-label="Previous assessment"><Icon name="back" size={18}/></Action>
-      <span>{index + 1} / {features.length}</span>
-      <Action type="button" onClick={() => move(1)} aria-label="Next assessment"><Icon name="chevron" size={18}/></Action>
+    <span className="spot-tag">{item.label}</span>
+    <Link className="spot-go" to={item.to} key={index}>
+      <i aria-hidden><Icon name="play" size={22} /></i>
+      <div aria-live="polite"><h2>{item.title}</h2><small>{item.detail}</small></div>
+      <b>{item.action}</b>
+    </Link>
+    <div className="spot-controls">
+      <Action type="button" className="x-icon-btn" onClick={() => move(-1)} aria-label="Previous assessment"><Icon name="back" size={18}/></Action>
+      <Action type="button" className="x-icon-btn" onClick={() => move(1)} aria-label="Next assessment"><Icon name="chevron" size={18}/></Action>
     </div>
   </section>;
 }
 
+const TICKS = 46;
 function TrainingWeek({ sessions, now }: { sessions: SavedSession[]; now: Date }) {
   const [selection, select] = useState(6);
   const days = Array.from({ length: 7 }, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + i - 6));
@@ -46,25 +46,23 @@ function TrainingWeek({ sessions, now }: { sessions: SavedSession[]; now: Date }
   let streak = 0;
   for (const d = new Date(trained.has(dayKey(now)) ? now : days[5]!); trained.has(dayKey(d)); d.setDate(d.getDate() - 1)) streak++;
 
-  return <section className="training-week" aria-label="Training in the last seven days">
-    <header><h2>Weekly activity</h2><Link to="/progress" aria-label="View progress"><Icon name="arrow" size={18}/></Link></header>
-    <div className="goal-line">
-      <div className="week-dial">
-        <svg viewBox="0 0 120 120" fill="none" strokeWidth="9" aria-hidden>
-          <defs><linearGradient id="week-glow" x2="1" y2="1"><stop stopColor="#ff722f"/><stop offset="1" stopColor="#ffc373"/></linearGradient></defs>
-          <circle cx="60" cy="60" r="52" stroke="#e4e7ea" pathLength="90" strokeDasharray="2.4 .6"/>
-          <circle className="week-arc" cx="60" cy="60" r="52" stroke="url(#week-glow)" pathLength="3" strokeDasharray={`${Math.min(count,3)} 3`} transform="rotate(-90 60 60)" />
-        </svg>
-        <span>{count}<small>/3</small></span>
-      </div>
-      <div><b>Training days</b><p>{count >= 3 ? 'Weekly goal reached' : count ? 'Keep building your week' : 'Start with one session'}</p>
-        <span><Icon name="vitals" size={15}/>{streak} day streak</span>
-      </div>
+  return <section className="training-week" data-theme="dark" aria-label="Training in the last seven days">
+    <header><h2>This week</h2><Link to="/progress" aria-label="View progress"><Icon name="arrow" size={18}/></Link></header>
+    <div className="week-dial" role="img" aria-label={`${count} of 3 training days this week`}>
+      <svg viewBox="0 0 220 128" aria-hidden>
+        {Array.from({ length: TICKS }, (_, i) => <line key={i} x1="110" x2="110" y1="6" y2={i % 15 ? 20 : 26} data-lit={i / (TICKS - 1) <= Math.min(count, 3) / 3 && count > 0 || undefined}
+          transform={`rotate(${-90 + i * 180 / (TICKS - 1)} 110 112)`} />)}
+      </svg>
+      <p><b>{count}</b><span>of 3 training days</span></p>
     </div>
-    <div className="day-picker">{days.map((d,i) => <GlassRow type="button" key={dayKey(d)} aria-pressed={selection === i} onClick={() => select(i)}
+    <dl className="week-facts">
+      <div><dt>Streak</dt><dd>{streak} <small>{streak === 1 ? 'day' : 'days'}</small></dd></div>
+      <div><dt>Last form score</dt><dd>{sessions[0] ? <>{sessions[0].report.formScore} <small>/ 100</small></> : <small>No session yet</small>}</dd></div>
+    </dl>
+    <div className="day-picker">{days.map((d,i) => <button type="button" key={dayKey(d)} aria-pressed={selection === i} onClick={() => select(i)}
       aria-label={d.toLocaleDateString(undefined,{dateStyle:'full'}) + (trained.has(dayKey(d)) ? ', trained' : '')} data-trained={trained.has(dayKey(d))}>
-      {d.toLocaleDateString(undefined, { weekday: 'narrow' })}<b>{d.getDate()}</b>
-    </GlassRow>)}</div>
+      {d.toLocaleDateString(undefined, { weekday: 'narrow' })}<b>{d.getDate()}</b><i aria-hidden />
+    </button>)}</div>
     <footer aria-live="polite">{result ? <Link to={`/results/${result.id}`}>{result.report.name} <Icon name="arrow" size={14}/></Link>
       : <span>{selection === 6 ? 'No measured session today' : 'No measured session on ' + selected.toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span>}
       <Link to="/history">History</Link></footer>
@@ -85,8 +83,8 @@ export default function Today({ sessions }: { sessions: SavedSession[] }) {
   const hour = now.getHours();
   return <>
     <div className="day-intro">
-      <div><span>{now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</span>
-      <h1>Good {hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'}{name && <>, <em>{name}</em></>}</h1></div>
+      <div><h1>Good {hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'}{name && <>, <em>{name}</em></>}</h1>
+      <p>{now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</p></div>
       <div><Link to="/compete" aria-label="Leaderboards"><Icon name="trophy" size={18}/><span>Leaderboards</span></Link>
         <Link to="/train" aria-label="Browse movements"><Icon name="train" size={18}/><span>Browse movements</span></Link></div>
     </div>

@@ -1,5 +1,4 @@
 import { Field, Action } from '../Controls';
-import { Contour } from '../x/Contour';
 import { t } from './language';
 import { useState } from 'react';
 import { getHistory, getSession, isEligibleSession, measureOf, saveReference, type SavedSession } from './store';
@@ -51,7 +50,7 @@ export default function Validation() {
     groups.set(key, [...(groups.get(key) ?? []), s]);
   }
   return <main className="page">
-    <header className="page-head"><Contour /><div><p className="subtitle">{t("Local research tools")}</p><h1 className="large-title">{t("Coach validation")}</h1></div></header>
+    <header className="page-head"><div><p className="subtitle">{t("Local research tools")}</p><h1 className="large-title">{t("Coach validation")}</h1></div></header>
     <p className="muted">{t("Add a reference to a real session's report, then compare identical protocols and reference methods here. Only your retained eligible sessions are used; no video leaves this device.")}</p>
     <Action className="btn primary" disabled={!pairs.length} onClick={() => download('fitzen-validation.csv', validationCsv(pairs), 'text/csv;charset=utf-8')}>{t("Export paired CSV")}</Action>
     {!pairs.length && <p>{t("No paired measurements yet. Open a report and add its ground-truth measurement.")}</p>}

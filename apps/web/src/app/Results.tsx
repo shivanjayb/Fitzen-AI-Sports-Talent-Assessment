@@ -11,7 +11,6 @@ import { openAssistant } from './openAssistant';
 import { download } from './download';
 import { ReferenceCheck } from './Validation';
 import { BATTERY } from './battery';
-import './results.css';
 import Review from './Review';
 
 const CHECKIN_KEY = 'fitzen-checkin-asked';

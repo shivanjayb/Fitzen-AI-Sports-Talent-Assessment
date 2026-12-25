@@ -8,7 +8,6 @@ import { Thumb } from './Figure';
 import { PageHeader } from './Shell';
 import { IconFlag, IconSparkle } from './icons';
 import { openAssistant } from './openAssistant';
-import './social.css';
 
 /** Repetition comparisons use catalog targets even when practice ranges were personalized. */
 const measured = (s: SavedSession) => {
