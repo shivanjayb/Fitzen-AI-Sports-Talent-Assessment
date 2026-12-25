@@ -1,3 +1,4 @@
+import { Action, RouteAction } from '../Controls';
 import { t, setupFor } from './language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
@@ -52,7 +53,7 @@ function Lesson({ ex }: { ex: ExerciseDef }) {
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
         : <button className="lesson-facade" onClick={() => setOn(true)} aria-label={`Play video lesson: ${l.title}`}>
           <div className="art"><ExerciseArt def={ex} frame="mid" w={960} h={540} /></div>
-          <span className="play"><svg viewBox="0 0 24 24" aria-hidden><path d="M7 4v16l13-8z" /></svg></span>
+          <span className="play lg-glass"><svg viewBox="0 0 24 24" aria-hidden><path d="M7 4v16l13-8z" /></svg></span>
           <span className="lesson-meta"><small>YouTube · {l.channel}</small><b>{l.title}</b></span>
         </button>}
     </div>
@@ -90,8 +91,8 @@ export default function Exercise() {
   return (
     <main className="page detail" data-cat={ex.category}>
       <div className="detail-nav">
-        <button className="round glassy press" onClick={() => (history.length > 1 ? nav(-1) : nav('/app'))} aria-label={t('Back')}><IconBack /></button>
-        <button className="round glassy press" onClick={share} aria-label={copied ? 'Link copied' : 'Share'}>{copied ? <IconCheck /> : <IconShare />}</button>
+        <Action className="round glassy press" onClick={() => (history.length > 1 ? nav(-1) : nav('/app'))} aria-label={t('Back')}><IconBack /></Action>
+        <Action className="round glassy press" onClick={share} aria-label={copied ? 'Link copied' : 'Share'}>{copied ? <IconCheck /> : <IconShare />}</Action>
       </div>
 
       <section className="detail-hero">
@@ -124,7 +125,7 @@ export default function Exercise() {
 
       <section className="exercise-history-link">
         <div><b>{t('Your history')}</b><p>{attempts.length ? t('{n} measured assessments. Open any attempt to review its report and compare your progress.', { n: measuredAttempts }) : t('Your reports and progress will appear here after your first attempt.')}</p></div>
-        <Link to={`/history?exercise=${encodeURIComponent(ex.id)}`} className="btn">{t('View exercise history')}</Link>
+        <RouteAction to={`/history?exercise=${encodeURIComponent(ex.id)}`} className="btn">{t('View exercise history')}</RouteAction>
       </section>
 
       <div className="detail-grid">
@@ -171,7 +172,7 @@ export default function Exercise() {
             })}
           </div>
           <div className="zone-legend" style={{ marginTop: 12 }}><span><i style={{ background: 'var(--good)' }} />{t("Correct")}</span><span><i style={{ background: 'var(--ok)' }} />{t("Moderate")}</span><span><i style={{ background: 'var(--bad)' }} />{t("Fix it")}</span></div>
-          {mine && mine.reasons.length > 0 && <div className="glass panel fitted" style={{ marginTop: 12 }}>
+          {mine && mine.reasons.length > 0 && <div className="lg-glass fit-panel panel fitted" style={{ marginTop: 12 }}>
             <b>{t("Fitted to you")}</b>
             <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: '.85rem' }}>{mine.reasons.map((x) => <li key={x}>{x}</li>)}</ul>
             <Link to="/profile" className="faint" style={{ fontSize: '.8rem' }}>{t("Change in Profile · leaderboards use standard ranges")}</Link>
@@ -185,9 +186,9 @@ export default function Exercise() {
       </div>
 
       <div className="fz-start no-print">
-        <button className="x-btn accent" onClick={() => go('camera')}><IconCamera /> {t('Start with camera')}</button>
-        <button className="x-btn ghost" onClick={() => file.current?.click()} aria-label={t('Analyse a video')}><IconUpload /> <span>{t('Video')}</span></button>
-        <button className="x-btn ghost" onClick={() => go('demo')} aria-label={t('Watch demo')}><IconPlay /> <span>{t('Demo')}</span></button>
+        <Action className="x-btn accent" onClick={() => go('camera')}><IconCamera /> {t('Start with camera')}</Action>
+        <Action className="x-btn ghost" onClick={() => file.current?.click()} aria-label={t('Analyse a video')}><IconUpload /> <span>{t('Video')}</span></Action>
+        <Action className="x-btn ghost" onClick={() => go('demo')} aria-label={t('Watch demo')}><IconPlay /> <span>{t('Demo')}</span></Action>
       </div>
 
       {more.length > 0 && <><h2 className="section-title">{t("More Like This")}</h2><div className="shelf">{more.map((e) => <ExerciseCard key={e.id} ex={e} />)}</div></>}

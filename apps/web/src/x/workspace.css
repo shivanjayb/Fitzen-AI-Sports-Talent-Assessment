@@ -109,7 +109,7 @@
   .fz-view .x-card:nth-child(2),.fz-view .tile:nth-child(2) {--pf-index:2}
   .fz-view .x-card:nth-child(3),.fz-view .tile:nth-child(3) {--pf-index:3}
   .fz-view .x-card:nth-child(4),.fz-view .tile:nth-child(4) {--pf-index:4}
-  .x .fz-view :is(.session-row,.btn,.segmented button,.x-chip,.x-field input,.x-field select) {
+  .x .fz-view :is(.session-row,.btn,.segmented button,.x-chip,.x-field input:not(.lg-input input),.x-field select) {
     transition:background-color .2s,box-shadow .2s,transform .2s var(--x-ease);
   }
   .x .fz-view .btn:not(:disabled):active {transform:scale(.97)}

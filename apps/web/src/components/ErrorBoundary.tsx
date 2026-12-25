@@ -1,3 +1,4 @@
+import { Action } from '../Controls';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
@@ -76,7 +77,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 ? 'A new version of Fitzen may have been deployed. Please reload the app.'
                 : 'An unexpected application error occurred.'}
             </p>
-            <button
+            <Action
               onClick={() => window.location.reload()}
               style={{
                 backgroundColor: '#3b82f6',
@@ -93,7 +94,7 @@ export class ErrorBoundary extends Component<Props, State> {
               onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#3b82f6')}
             >
               Reload Fitzen
-            </button>
+            </Action>
           </div>
         </div>
       );

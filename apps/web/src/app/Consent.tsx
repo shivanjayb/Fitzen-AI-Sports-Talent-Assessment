@@ -1,3 +1,4 @@
+import { Field, Action } from '../Controls';
 import { t } from './language';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -43,25 +44,25 @@ export default function Consent() {
       return `Check ${email.trim()} and open the link there to continue.`;
     }); }}>
       <p style={{ margin: 0 }}>{t("Your child asked for your permission to appear on Fitzen's public leaderboards. To confirm it is really you, sign in with the email address your child entered. We email you a link; no password.")}</p>
-      <label className="field"><span>{t("Your email")}</span><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-      <button className="btn primary" disabled={busy}>{busy ? 'Sending…' : 'Email me a link'}</button>
+      <div className="field"><Field label={t("Your email")} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+      <Action className="btn primary" disabled={busy}>{busy ? 'Sending…' : 'Email me a link'}</Action>
     </form>
   );
   else if (req === undefined) body = <div className="spinner" aria-label={t("Loading request")} />;
   else if (!req) body = (<>
     <p>{t("We couldn't find a request for")} <b>{user.email}</b>{t(". The link only works for the parent email your child entered in Fitzen, and a child can't confirm for themselves.")}</p>
     <p className="muted">{t("If you signed in with a different email, sign out and open the link again from the right inbox.")}</p>
-    <button className="btn glass press" onClick={() => void supabase!.auth.signOut({ scope: 'local' })}>{t("Sign out")}</button>
+    <Action className="btn glass press" onClick={() => void supabase!.auth.signOut({ scope: 'local' })}>{t("Sign out")}</Action>
   </>);
   else if (req.consented) body = <>
     <p>{t("You confirmed public leaderboard sharing for")} <b>{req.display_name}</b>. <Link to="/">{t("Open Fitzen")}</Link></p>
-    <button className="btn danger" disabled={busy} onClick={() => run(async () => {
+    <Action className="btn danger" disabled={busy} onClick={() => run(async () => {
       const { data, error } = await supabase!.rpc('revoke_parent_consent', { child });
       if (error) throw error;
       if (!data) return 'The request changed; reload this page.';
       setReq({ ...req, consented: false });
       return 'Public sharing consent revoked.';
-    })}>{t("Withdraw public sharing consent")}</button>
+    })}>{t("Withdraw public sharing consent")}</Action>
   </>;
   else body = (<>
     <p style={{ marginTop: 0 }}>{t("{name} (born {year}) wants to appear on Fitzen's public leaderboards.", { name: req.display_name, year: req.birth_year })}</p>
@@ -72,13 +73,13 @@ export default function Consent() {
       <li>{t("Return to this link to withdraw consent yourself. It covers public leaderboards and squad coaches only, never AI processing.")}</li>
       <li>{t("Email sign-in verifies control of this mailbox. It does not independently verify adulthood or guardian status; further verification is required before a public youth release.")}</li>
     </ul>
-    <button className="btn primary block" disabled={busy} onClick={() => run(async () => {
+    <Action className="btn primary block" disabled={busy} onClick={() => run(async () => {
       const { data, error } = await supabase!.rpc('give_parent_consent', { child });
       if (error) throw error;
       if (!data) return 'This could not be confirmed. The request may have changed; ask your child to send a new link.';
       setReq({ ...req, consented: true });
       return 'Confirmed.';
-    })}>{t("I am the parent or guardian and I agree")}</button>
+    })}>{t("I am the parent or guardian and I agree")}</Action>
   </>);
 
   return (
@@ -86,7 +87,7 @@ export default function Consent() {
       <main className="page" style={{ maxWidth: 560 }}>
         <p className="subtitle">Fitzen</p>
         <h1 className="large-title">{t("Parent consent")}</h1>
-        <section className="glass panel" style={{ marginTop: 18 }}>
+        <section className="lg-glass fit-panel panel" style={{ marginTop: 18 }}>
           {body}
           {msg && <p role="status" aria-live="polite" className="muted" style={{ marginBottom: 0 }}>{msg}</p>}
         </section>

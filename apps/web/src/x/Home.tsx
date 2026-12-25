@@ -1,3 +1,4 @@
+import { GlassRow, Action, Field, RouteAction } from '../Controls';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { EXERCISES, exerciseById } from '@fitzen/engines';
@@ -70,9 +71,9 @@ export default function Home() {
   const tiles = visible.map((id, slot) => {
     const tone = SLOT_TONES[slot] ?? 'light', label = METRICS[id]!.label;
     const tools = draft && <span className="x-home-tools">
-      <button className="x-icon-btn small" aria-label={`Move ${label} earlier`} disabled={slot === 0} onClick={() => move(id, -1)}>←</button>
-      <button className="x-icon-btn small" aria-label={`Move ${label} later`} disabled={slot === visible.length - 1} onClick={() => move(id, 1)}>→</button>
-      <button className="x-icon-btn small" aria-label={`Remove ${label}`} onClick={() => setDraft((d) => d && { ...d, removed: [...d.removed, id] })}><Icon name="close" /></button>
+      <Action className="x-icon-btn small" aria-label={`Move ${label} earlier`} disabled={slot === 0} onClick={() => move(id, -1)}>←</Action>
+      <Action className="x-icon-btn small" aria-label={`Move ${label} later`} disabled={slot === visible.length - 1} onClick={() => move(id, 1)}>→</Action>
+      <Action className="x-icon-btn small" aria-label={`Remove ${label}`} onClick={() => setDraft((d) => d && { ...d, removed: [...d.removed, id] })}><Icon name="close" /></Action>
     </span>;
     const cls = `x-home-tile x-home-${id}${draft ? ' is-editing' : ''}`;
     if (id === 'recovery' && !realSeries('recovery', 30).length && !sample) return week.some((r) => r)
@@ -94,15 +95,15 @@ export default function Home() {
       <div className="x-signal-tools">
         <h2>Your signals</h2>
         <Link to="/vitals">All vitals <Icon name="arrow" size={15}/></Link>
-        <button className="x-chip" aria-label="Customize your dashboard" onClick={() => setDraft(loadLayout())}><Icon name="pencil" />Edit Home</button>
+        <Action className="x-chip" aria-label="Customize your dashboard" onClick={() => setDraft(loadLayout())}><Icon name="pencil" />Edit Home</Action>
       </div>
     </>}
     {draft && <div className="x-home-editbar" role="region" aria-label="Customize your dashboard">
       <h1 className="sr-only">Edit Home</h1>
       <span>Move or remove tiles. Colours stay with each position.</span>
-      {draft.removed.length > 0 && <button className="x-text-button" onClick={() => setDraft({ ...draft, removed: [] })}>Restore {draft.removed.length} removed</button>}
-      <button className="x-chip" onClick={() => setDraft(null)}>Cancel</button>
-      <button className="x-chip x-home-done" onClick={done}>Done</button>
+      {draft.removed.length > 0 && <Action className="x-text-button" onClick={() => setDraft({ ...draft, removed: [] })}>Restore {draft.removed.length} removed</Action>}
+      <Action className="x-chip" onClick={() => setDraft(null)}>Cancel</Action>
+      <Action className="x-chip x-home-done" onClick={done}>Done</Action>
     </div>}
     <div className="x-home-grid">
       {tiles}
@@ -154,7 +155,7 @@ function GetStarted({ className, children }: { className: string; children: Reac
       <li><Link to="/journal"><b>2</b>Write your first check-in</Link></li>
       <li><Link to="/nutrition"><b>3</b>Log a meal</Link></li>
     </ol>
-    <button className="x-text-button" onClick={() => setSampleMode(true)}>Or explore with sample data</button>
+    <Action className="x-text-button" onClick={() => setSampleMode(true)}>Or explore with sample data</Action>
     {children}
   </Card>;
 }
@@ -185,11 +186,11 @@ function MonthCard({ sample, records, sessions, week }: { sample: boolean; recor
       })}</ol>
       <div className="x-home-brief">
         {rec
-          ? <button className="x-home-brief-head" onClick={() => open(rec.estimate ? 'hrv' : 'recovery', HOME)} title={rec.estimate ? RECOVERY_FORMULA : undefined}><b>{head}</b><span>Recovery {score}%{rec.estimate ? ' · Fitzen estimate' : ''}</span></button>
+          ? <GlassRow className="x-home-brief-head" onClick={() => open(rec.estimate ? 'hrv' : 'recovery', HOME)} title={rec.estimate ? RECOVERY_FORMULA : undefined}><b>{head}</b><span>Recovery {score}%{rec.estimate ? ' · Fitzen estimate' : ''}</span></GlassRow>
           : <Link className="x-home-brief-head" to="/journal"><b>{head}</b><span>Start with a check-in</span></Link>}
         <p>{advice}</p>
         {news.length > 0 && <ul aria-label="Changes today">{news.map((n) => <li key={n.id}>
-          <button onClick={() => open(n.id, NEWS_GROUP)}><i>{n.vs.text.slice(0, 1)}</i><span>{METRICS[n.id]!.label} {n.vs.title}</span></button>
+          <GlassRow onClick={() => open(n.id, NEWS_GROUP)}><i>{n.vs.text.slice(0, 1)}</i><span>{METRICS[n.id]!.label} {n.vs.title}</span></GlassRow>
         </li>)}</ul>}
       </div>
     </div>
@@ -289,7 +290,7 @@ function Weight({ sample, records }: { sample: boolean; records: WellnessRecord[
     <form onSubmit={save} noValidate>
       <label className="x-home-readout">
         <span className="sr-only">Weight in kg</span>
-        <input type="text" inputMode="decimal" value={text} placeholder="70.0" title="Enter a number like 70.5" aria-invalid={!!error}
+        <Field type="text" inputMode="decimal" value={text} placeholder="70.0" title="Enter a number like 70.5" aria-invalid={!!error}
           onChange={(e) => { setText(e.target.value); const n = Number(e.target.value.replace(',', '.')); if (e.target.value.trim() && Number.isFinite(n) && n >= 30 && n <= 250) setKg(Math.round(n * 10) / 10); }}
           onBlur={() => setText(kg.toFixed(1))} />
         <span className="x-home-unit">kg</span>
@@ -297,7 +298,7 @@ function Weight({ sample, records }: { sample: boolean; records: WellnessRecord[
       <Ruler value={kg} onChange={set} />
       <div className="x-home-weight-foot">
         <span className="x-home-error" role="alert">{error}</span>
-        <button className="x-btn small" type="submit">Save today</button>
+        <Action className="x-btn small" type="submit">Save today</Action>
       </div>
     </form>
   </Card>;
@@ -320,8 +321,8 @@ function Week({ sample, records, sessions, recovery, onSummary }: { sample: bool
   const today = (i: number) => i === 6 ? 'is-today' : undefined;
   return <Card className="x-home-week">
     <CardHead title="Your week">
-      <button className="x-text-button" onClick={onSummary}>Summary</button>
-      <Link className="x-chip is-cta x-home-cta" to="/journal">Check in</Link>
+      <Action className="x-text-button" onClick={onSummary}>Summary</Action>
+      <RouteAction className="x-chip is-cta x-home-cta" to="/journal">Check in</RouteAction>
     </CardHead>
     <table className="x-home-week-table">
       <thead><tr>
@@ -334,7 +335,7 @@ function Week({ sample, records, sessions, recovery, onSummary }: { sample: bool
           const label = <>{r.label} {r.unit && <small>{r.unit}</small>}</>;
           return <tr key={r.id}>
             <th scope="row">{r.id === 'sessions' ? <Link className="x-home-signal" to="/progress">{label}</Link>
-              : <button className="x-home-signal" onClick={() => open(r.id, HOME)}>{label}</button>}</th>
+              : <GlassRow className="x-home-signal" onClick={() => open(r.id, HOME)}>{label}</GlassRow>}</th>
             {r.values.map((v, i) => <td key={i} className={today(i)}>{v === undefined ? <span className="x-home-none">—</span> : <><b>{fmt(v, METRICS[r.id]?.digits ?? 0)}</b><i style={{ width: `${(v / max) * 100}%` }} /></>}</td>)}
           </tr>;
         })}
@@ -389,7 +390,7 @@ function LatestReport({ session: s }: { session?: SavedSession }) {
   if (!s) return <Card className="x-home-report">
     <CardHead title="Latest report" />
     <p className="x-empty x-home-grow">Your first assessment appears here.</p>
-    <Link className="x-btn small x-home-push" to="/train">Start an assessment</Link>
+    <RouteAction className="x-btn small x-home-push" to="/train">Start an assessment</RouteAction>
   </Card>;
   const m = measureOf(s.report);
   return <Card className="x-home-report">
@@ -397,7 +398,7 @@ function LatestReport({ session: s }: { session?: SavedSession }) {
     <span className="x-caption x-home-exercise">{exerciseById(s.report.exerciseId)?.name ?? s.report.exerciseId}</span>
     {m ? <Stat value={fmt(m.value, m.unit === 'reps' ? 0 : 1)} unit={m.unit} /> : <Stat value={fmt(s.report.formScore)} unit="form score" />}
     <span className="x-caption">{longDate(new Date(s.report.startedAt))}</span>
-    <Link className="x-btn small ghost x-home-push" to={`/results/${s.id}`}>Open report</Link>
+    <RouteAction className="x-btn small ghost x-home-push" to={`/results/${s.id}`}>Open report</RouteAction>
   </Card>;
 }
 
@@ -420,6 +421,6 @@ function Demo() {
   return <Card className="x-home-demo">
     <CardHead title="Demo of the day" />
     <div className="x-home-stage"><ExerciseArt def={ex} play /></div>
-    <div className="x-home-demo-foot"><b title={ex.name}>{ex.name}</b><Link className="x-btn small" to={`/exercise/${ex.id}`}>Try it</Link></div>
+    <div className="x-home-demo-foot"><b title={ex.name}>{ex.name}</b><RouteAction className="x-btn small" to={`/exercise/${ex.id}`}>Try it</RouteAction></div>
   </Card>;
 }

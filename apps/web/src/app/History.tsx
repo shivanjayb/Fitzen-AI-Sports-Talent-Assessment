@@ -1,3 +1,4 @@
+import { Action, RouteAction } from '../Controls';
 import { t } from './language';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -67,10 +68,10 @@ export default function History() {
       <div className="history-toolbar">
         <label>{t('Exercise')}<select value={exercise} onChange={(e) => updateFilter('exercise', e.target.value)}><option value="all">{t('All exercises')}</option>{selected && !exercises.some(([id]) => id === exercise) && <option value={exercise}>{t(selected.name)}</option>}{exercises.map(([id, name]) => <option key={id} value={id}>{t(name)}</option>)}</select></label>
         <label>{t('Attempts')}<select value={status} onChange={(e) => updateFilter('status', e.target.value)}><option value="all">{t('All attempts')}</option><option value="eligible">{t('Measured assessments')}</option><option value="demo">{t('Demos')}</option><option value="review">{t('Incomplete or needs review')}</option></select></label>
-        {h.length > 0 && <button className="btn press" onClick={() => openAssistant({ kind: 'progress' })}><IconSparkle />{t('Ask local coach')}</button>}
+        {h.length > 0 && <Action className="btn press" onClick={() => openAssistant({ kind: 'progress' })}><IconSparkle />{t('Ask local coach')}</Action>}
       </div>
       {selected && <section className="history-comparison" aria-label={t('Exercise progress')}>
-        <div className="training-library-head"><h2>{t(selected.name)}</h2><Link to={`/exercise/${selected.id}`} className="btn">{t('Train again')}</Link></div>
+        <div className="training-library-head"><h2>{t(selected.name)}</h2><RouteAction to={`/exercise/${selected.id}`} className="btn">{t('Train again')}</RouteAction></div>
         {latestMetric ? <>
           <dl className="history-stats"><div><dt>{t('Latest measured')}</dt><dd>{valueLabel(latestMetric.value)} <small>{latestMetric.unit}</small></dd></div><div><dt>{t('Since previous')}</dt><dd>{previousMetric ? `${latestMetric.value - previousMetric.value > 0 ? '+' : ''}${valueLabel(latestMetric.value - previousMetric.value)} ${latestMetric.unit}` : '—'}</dd></div><div><dt>{t('Since first shown')}</dt><dd>{firstMetric && compatible.length > 1 ? `${latestMetric.value - firstMetric.value > 0 ? '+' : ''}${valueLabel(latestMetric.value - firstMetric.value)} ${latestMetric.unit}` : '—'}</dd></div></dl>
           {compatible.length > 1 ? <figure className="history-trend"><svg viewBox="0 0 600 160" role="img" aria-label={t('Last {n} measured attempts, oldest to newest', { n: compatible.length })}><path d="M20 140H580" stroke="currentColor" opacity=".15" /><polyline points={points.join(' ')} fill="none" stroke="currentColor" strokeWidth="2.5" />{points.map((p, i) => { const [cx, cy] = p.split(','); return <circle key={compatible[i]!.id} cx={cx} cy={cy} r="4"><title>{new Date(compatible[i]!.report.startedAt).toLocaleDateString()}: {valueLabel(values[i]!)} {latestMetric.unit}</title></circle>; })}</svg><figcaption><span>{new Date(first!.report.startedAt).toLocaleDateString()}</span><span>{new Date(latest!.report.startedAt).toLocaleDateString()}</span></figcaption></figure> : <p className="muted">{t('Complete one more comparable assessment to see a trend.')}</p>}
@@ -87,7 +88,7 @@ export default function History() {
         </Link>)}</div>
         <p className="history-note">{t('Tap an exercise for its full graph. Only attempts captured well enough to compare fairly are plotted.')}</p>
       </section>}
-      {!list.length && <div className="empty"><div className="big"><IconFlag /></div><h2>{t(h.length ? 'No attempts match these filters.' : 'Your progress begins with one attempt.')}</h2><p>{t('Complete an assessment to keep its report and measurements here.')}</p><Link to={selected ? `/exercise/${selected.id}` : '/app'} className="btn primary">{t('Start training')}</Link></div>}
+      {!list.length && <div className="empty"><div className="big"><IconFlag /></div><h2>{t(h.length ? 'No attempts match these filters.' : 'Your progress begins with one attempt.')}</h2><p>{t('Complete an assessment to keep its report and measurements here.')}</p><RouteAction to={selected ? `/exercise/${selected.id}` : '/app'} className="btn primary">{t('Start training')}</RouteAction></div>}
       {[...byDay].map(([day, sessions]) => <section key={day}>
         <h2 className="section-title">{day}<small>{sessions.length}</small></h2>
         <div className="list">{sessions.map((s) => {

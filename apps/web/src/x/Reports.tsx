@@ -1,3 +1,4 @@
+import { RouteAction, Action } from '../Controls';
 import {supabase,useUser} from '../lib/supabase';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -60,7 +61,7 @@ export default function Reports() {
   const list = filter === 'all' ? all : all.filter((s) => s.source === filter);
 
   return <div className="x-reports">
-    <PageHead title="Reports" subtitle="Every session you’ve recorded, with its full report."><Link className="x-btn" to="/history">History <Icon name="arrow" /></Link></PageHead>
+    <PageHead title="Reports" subtitle="Every session you’ve recorded, with its full report."><RouteAction className="x-btn" to="/history">History <Icon name="arrow" /></RouteAction></PageHead>
     <div className="x-grid x-reports-grid">
       <Card tone="dark">
         <CardHead title="Total sessions" />
@@ -104,7 +105,7 @@ export default function Reports() {
         <div className="x-card-head">
           <Marker /><h2>Sessions <span className="x-reports-muted">· {list.length}</span></h2><span className="x-spacer" />
           <div className="x-reports-filters" role="group" aria-label="Source">
-            {(['all', 'camera', 'video'] as const).map((f) => <button key={f} className="x-chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'all' ? 'All' : SOURCE[f]}</button>)}
+            {(['all', 'camera', 'video'] as const).map((f) => <Action key={f} className="x-chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'all' ? 'All' : SOURCE[f]}</Action>)}
           </div>
         </div>
         {list.length ? <ul className="x-reports-rows">{list.map((s) => {
@@ -122,7 +123,7 @@ export default function Reports() {
         })}</ul>
           : <div className="x-reports-empty">
             <p className="x-empty">{all.length ? 'No sessions from this source yet.' : 'Your reports appear here after your first session.'}</p>
-            <Link to="/train" className="x-btn small accent">Start training</Link>
+            <RouteAction to="/train" className="x-btn small accent">Start training</RouteAction>
           </div>}
         {all.length > 0 && <p className="x-reports-note">Open <Link to="/history">full history</Link> to compare attempts of one movement. Reports stay on this device; sign in from Profile to back them up.</p>}
       </Card>

@@ -1,3 +1,4 @@
+import { Field, Action } from '../Controls';
 import { useEffect, useState, type FormEvent } from 'react';
 import { deleteWellnessRecord, getWellnessRecords, restoreWellnessRecord, saveWellnessRecord, subscribeWellness, validateWellness, wellnessToday, type WellnessRecord } from '../app/wellnessStore';
 import { Card, CardHead, Dialog, Icon, PageHead, Soon, toast } from './ui';
@@ -36,17 +37,17 @@ function AddResult({ open, onClose }: { open: boolean; onClose: () => void }) {
     <p className="x-labs-lead">Copy the numeric value and unit exactly from your laboratory report.</p>
     <form className="x-labs-form" onSubmit={submit} onChange={() => setError('')}>
       <div className="x-form-grid">
-        <label className="x-field">Test name<input name="test" placeholder="e.g. Ferritin" maxLength={100} required /></label>
+        <div className="x-field"><Field label="Test name" name="test" placeholder="e.g. Ferritin" maxLength={100} required /></div>
         <label className="x-field">Collection date<input name="date" type="date" defaultValue={wellnessToday()} max={wellnessToday()} required /></label>
         <label className="x-field">Result<input name="value" type="number" step="any" min={0} inputMode="decimal" required /></label>
-        <label className="x-field">Unit<input name="unit" placeholder="e.g. ng/mL" maxLength={30} required /></label>
+        <div className="x-field"><Field label="Unit" name="unit" placeholder="e.g. ng/mL" maxLength={30} required /></div>
         <label className="x-field">Lower reference limit (optional)<input name="low" type="number" step="any" min={0} inputMode="decimal" /></label>
         <label className="x-field">Upper reference limit (optional)<input name="high" type="number" step="any" min={0} inputMode="decimal" /></label>
       </div>
-      <label className="x-field">Laboratory (optional)<input name="lab" maxLength={200} /></label>
+      <div className="x-field"><Field label="Laboratory (optional)" name="lab" maxLength={200} /></div>
       <label className="x-field">Notes (optional)<textarea name="notes" maxLength={780} /></label>
       {error && <p className="x-labs-error" role="alert">{error}</p>}
-      <div className="x-labs-foot"><span>Saved privately to your account.</span><button type="submit" className="x-btn">Save result</button></div>
+      <div className="x-labs-foot"><span>Saved privately to your account.</span><Action type="submit" className="x-btn">Save result</Action></div>
     </form>
   </Dialog>;
 }
@@ -60,7 +61,7 @@ function UploadReport({ open, onClose }: { open: boolean; onClose: () => void })
       <Soon label="Uploads coming soon" />
     </div>
     <p className="x-labs-mini">PDF, JPEG, PNG or WebP, up to 10 MB. Uploaded to your account’s private storage.</p>
-    <div className="x-labs-foot"><span>Visible only to your account</span><button className="x-btn" disabled title="Report uploads are coming soon">Upload privately</button></div>
+    <div className="x-labs-foot"><span>Visible only to your account</span><Action className="x-btn" disabled title="Report uploads are coming soon">Upload privately</Action></div>
   </Dialog>;
 }
 
@@ -79,8 +80,8 @@ export default function Labs() {
 
   return <>
     <PageHead title="Blood records" subtitle="Blood results and original reports, saved to your private account.">
-      <button className="x-btn" onClick={add}><Icon name="plus" />Add blood result</button>
-      <button className="x-btn ghost" onClick={upload}><Icon name="upload" />Upload report</button>
+      <Action className="x-btn" onClick={add}><Icon name="plus" />Add blood result</Action>
+      <Action className="x-btn ghost" onClick={upload}><Icon name="upload" />Upload report</Action>
     </PageHead>
     <div className="x-labs-grid">
       <Card className="x-labs-panel x-labs-results">
@@ -93,11 +94,11 @@ export default function Labs() {
             <td className="num"><b>{num(r.values.value!)}</b> <small>{r.unit}</small></td>
             <td className="num">{rangeOf(r.values)}</td>
             <td><span className={`x-badge${flag.out ? ' x-labs-out' : ''}`}>{flag.text}</span>
-              <button className="x-icon-btn small x-labs-del" aria-label={`Delete ${r.title} from ${day(r.date)}`} onClick={() => remove(r)}><Icon name="close" /></button></td>
+              <Action className="x-icon-btn small x-labs-del" aria-label={`Delete ${r.title} from ${day(r.date)}`} onClick={() => remove(r)}><Icon name="close" /></Action></td>
           </tr>; })}</tbody>
         </table></div> : <div className="x-labs-empty">
           <p>Your results, over time. Add the value, unit and reference range exactly as printed by your laboratory.</p>
-          <button className="x-btn" onClick={add}><Icon name="plus" />Add a blood result</button>
+          <Action className="x-btn" onClick={add}><Icon name="plus" />Add a blood result</Action>
         </div>}
         <p className="x-labs-note">Reference flags compare your entry with the range you provide. They are not a diagnosis. Values in different units are kept separate.</p>
       </Card>
@@ -107,7 +108,7 @@ export default function Labs() {
           <CardHead title="Your blood work" />
           <p className="x-labs-summary-lead">Start with your latest report. Enter values as printed, or upload the PDF to keep it beside them.</p>
           <div className="x-labs-summary-actions">
-            <button className="x-btn small x-labs-on-dark" onClick={add}><Icon name="plus" />Add blood result</button>
+            <Action className="x-btn small x-labs-on-dark" onClick={add}><Icon name="plus" />Add blood result</Action>
           </div>
           <ul className="x-labs-soon">
             <li><span>Automatic interpretation (not enabled)</span><Soon /></li>
@@ -119,7 +120,7 @@ export default function Labs() {
           <CardHead title="Lab documents"><Soon /></CardHead>
           <div className="x-labs-empty">
             <p>A home for your health history. Upload a PDF or image of a report; only your account can access it.</p>
-            <button className="x-btn ghost" onClick={upload}><Icon name="upload" />Upload a report</button>
+            <Action className="x-btn ghost" onClick={upload}><Icon name="upload" />Upload a report</Action>
           </div>
         </Card>
       </div>

@@ -1,3 +1,4 @@
+import { GlassRow, Action, Field } from '../../Controls';
 import { GlassSlider } from '@zakisheriff/liquid-glass';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { saveWellnessRecord, validateWellness, wellnessToday } from '../../app/wellnessStore';
@@ -73,8 +74,8 @@ export function MealEstimate({ day, photo, start = [], unmatched = [], onClose, 
         <div className="x-food-predict">
           {status && <p className="x-food-status" role="status">{status}</p>}
           {predictions && <div className="x-food-chips" role="group" aria-label="Best guesses from the photo">
-            {predictions.map((p) => { const f = foodById(p.label); return f && <button type="button" key={p.label} className="x-chip"
-              aria-pressed={items.some((i) => i.food.id === p.label)} onClick={() => pick(f)}>{f.name} · {Math.round(p.score * 100)}%</button>; })}
+            {predictions.map((p) => { const f = foodById(p.label); return f && <Action type="button" key={p.label} className="x-chip"
+              aria-pressed={items.some((i) => i.food.id === p.label)} onClick={() => pick(f)}>{f.name} · {Math.round(p.score * 100)}%</Action>; })}
           </div>}
           <p className="x-food-honest">Estimated from a photo · portion adjustable. One photo cannot measure how much is on the plate, so check the portion.</p>
         </div>
@@ -82,19 +83,17 @@ export function MealEstimate({ day, photo, start = [], unmatched = [], onClose, 
 
       {unmatched.length > 0 && <p className="x-food-honest" role="status">Not found in the food table: {unmatched.join(', ')}. Search for them below or add them manually.</p>}
 
-      <label className="x-field">Search food
-        <input type="search" value={query} placeholder="e.g. roti, dal, paneer, pizza" aria-controls={listId} onChange={(e) => setQuery(e.target.value)} />
-      </label>
+      <div className="x-field"><Field label="Search food" type="search" value={query} placeholder="e.g. roti, dal, paneer, pizza" aria-controls={listId} onChange={(e) => setQuery(e.target.value)} /></div>
       {query.trim() && <ul id={listId} className="x-food-results" aria-label="Matching foods">
-        {results.length ? results.map((f) => <li key={f.id}><button type="button" onClick={() => add(f)}>
+        {results.length ? results.map((f) => <li key={f.id}><GlassRow type="button" onClick={() => add(f)}>
           <b>{f.name}</b><small>{f.serving} · {f.grams} g · {f.kcal} kcal</small><Icon name="plus" />
-        </button></li>) : <li className="x-food-none">No match. Try another name or add the meal manually.</li>}
+        </GlassRow></li>) : <li className="x-food-none">No match. Try another name or add the meal manually.</li>}
       </ul>}
 
       {items.length > 0 && <ul className="x-food-items" aria-label="Foods in this meal">
         {items.map((i) => { const p = scaleFood(i.food, i.servings); return <li key={i.key} className="x-food-item">
           <div className="x-food-item-head"><b>{i.food.name}</b><span>{fmt(p.calories)} kcal · P {p.protein} · C {p.carbs} · F {p.fat} g</span>
-            <button type="button" className="x-text-button" aria-label={`Remove ${i.food.name}`} onClick={() => remove(i.key)}><Icon name="close" size={14} /></button></div>
+            <Action type="button" className="x-text-button" aria-label={`Remove ${i.food.name}`} onClick={() => remove(i.key)}><Icon name="close" size={14} /></Action></div>
           <div className="x-food-portion">
             <label>Servings <small>(1 = {i.food.serving})</small>
               <GlassSlider aria-label="Servings" min={0.25} max={3} step={0.25} value={Math.min(3, Math.max(0.25, i.servings))} aria-valuetext={`${i.servings} servings`}
@@ -116,7 +115,7 @@ export function MealEstimate({ day, photo, start = [], unmatched = [], onClose, 
       <p className="x-food-total" aria-live="polite"><b>{fmt(total.calories)} kcal</b> · Protein {total.protein} g · Carbs {total.carbs} g · Fat {total.fat} g</p>
       {nutrients && <p>{nutrients}</p>}
       {error && <p className="x-nutrition-error" role="alert">{error}</p>}
-      <div className="x-nutrition-dialog-foot"><span>Typical values from USDA and Indian food tables. Your portion and recipe may differ.</span><button className="x-btn" type="submit">Save meal</button></div>
+      <div className="x-nutrition-dialog-foot"><span>Typical values from USDA and Indian food tables. Your portion and recipe may differ.</span><Action className="x-btn" type="submit">Save meal</Action></div>
     </form>
   </Dialog>;
 }

@@ -1,3 +1,4 @@
+import { RouteAction } from '../Controls';
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { dayStart, fmt, mean, pointsFor, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
@@ -13,10 +14,10 @@ const TICKS = [1, 4, 7, 10, 13];
 const daysAgo = (n: number) => { const t = dayStart(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() - n); };
 const dayLabel = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
-const ManageSources = () => <Link className="x-btn ghost" to="/integrations">Manage sources<Icon name="arrow" /></Link>;
+const ManageSources = () => <RouteAction className="x-btn ghost" to="/integrations">Manage sources<Icon name="arrow" /></RouteAction>;
 const Empty = ({ label }: { label: string }) => <div className="x-vitals-empty">
   <p className="x-empty">{label} appears once a connected source records it.</p>
-  <Link className="x-btn small ghost" to="/integrations">Connect a source</Link>
+  <RouteAction className="x-btn small ghost" to="/integrations">Connect a source</RouteAction>
 </div>;
 
 /** Last 30 days of recovery: device values where recorded, otherwise the Fitzen estimate. */

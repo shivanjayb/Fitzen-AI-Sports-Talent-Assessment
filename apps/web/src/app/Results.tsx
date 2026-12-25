@@ -1,3 +1,4 @@
+import { ConfirmAction, Action, RouteAction } from '../Controls';
 import { t } from './language';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -91,7 +92,7 @@ function Authenticity({ s }: { s: SavedSession }) {
     ...(fx?.flags ?? []).map((x) => ({ ...x, src: 'File metadata', ev: x.evidence })),
   ];
   return (
-    <section className="glass panel">
+    <section className="lg-glass fit-panel panel">
       {ig && (
         <div className="row between" style={{ marginBottom: 10 }}>
           <b>{t("Motion plausibility")}</b>
@@ -135,7 +136,7 @@ function CheckIn({ onDone }: { onDone: (r: ReadinessInput | null) => void }) {
   const [v, setV] = useState<Partial<ReadinessInput>>({});
   const done = HOOPER.every(([k]) => v[k]) && v.mood;
   const pick = (k: keyof ReadinessInput, n: number, big?: boolean) => (
-    <button key={n} className={`chip ${v[k] === n ? 'on' : ''}`} style={{ minHeight: 48, justifyContent: 'center', padding: big ? '0 6px' : 0 }} onClick={() => setV({ ...v, [k]: n })} aria-pressed={v[k] === n}>{big ? MOODS[n - 1] : n}</button>
+    <Action key={n} className={`chip ${v[k] === n ? 'on' : ''}`} style={{ minHeight: 48, justifyContent: 'center', padding: big ? '0 6px' : 0 }} onClick={() => setV({ ...v, [k]: n })} aria-pressed={v[k] === n}>{big ? MOODS[n - 1] : n}</Action>
   );
   return createPortal(<>
     <div className="scrim" onClick={() => onDone(null)} />
@@ -152,8 +153,8 @@ function CheckIn({ onDone }: { onDone: (r: ReadinessInput | null) => void }) {
       <b style={{ fontSize: '.95rem' }}>{t("Your mood right now")}</b>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6, marginTop: 8 }}>{[1, 2, 3, 4, 5].map((n) => pick('mood', n, true))}</div>
       <div className="row" style={{ gap: 10, marginTop: 18 }}>
-        <button className="btn primary press" disabled={!done} onClick={() => onDone(v as ReadinessInput)}>{t("Save")}</button>
-        <button className="btn press" onClick={() => onDone(null)}>{t("Skip")}</button>
+        <Action className="btn primary press" disabled={!done} onClick={() => onDone(v as ReadinessInput)}>{t("Save")}</Action>
+        <Action className="btn press" onClick={() => onDone(null)}>{t("Skip")}</Action>
       </div>
     </div>
   </>, document.body);
@@ -189,18 +190,18 @@ function Future({ s, onCheckIn }: { s: SavedSession; onCheckIn: () => void }) {
   const who = a ? `${a.sex === 'male' ? 'boys' : 'girls'} aged ${a.ageYears}` : '';
   return (<>
     <h2 className="section-title">{t("Mind & performance")}</h2>
-    <section className="glass panel">
+    <section className="lg-glass fit-panel panel">
       {ready && <div className="row between" style={{ marginBottom: 8 }}><b>{t("Readiness")}</b><span className="tag">{ready.level} · Hooper {ready.hooper}/28</span></div>}
       <p style={{ marginTop: 0 }}>{mind.summary}</p>
       {mind.signals.map((x) => <p key={x} className="muted" style={{ margin: '4px 0', fontSize: '.9rem' }}>• {x}</p>)}
       <div className="list" style={{ marginTop: 10 }}>{mind.tips.map((t) => <div key={t} className="insight info"><div className="ic"><IconCheck /></div><div><p style={{ margin: 0 }}>{t}</p></div></div>)}</div>
       {mind.safety && <div className="insight warn" role="alert" style={{ marginTop: 10 }}><div className="ic"><IconAlert /></div><div><b>{t("You are not alone")}</b><p>{mind.safety}</p></div></div>}
-      {!s.readiness && <button className="btn glass press no-print" style={{ marginTop: 12 }} onClick={onCheckIn}>{t("Add how you felt")}</button>}
+      {!s.readiness && <Action className="btn glass press no-print" style={{ marginTop: 12 }} onClick={onCheckIn}>{t("Add how you felt")}</Action>}
       <p className="faint" style={{ fontSize: '.76rem', marginBottom: 0 }}>{t("Readiness uses the Hooper index (Hooper & Mackinnon 1995); the level cut-offs are a Fitzen convention. A training tool, not a mental-health assessment.")}</p>
     </section>
 
     <h2 className="section-title">{t("Where you stand")}</h2>
-    <section className="glass panel">
+    <section className="lg-glass fit-panel panel">
       {!a ? <p className="muted" style={{ margin: 0 }}>{t("Add age, sex, height and weight in")} <Link to="/profile">{t("Profile")}</Link> {t("to compare with published norms.")}</p>
         : norm ? (<>
           <div className="row between"><b>{m ? `${f(m.value, m.unit === 'reps' ? 0 : 1)} ${m.unit}` : ''}</b><span className="tag" style={{ color: 'var(--accent)' }}>{norm.band}</span></div>
@@ -212,9 +213,9 @@ function Future({ s, onCheckIn }: { s: SavedSession; onCheckIn: () => void }) {
     </section>
 
     <h2 className="section-title">{t("Your future")} <small>{t("estimates")}</small></h2>
-    {!fut ? <section className="glass panel"><p className="muted" style={{ margin: 0 }}>{t("Complete your")} <Link to="/profile">{t("Profile")}</Link> {t("to get a personal plan and projection.")}</p></section> : (<>
+    {!fut ? <section className="lg-glass fit-panel panel"><p className="muted" style={{ margin: 0 }}>{t("Complete your")} <Link to="/profile">{t("Profile")}</Link> {t("to get a personal plan and projection.")}</p></section> : (<>
       {fut.projection.metrics.map((pm) => (
-        <section key={pm.exerciseId} className="glass panel" style={{ marginBottom: 10 }}>
+        <section key={pm.exerciseId} className="lg-glass fit-panel panel" style={{ marginBottom: 10 }}>
           <div className="row between"><b>{t("Jump height (cm), estimated range")}</b>
             <div className="zone-legend"><span><i style={{ background: 'var(--accent-2)' }} />{t("Current habits")}</span><span><i style={{ background: 'var(--good)' }} />{t("Follow the plan")}</span></div></div>
           <GrowthChart m={pm} />
@@ -224,7 +225,7 @@ function Future({ s, onCheckIn }: { s: SavedSession; onCheckIn: () => void }) {
       <div className="list">
         {fut.actions.map((x) => <div key={x.title} className={`insight ${x.priority >= 80 ? 'bad' : x.priority >= 60 ? 'warn' : 'info'}`}><div className="ic"><IconCheck /></div><div><b>{x.title} <span className="tag">{x.area}</span></b><p>{x.detail}</p></div></div>)}
       </div>
-      {fut.futureScope.length > 0 && <section className="glass panel" style={{ marginTop: 10 }}><b>{t("Future scope")}</b>{fut.futureScope.map((x) => <p key={x} style={{ margin: '6px 0', fontSize: '.92rem' }}>{x}</p>)}</section>}
+      {fut.futureScope.length > 0 && <section className="lg-glass fit-panel panel" style={{ marginTop: 10 }}><b>{t("Future scope")}</b>{fut.futureScope.map((x) => <p key={x} style={{ margin: '6px 0', fontSize: '.92rem' }}>{x}</p>)}</section>}
       <details className="faint" style={{ fontSize: '.78rem', marginTop: 10 }}><summary>{t("How this is estimated")}</summary><ul>{[...fut.projection.drivers, ...fut.projection.assumptions].map((x) => <li key={x}>{x}</li>)}</ul></details>
       <p className="faint" style={{ fontSize: '.78rem' }}>{fut.disclaimer}</p>
     </>)}
@@ -249,10 +250,10 @@ function PreviousPerformance({ session }: { session: SavedSession }) {
   const before = prior ? measured(prior.report) : null;
   const delta = metric && before ? metric.value - before.value : null;
   const formatted = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: metric?.unit === 'reps' ? 0 : 1 });
-  return <section className="glass panel result-comparison">
+  return <section className="lg-glass fit-panel panel result-comparison">
     <div><h2>{t('Since your last assessment')}</h2>
       {delta !== null && prior ? <><p><strong>{delta > 0 ? '+' : ''}{formatted(delta)} {metric!.unit}</strong> {t('compared with')} <Link to={`/results/${prior.id}`}>{new Date(prior.report.startedAt).toLocaleDateString()}</Link></p><small className="muted">{t('Same exercise, recorded protocol and engine version. Reps use standard depth targets. Conditions and effort may differ; review both reports for context.')}</small></> : <p className="muted">{t(isEligibleSession(session) ? 'A previous eligible result with the same recorded protocol will appear here when available.' : 'Demo, flagged and incomplete attempts stay in history and are excluded from performance comparisons.')}</p>}
-    </div><Link className="btn" to={`/history?exercise=${encodeURIComponent(session.report.exerciseId)}`}>{t('Exercise history')}</Link>
+    </div><RouteAction className="btn" to={`/history?exercise=${encodeURIComponent(session.report.exerciseId)}`}>{t('Exercise history')}</RouteAction>
   </section>;
 }
 
@@ -265,7 +266,7 @@ export default function Results() {
   const [asking, setAsking] = useState(() => Boolean((loc.state as { checkin?: boolean } | null)?.checkin) && !checkinAsked());
   const [sync, setSync] = useState<'idle' | 'busy' | 'pending'>('idle');
   const saved = getSession(id);
-  if (!saved) return <main className="page"><div className="empty"><div className="big"><IconFolder /></div>{t("Session not found.")}<br /><br /><Link className="btn" to="/app">{t("Back to training")}</Link></div></main>;
+  if (!saved) return <main className="page"><div className="empty"><div className="big"><IconFolder /></div>{t("Session not found.")}<br /><br /><RouteAction className="btn" to="/app">{t("Back to training")}</RouteAction></div></main>;
   const r = saved.report;
   const banner = needsBanner(saved);
   const assessed = isAssessedReport(r);
@@ -287,17 +288,17 @@ export default function Results() {
   return (
     <main className="page">
       <div className="row between no-print">
-        <button className="btn glass press" onClick={() => nav('/app')}><IconBack /> {t("Train")}</button>
+        <Action className="btn glass press" onClick={() => nav('/app')}><IconBack /> {t("Train")}</Action>
         <div className="row">
-          <button className="btn glass press" onClick={() => window.print()}>{t('Print report')}</button>
-          <button className="btn icon glass press" onClick={exportJson} aria-label={t("Export JSON")}><IconShare /></button>
+          <Action className="btn glass press" onClick={() => window.print()}>{t('Print report')}</Action>
+          <Action className="btn icon glass press" onClick={exportJson} aria-label={t("Export JSON")}><IconShare /></Action>
         </div>
       </div>
 
-      {!persistent && <div className="insight warn" role="alert" style={{ marginTop: 14 }}><div><b>{t("This report is only held in this tab")}</b><p>{t("Device storage is unavailable. Export JSON or print before closing. Free storage, then retry saving.")}</p><button className="btn" onClick={() => { saveSession(saved); bump((n) => n + 1); }}>{t("Retry save")}</button></div></div>}
+      {!persistent && <div className="insight warn" role="alert" style={{ marginTop: 14 }}><div><b>{t("This report is only held in this tab")}</b><p>{t("Device storage is unavailable. Export JSON or print before closing. Free storage, then retry saving.")}</p><Action className="btn" onClick={() => { saveSession(saved); bump((n) => n + 1); }}>{t("Retry save")}</Action></div></div>}
       {persistent && saved.source !== 'demo' && !saved.backedUp && storageOwner() !== 'guest' && <div className="insight info no-print" role="status" style={{ marginTop: 14 }}><div><b>{t('Not backed up to your account yet')}</b>
         <p>{t(sync === 'pending' ? 'Still waiting: check your connection. It also retries automatically when you are back online.' : 'It uploads automatically when you are online. This report is safe on this device meanwhile.')}</p>
-        <button className="btn" disabled={sync === 'busy'} onClick={() => { setSync('busy'); void syncHistory().then((r) => setSync(r.pending ? 'pending' : 'idle'), () => setSync('pending')).finally(() => bump((n) => n + 1)); }}>{t(sync === 'busy' ? 'Backing up…' : 'Retry backup')}</button></div></div>}
+        <Action className="btn" disabled={sync === 'busy'} onClick={() => { setSync('busy'); void syncHistory().then((r) => setSync(r.pending ? 'pending' : 'idle'), () => setSync('pending')).finally(() => bump((n) => n + 1)); }}>{t(sync === 'busy' ? 'Backing up…' : 'Retry backup')}</Action></div></div>}
       {saved.source === 'demo' && <p>{t("Demonstration only. This synthetic session does not count toward real progress.")}</p>}
       {banner && (
         <div className={`insight ${banner}`} role="alert" style={{ marginTop: 14 }}>
@@ -324,22 +325,22 @@ export default function Results() {
       </section>
 
       <div className="rx-cards">
-        <section className="glass panel rx-card good">
+        <section className="lg-glass fit-panel panel rx-card good">
           <h2>{t('What went well')}</h2>
           {summary.strengths.length ? <ul>{summary.strengths.map((x) => <li key={x}>{t(x)}</li>)}</ul> : <p className="muted">{t(assessed ? 'Nothing stood out as a clear strength yet. Fix the focus point first.' : 'No scored movement to judge.')}</p>}
         </section>
-        <section className="glass panel rx-card focus">
+        <section className="lg-glass fit-panel panel rx-card focus">
           <h2>{t('Fix this next')}</h2>
           {summary.focus ? <><b>{t(summary.focus.title)}</b><p>{t(summary.focus.detail)}</p></> : <p className="muted">{t('No measured fault needs fixing. Keep this quality as you progress.')}</p>}
         </section>
-        <section className="glass panel rx-card next">
+        <section className="lg-glass fit-panel panel rx-card next">
           <h2>{t('Your next step')}</h2>
           <p>{t(summary.next)}</p>
-          {ex && <Link className="btn primary press no-print" to={`/train/${ex.id}?src=${saved.source === 'demo' ? 'demo' : 'camera'}`}>{t(evidence.level === 'strong' ? 'Go again' : 'Retake')}</Link>}
+          {ex && <RouteAction className="btn primary press no-print" to={`/train/${ex.id}?src=${saved.source === 'demo' ? 'demo' : 'camera'}`}>{t(evidence.level === 'strong' ? 'Go again' : 'Retake')}</RouteAction>}
         </section>
       </div>
 
-      <section className="glass panel rx-evidence" id="evidence">
+      <section className="lg-glass fit-panel panel rx-evidence" id="evidence">
         <div className="row between"><h2>{t('Can you trust this result?')}</h2><span className={`rx-badge ev-${evidence.level}`}>{t(evidence.level === 'strong' ? 'Strong evidence' : evidence.level === 'limited' ? 'Limited evidence' : 'Not enough evidence')}</span></div>
         <p className="muted">{t(evidence.level === 'strong' ? 'The camera saw the movement clearly enough to measure it.' : evidence.level === 'limited' ? 'The result is usable but approximate. The items marked below reduced measurement quality; they do not lower your score.' : 'There was not enough clean movement to score. This is a capture problem, not a poor performance.')} {t(summary.measured)}</p>
         <ul className="rx-factors">
@@ -350,24 +351,24 @@ export default function Results() {
 
       <PreviousPerformance session={saved} />
 
-      {saved.pulse && <section className="glass panel"><h2>Workout heart rate</h2>
+      {saved.pulse && <section className="lg-glass fit-panel panel"><h2>Workout heart rate</h2>
         <b>{saved.pulse.average} bpm average · {saved.pulse.peak} bpm peak</b>
         <p>{saved.pulse.count} sensor readings during active movement. {saved.pulse.exceeded && 'Your personal reminder level was reached.'} Missing readings are excluded.</p></section>}
       <Review session={saved} />
-      <p className="no-print" style={{ margin: '10px 0 0' }}><button className="x-text-button" onClick={() => openAssistant({ kind: 'result', sessionId: id })}>{t('Open the offline guide for this session')}</button></p>
+      <p className="no-print" style={{ margin: '10px 0 0' }}><Action className="x-text-button" onClick={() => openAssistant({ kind: 'result', sessionId: id })}>{t('Open the offline guide for this session')}</Action></p>
 
       <p className="faint">{t("Single-camera screening estimates, not clinical measurements or athlete-selection evidence.")}</p>
-      <section className="glass panel" style={{ marginTop: 14 }}>
+      <section className="lg-glass fit-panel panel" style={{ marginTop: 14 }}>
         <b>{t('Assessment quality')}</b>
         <p>Protocol: {r.validity?.protocolId ?? 'Legacy report: protocol not recorded'}</p>
         <p>Tracking: {r.trackedPct.toFixed(1)}% · attempted frames: {r.validity?.attemptedFrames ?? r.frames} · longest gap: {r.validity ? `${Math.round(r.validity.longestGapMs)} ms` : 'not recorded'}</p>
         <p className="faint">{r.validity?.modelVersion ?? 'Legacy report: engine version not recorded'} · {saved.source === 'demo' ? 'Synthetic demonstration' : 'Self-reported capture; not independently verified'}</p>
-        <Link to="/validation" className="btn">{t("Coach validation and CSV export")}</Link>
+        <RouteAction to="/validation" className="btn">{t("Coach validation and CSV export")}</RouteAction>
       </section>
       <ReferenceCheck sessionId={id} />
-      {saved.batteryRun && <section className="glass panel" style={{ marginTop: 14 }}>
+      {saved.batteryRun && <section className="lg-glass fit-panel panel" style={{ marginTop: 14 }}>
         <b>{t('Guided assessment')}</b><p>{t("Rest before the next test. Each test keeps its own protocol and quality record.")}</p>
-        <Link className="btn primary" to={`/guided?run=${encodeURIComponent(saved.batteryRun)}&step=${isEligibleSession(saved) ? Math.min(BATTERY.length - 1, BATTERY.indexOf(r.exerciseId) + 1) : Math.max(0, BATTERY.indexOf(r.exerciseId))}`}>{isEligibleSession(saved) ? 'Review battery / next test' : 'Repeat this test with better evidence'}</Link>
+        <RouteAction className="btn primary" to={`/guided?run=${encodeURIComponent(saved.batteryRun)}&step=${isEligibleSession(saved) ? Math.min(BATTERY.length - 1, BATTERY.indexOf(r.exerciseId) + 1) : Math.max(0, BATTERY.indexOf(r.exerciseId))}`}>{isEligibleSession(saved) ? 'Review battery / next test' : 'Repeat this test with better evidence'}</RouteAction>
       </section>}
       <h2 className="section-title">{t('Measurements')}</h2>
       <div className="kv">
@@ -411,12 +412,12 @@ export default function Results() {
       {asking && isEligibleSession(saved) && !saved.readiness && <CheckIn onDone={(v) => { if (v) saveReadiness(id, v); markCheckinAsked(); setAsking(false); nav('.', { replace: true, state: null }); bump((n) => n + 1); }} />}
 
       <div className="two-col" style={{ marginTop: 14 }}>
-        <section className="glass panel">
+        <section className="lg-glass fit-panel panel">
           <div className="row between"><b>{t('{label} over time', { label: rp?.driverLabel ?? t('Angle') })}</b><span className="faint" style={{ fontSize: '.78rem' }}>{t('green band = target')}</span></div>
           <AngleChart r={r} />
         </section>
         {rp && rp.count > 0 && (
-          <section className="glass panel">
+          <section className="lg-glass fit-panel panel">
             <div className="row between"><b>{t("Rep tempo")}</b><span className="faint" style={{ fontSize: '.78rem' }}>light = lowering · solid = lifting</span></div>
             <RepChart r={r} />
           </section>
@@ -426,7 +427,7 @@ export default function Results() {
       <details className="rx-more">
       <summary>{t('Detailed measurements')}<small>{t('joint-by-joint form, angle statistics, every rep')}</small></summary>
       <h2 className="section-title">{t("Joint-by-joint form")}</h2>
-      <section className="glass panel">
+      <section className="lg-glass fit-panel panel">
         <div className="zone-legend" style={{ marginBottom: 6 }}><span><i style={{ background: Z.good }} />{t("Correct")}</span><span><i style={{ background: Z.ok }} />{t("Moderate")}</span><span><i style={{ background: Z.bad }} />{t("Incorrect")}</span></div>
         {r.checks.map((c, i) => (
           <div key={i} className="check-row">
@@ -443,7 +444,7 @@ export default function Results() {
       </section>
 
       <h2 className="section-title">{t("Angle statistics")}</h2>
-      <section className="glass panel" style={{ overflowX: 'auto' }}>
+      <section className="lg-glass fit-panel panel" style={{ overflowX: 'auto' }}>
         <table className="data num">
           <thead><tr><th>{t("Angle")}</th><th>{t("Mean")}</th><th>SD</th><th>{t("Min")}</th><th>{t("Max")}</th><th>Noise ±</th>{Object.keys(r.symmetry).length > 0 && <th>L/R diff</th>}</tr></thead>
           <tbody>{Object.entries(r.angles).map(([k, a]) => (
@@ -454,7 +455,7 @@ export default function Results() {
 
       {rp && rp.list.length > 0 && (<>
         <h2 className="section-title">{t("Every rep")}</h2>
-        <section className="glass panel" style={{ overflowX: 'auto' }}>
+        <section className="lg-glass fit-panel panel" style={{ overflowX: 'auto' }}>
           <table className="data num">
             <thead><tr><th>#</th><th>{t("Time")}</th><th>{t("Down")}</th><th>Up</th><th>{t("Extreme")}</th><th>ROM</th><th>{t("Score")}</th><th>{t("Notes")}</th></tr></thead>
             <tbody>{rp.list.map((x) => (
@@ -486,11 +487,10 @@ export default function Results() {
       </p>
 
       <div className="row no-print" style={{ marginTop: 18, gap: 10 }}>
-        <button className="btn press" onClick={() => { if (deleteSession(id)) nav('/history'); else alert('Storage failed; deletion is held only in this tab.'); }}>{t("Delete local copy")}</button>
-        {saved.cloudId && <button className="btn danger" onClick={() => {
-          if (!confirm('Delete this session locally and its cloud result? Offline deletions wait for the next sync.')) return;
+        <Action className="btn press" onClick={() => { if (deleteSession(id)) nav('/history'); else alert('Storage failed; deletion is held only in this tab.'); }}>{t("Delete local copy")}</Action>
+        {saved.cloudId && <ConfirmAction className="btn danger" message={'Delete this session locally and its cloud result? Offline deletions wait for the next sync.'} onConfirm={() => {
           if (deleteSession(id, true)) nav('/history'); else alert('Could not persist deletion. Free device storage and retry.');
-        }}>{t("Delete everywhere")}</button>}
+        }}>{t("Delete everywhere")}</ConfirmAction>}
       </div>
     </main>
   );

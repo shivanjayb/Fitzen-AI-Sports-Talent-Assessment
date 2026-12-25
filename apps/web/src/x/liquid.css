@@ -35,7 +35,7 @@ html[data-theme=dark] .pf header .pf-button {background:#f6eee7;color:#191b20}
   .x .x-frame .x-topbar .x-brand-name {display:none}
 }
 html[data-theme=dark] .pf nav,
-html[data-theme=dark] .x :is(.x-auth-card,.x-popover,.x-dialog,.x-icon-btn,.x-field input,.x-field select,.x-field textarea,.x-input) {
+html[data-theme=dark] .x :is(.x-auth-card,.x-popover,.x-dialog,.x-icon-btn,.x-field input:not(.lg-input input),.x-field select,.x-field textarea,.x-input) {
   background:var(--x-surface);color:var(--x-ink)
 }
 html[data-theme=dark] .x .x-demo-pill .x-text-button {color:#6b270b}
@@ -54,3 +54,94 @@ html[data-theme=dark] .x .x-frame .x-topbar .x-icon-btn {background:var(--x-well
 .fit-coach p {margin:0;line-height:1.45}
 .fit-coach h2 {font-size:21px}
 .fit-coach .ai-log p + p {margin-top:8px}
+
+/* One palette for the dashboard, account flows and assessment tools. */
+:root {
+  --fit-selected:#a03508;
+  --lg-font:'Manrope Variable',system-ui,sans-serif;
+  --lg-accent:#b8430d;
+  --lg-tab-selection:#ff7a3029;
+  --lg-segment-selection:#ff823529;
+}
+html[data-theme=dark],.x [data-theme=dark] {
+  --fit-selected:#ffb488;
+  --lg-accent:#ffab76;
+  --lg-tab-selection:#ff91532b;
+  --lg-segment-selection:#ff91532b;
+}
+.x .fit-action,.fit-action {max-width:100%;font-size:14px;font-weight:650;min-height:var(--lg-h);height:auto;padding-block:8px;text-align:center}
+.fit-action .lg-button__label {white-space:normal;line-height:1.25;justify-content:center}
+.fit-action svg {flex:none;width:18px;height:18px}
+.fit-action.lg-button--sm {font-size:12px}
+.x a.fit-action.lg-button--filled,.pf a.fit-action.lg-button--filled:hover {color:white}
+.fit-action.block {width:100%}
+.fit-ask {flex:1 1 245px;max-width:245px;min-width:44px}
+.fit-search,.lg-input {min-width:0}
+.fit-password {align-items:flex-end}
+.x .x-card:has(> .fit-pane) {isolation:isolate;background-color:transparent;background-image:var(--fit-wash,linear-gradient(150deg,#ffffff24,transparent));box-shadow:none}
+.x .x-card > .fit-pane {position:absolute;inset:0;pointer-events:none;z-index:-1;--lg-fill:#ffffff96}
+html[data-theme=dark] .x .x-card > .fit-pane {--lg-fill:#252932ac}
+.x .fit-panel {--lg-glass-fill:var(--lg-fill)}
+.fit-dialog {position:relative;min-width:0;color:var(--x-ink)}
+.fit-dialog h2 {margin:4px 46px 16px 0;font-size:24px;font-weight:650;letter-spacing:-.03em}
+.fit-dialog .x-close {position:absolute;right:0;top:0}
+.lg-sheet:has(.fit-dialog.wide) {width:min(860px,calc(100% - 16px))}
+.x .x-frame:has(.fit-ask) {background-attachment:fixed}
+html:not([data-theme=dark]) .x .x-frame {
+  background-image:radial-gradient(ellipse at 5% 0%,#ffd4b8,transparent 45%),radial-gradient(ellipse at 96% 10%,#d4def6,transparent 54%),linear-gradient(135deg,#f7f5f2,#eff5f6);
+}
+html .x :is(.page,.fz-view,.x-card,.fit-panel):has(.lg-track,.lg-slider) {animation:none!important}
+html .x .fit-panel:has(.lg-track) {overflow:visible}
+@media(max-width:1240px) {
+  .fit-ask {flex:0 0 44px}
+  .fit-ask:not(:focus-within) input {width:0}
+  .fit-ask:focus-within {position:absolute;left:var(--gutter,16px);right:var(--gutter,16px);max-width:none;z-index:45;--lg-glass-fill:var(--x-surface)}
+}
+@media(max-width:760px){
+  .pf .pf-copy .pf-actions {gap:8px}
+  .pf .fit-action {padding-inline:12px;font-size:12px}
+  .pf header .fit-action svg {display:none}
+  .fit-ask {flex-basis:40px;min-width:40px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .fit-dialog h2,.fit-panel > h2 {animation:fit-rise .28s cubic-bezier(.16,.8,.3,1)}
+  @keyframes fit-rise {from {translate:0 6px} to {translate:0 0}}
+}
+html[data-theme=dark] .x :is(.training-week footer a,.goal-line p,.x-signal-tools a:not(.fit-action)) {color:var(--x-ink-2)}
+html[data-theme=dark] .x .day-picker button:not([aria-pressed=true]) {background:#ffffff12;color:var(--x-ink-2)}
+html[data-theme=dark] .x .day-picker button[aria-pressed=true] {background:#934018}
+html[data-theme=dark] .x .day-picker b {color:var(--x-ink)}
+html[data-theme=dark] :is(input,textarea,select) {color-scheme:dark}
+.x .x-home-tile.is-editing > .x-card-head > .fit-action {visibility:hidden}
+.x .fit-dialog :is(input[type=number],input[type=date],input[type=time],select,textarea),
+.x .x-field :is(input[type=number],input[type=date],input[type=time],select,textarea) {
+  background:linear-gradient(135deg,var(--lg-fill),var(--lg-navigation-fill));
+  box-shadow:var(--lg-shadow);color:var(--lg-fg);border-radius:18px;
+}
+.x .x-field :is(input,select,textarea):focus-visible {outline:2px solid var(--lg-accent)}
+.fit-sections {display:flex;align-items:center;gap:10px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:none}
+.fit-sections .fit-action {flex:none}
+.x .spot-copy .fit-action {align-self:flex-start;color:white;--lg-glass-fill:#192739b8}
+.x .spot-controls .fit-action {padding:0;min-width:36px}
+.x .spot-controls .lg-button__label {display:flex}
+html[data-theme=dark] .x .x-body-pin-copy {color:var(--x-ink);background:var(--x-surface)}
+@media(max-width:410px) {
+  .pf header .pf-actions .fit-action {padding-inline:9px}
+  .pf header .pf-brand {font-size:21px}
+}
+@media(max-width:355px) {
+  .pf header {flex-wrap:wrap;height:auto;padding-block:10px}
+  .pf header .pf-actions {flex:1;justify-content:flex-end}
+}
+.fit-composite.lg-button {height:auto;min-width:0;white-space:normal;line-height:inherit;touch-action:pan-y}
+.fit-composite.lg-button > .lg-button__label {display:contents}
+.pf article .fit-composite {padding:0;--lg-glass-shadow:none;--lg-edge:transparent}
+.x .day-picker .fit-composite {display:grid;justify-items:center;font-size:11px;gap:3px;min-height:52px}
+.x .x-home-signal.fit-composite {padding:5px 7px;justify-content:flex-start}
+.x .x-home-brief-head.fit-composite {padding:9px 12px;display:flex;flex-wrap:wrap;color:white}
+.x .x-home-brief li .fit-composite {justify-content:flex-start;color:white}
+.x .x-body-pin-copy.fit-composite {display:flex;justify-content:space-between}
+.x .x-nutrition-talk.fit-composite {padding:0;width:44px;height:44px;display:grid}
+.x .x-food-results .fit-composite {display:grid}
+.x .session-row.fit-composite {justify-content:flex-start;padding:12px 16px}
+.x .msg-item.fit-composite {display:grid;justify-content:stretch;padding:12px 14px}

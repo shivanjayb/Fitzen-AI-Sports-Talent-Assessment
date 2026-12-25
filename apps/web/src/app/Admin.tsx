@@ -1,3 +1,5 @@
+import { GlassAlert } from '@zakisheriff/liquid-glass';
+import { RouteAction, Action, Field } from '../Controls';
 import { t } from './language';
 /** Admin portal: platform analytics, coach approvals and roles. Every call is admin-checked in SQL (migration 005). */
 import { useEffect, useState } from 'react';
@@ -18,6 +20,7 @@ export default function Admin() {
   const [acct, setAcct] = useState<Account | null | undefined>(undefined);
   const [stats, setStats] = useState<Stats | null>(null);
   const [users, setUsers] = useState<UserRow[] | null>(null);
+  const [roleChange, setRoleChange] = useState<{ id: string; role: string; message: string }>();
   const [q, setQ] = useState(''); const [msg, setMsg] = useState('');
   useEffect(() => { let live = true; void getAccount().then((a) => live && setAcct(a), (e) => live && setMsg(errText(e))); return () => { live = false; }; }, [user?.id]);
   const admin = acct?.role === 'admin';
@@ -27,12 +30,12 @@ export default function Admin() {
   const act = (p: PromiseLike<{ error: unknown }>) => void p.then(({ error }) => { if (error) setMsg(errText(error)); else { setMsg(''); loadStats(); loadUsers(); } });
 
   const head = <PageHeader kicker={t("Admins")} title={t("Admin portal")} back />;
-  if (!supabase) return <main className="page">{head}<section className="glass panel pf-access"><p className="muted">{t("Online accounts are not switched on yet.")}</p>
-    <Link className="btn primary" to="/home">{t("Home")}</Link></section></main>;
-  if (!user) return <main className="page">{head}<section className="glass panel pf-access"><Link className="btn primary" to="/auth?next=%2Fadmin">{t("Admin sign-in")}</Link></section></main>;
+  if (!supabase) return <main className="page">{head}<section className="lg-glass fit-panel panel pf-access"><p className="muted">{t("Online accounts are not switched on yet.")}</p>
+    <RouteAction className="btn primary" to="/home">{t("Home")}</RouteAction></section></main>;
+  if (!user) return <main className="page">{head}<section className="lg-glass fit-panel panel pf-access"><RouteAction className="btn primary" to="/auth?next=%2Fadmin">{t("Admin sign-in")}</RouteAction></section></main>;
   if (acct === undefined) return <main className="page">{head}{msg ? <p role="alert">{msg}</p> : <div className="spinner" aria-label={t("Loading")} />}</main>;
-  if (acct && acct.role === undefined) return <main className="page">{head}<section className="glass panel"><b>{t("Admin tools are being switched on")}</b><p className="muted" style={{ marginBottom: 0 }}>{t("They open here once Fitzen's account database is updated.")}</p></section></main>;
-  if (!admin) return <main className="page">{head}<section className="glass panel"><p style={{ margin: 0 }}>{t("This page is for Fitzen admins. Coaches use the")} <Link to="/coach">{t("coach portal")}</Link>.</p></section></main>;
+  if (acct && acct.role === undefined) return <main className="page">{head}<section className="lg-glass fit-panel panel"><b>{t("Admin tools are being switched on")}</b><p className="muted" style={{ marginBottom: 0 }}>{t("They open here once Fitzen's account database is updated.")}</p></section></main>;
+  if (!admin) return <main className="page">{head}<section className="lg-glass fit-panel panel"><p style={{ margin: 0 }}>{t("This page is for Fitzen admins. Coaches use the")} <Link to="/coach">{t("coach portal")}</Link>.</p></section></main>;
 
   const pending = users?.filter((u) => u.coach_request === 'pending') ?? [];
   const v = stats?.verdicts_30d ?? {};
@@ -48,7 +51,7 @@ export default function Admin() {
           <div className="tile stand"><span>{t("Sessions")}</span><small>{stats.sessions_7d} in the last 7 days</small><b className="num">{stats.sessions_30d}<small> /30 d</small></b></div>
           <div className="tile yellow"><span>{t("Coaches")}</span><small>{stats.squads} squads · {stats.pending_coaches} waiting</small><b className="num">{stats.coaches}</b></div>
         </div>
-        <section className="glass panel" style={{ marginTop: 12 }}>
+        <section className="lg-glass fit-panel panel" style={{ marginTop: 12 }}>
           <b>{t("Session verdicts, last 30 days")}</b>
           {vTotal ? <div className="verdict-bar" role="img" aria-label={`Genuine ${v.genuine ?? 0}, needs review ${v.review ?? 0}, suspect ${v.suspect ?? 0}`}>
             {(['genuine', 'review', 'suspect'] as const).map((k) => <i key={k} className={`v-${k}`} style={{ flexGrow: v[k] ?? 0 }} />)}
@@ -63,8 +66,8 @@ export default function Admin() {
         {pending.map((u) => (
           <div key={u.id} className="session-row" style={{ flexWrap: 'wrap' }}>
             <span style={{ minWidth: 0, flex: '1 1 100%' }}><b>{u.display_name}</b><small>{u.organisation} · joined {new Date(u.created_at).toLocaleDateString()}</small></span>
-            <button className="btn primary" onClick={() => act(supabase!.rpc('review_coach', { target: u.id, approve: true }))}>{t("Approve")}</button>
-            <button className="btn glass press" onClick={() => act(supabase!.rpc('review_coach', { target: u.id, approve: false }))}>{t("Reject")}</button>
+            <Action className="btn primary" onClick={() => act(supabase!.rpc('review_coach', { target: u.id, approve: true }))}>{t("Approve")}</Action>
+            <Action className="btn glass press" onClick={() => act(supabase!.rpc('review_coach', { target: u.id, approve: false }))}>{t("Reject")}</Action>
           </div>
         ))}
         {pending.length === 0 && <p className="muted">{t("No applications waiting.")}</p>}
@@ -72,16 +75,25 @@ export default function Admin() {
 
       <h2 className="section-title">{t("People")}</h2>
       <form className="row" style={{ gap: 8, alignItems: 'flex-end' }} onSubmit={(e) => { e.preventDefault(); loadUsers(q); }}>
-        <label className="field" style={{ flex: 1 }}><span>{t("Search by display name")}</span><input value={q} onChange={(e) => setQ(e.target.value)} /></label>
-        <button className="btn glass press">{t("Search")}</button>
+        <div className="field" style={{ flex: 1 }}><Field label={t("Search by display name")} value={q} onChange={(e) => setQ(e.target.value)} /></div>
+        <Action className="btn glass press">{t("Search")}</Action>
       </form>
       <div className="rows" style={{ marginTop: 10 }}>
+        <GlassAlert open={!!roleChange} title="Change role" message={roleChange?.message ?? ''}
+          onClose={() => setRoleChange(undefined)} actions={[
+            { label: 'Cancel', role: 'cancel', onSelect: () => setRoleChange(undefined) },
+            { label: 'Change role', onSelect: () => {
+              setRoleChange(undefined);
+              if (roleChange && users?.some(u => u.id === roleChange.id && !u.minor && u.id !== user.id))
+                act(supabase!.rpc('set_role', { target: roleChange.id, new_role: roleChange.role }));
+            } },
+          ]}/>
         {users?.map((u) => (
           <div key={u.id} className="session-row">
             <span style={{ minWidth: 0, flex: 1 }}><b>{u.display_name}</b><small>{u.minor ? 'Under 18 · ' : ''}{u.sessions} synced sessions · since {new Date(u.created_at).toLocaleDateString()}</small></span>
             {u.id === user.id ? <span className="tag">{t("You · admin")}</span> : (
               <select className="role-select" aria-label={`Role for ${u.display_name}`} value={u.role} disabled={u.minor} onChange={(e) => {
-                if (confirm(`Make ${u.display_name} ${e.target.value === 'athlete' ? 'an athlete' : `a${e.target.value === 'admin' ? 'n' : ''} ${e.target.value}`}?`)) act(supabase!.rpc('set_role', { target: u.id, new_role: e.target.value }));
+                setRoleChange({ id: u.id, role: e.target.value, message: `Make ${u.display_name} ${e.target.value === 'athlete' ? 'an athlete' : `a${e.target.value === 'admin' ? 'n' : ''} ${e.target.value}`}?` });
               }}>{(['athlete', 'coach', 'admin'] as const).map((r) => <option key={r} value={r}>{r[0]!.toUpperCase() + r.slice(1)}</option>)}</select>
             )}
           </div>

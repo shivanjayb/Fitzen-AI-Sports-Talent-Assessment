@@ -25,7 +25,7 @@
 .x-nutrition-talk { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
 .x-nutrition-talk .x-orb { width: 34px; height: 34px; }
 .x-nutrition-talk.is-small { opacity: .5; }
-.x-nutrition-talk:active .x-orb { animation: x-meal-listen 1.2s ease-out; }
+
 .x-nutrition-composer { display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 30px; background: var(--x-well); margin-top: 8px;
   transition: box-shadow .15s ease, background .15s ease; }
 .x-nutrition-composer textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; background: transparent; font-size: 15px; line-height: 24px; padding: 10px 6px; }

@@ -1,3 +1,4 @@
+import { RouteAction } from '../Controls';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Icon, Marker, PageHead, type IconName } from './ui';
@@ -27,7 +28,7 @@ export default function Privacy() {
         <div><h3>{title}</h3><p>{body}</p></div>
       </li>)}</ul>
       <div className="x-dialog-footer">
-        <Link className="x-btn ghost" to="/profile#account">Manage account data <Icon name="arrow" /></Link>
+        <RouteAction className="x-btn ghost" to="/profile#account">Manage account data <Icon name="arrow" /></RouteAction>
         <span>Export your data anytime from Profile.</span>
       </div>
     </section>

@@ -1,3 +1,5 @@
+import { GlassSwitch } from '@zakisheriff/liquid-glass';
+import { Action, Field, RouteAction } from '../Controls';
 import { useCallback, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Card, Dialog, Icon, PageHead, Soon, toast } from './ui';
@@ -36,8 +38,8 @@ function Source({ dark, logo, hot, name, small, children, meta, soon, action }: 
   </Card>;
 }
 
-const later = (label: string) => <button type="button" className="x-btn ghost" aria-disabled="true" onClick={() => toast(`${label} needs a vendor developer account and is coming soon. Import a file instead.`)}>{label}</button>;
-const importBtn = (label: string, open: () => void, dark?: boolean) => <button type="button" className={`x-btn${dark ? ' accent' : ' ghost'}`} onClick={open}><Icon name="upload" />{label}</button>;
+const later = (label: string) => <Action type="button" className="x-btn ghost" aria-disabled="true" onClick={() => toast(`${label} needs a vendor developer account and is coming soon. Import a file instead.`)}>{label}</Action>;
+const importBtn = (label: string, open: () => void, dark?: boolean) => <Action type="button" className={`x-btn${dark ? ' accent' : ' ghost'}`} onClick={open}><Icon name="upload" />{label}</Action>;
 
 function downloadTemplate() {
   const url = URL.createObjectURL(new Blob([CSV_TEMPLATE], { type: 'text/csv' }));
@@ -85,8 +87,8 @@ function ImportDialog({ which, onClose, onImported }: { which: Vendor | null; on
       <select value={lb ? 'lb' : 'kg'} disabled={busy} onChange={(e) => setLb(e.target.value === 'lb')}><option value="kg">Kilograms (kg)</option><option value="lb">Pounds (lb)</option></select></label>}
     <p className="x-import-status" role="status">{status}</p>
     <div className="x-dialog-footer">
-      {which !== 'apple' ? <button type="button" className="x-btn ghost" onClick={downloadTemplate}>Download CSV template</button> : <span />}
-      <button type="button" className="x-btn" disabled={busy || !files.length} onClick={run}>{busy ? 'Importing…' : 'Import measurements'}</button>
+      {which !== 'apple' ? <Action type="button" className="x-btn ghost" onClick={downloadTemplate}>Download CSV template</Action> : <span />}
+      <Action type="button" className="x-btn" disabled={busy || !files.length} onClick={run}>{busy ? 'Importing…' : 'Import measurements'}</Action>
     </div>
   </Dialog>;
 }
@@ -120,12 +122,12 @@ function LiveCard({ onImport }: { onImport: () => void }) {
         <input type="number" min="1" max="299" defaultValue={bpmReminder??''} onChange={e=>configureWorkoutHeart(includeInReports,Number(e.target.value)||null)}/>
       </label>
       <p>Only while connected. This reminder can miss readings and cannot detect a medical problem.</p>
-      <label><input type="checkbox" defaultChecked={includeInReports} onChange={e=>configureWorkoutHeart(e.target.checked,bpmReminder)}/> Include average and peak heart rate in camera reports. Synced reports are visible to authorised coaches.</label>
+      <label><GlassSwitch defaultChecked={includeInReports} onChange={checked=>configureWorkoutHeart(checked,bpmReminder)}/> Include average and peak heart rate in camera reports. Synced reports are visible to authorised coaches.</label>
       <p>Resting heart rate uses your lowest steady minute; sit still for a few minutes first. {hr.rr.length ? 'HRV (RMSSD) needs a minute of clean beat-to-beat data.' : 'This device does not send beat-to-beat intervals, so HRV cannot be measured.'}</p>
       <div className="x-source-actions">
-        <button type="button" className="x-btn accent" disabled={rest === null} onClick={() => rest !== null && save({ rhr: rest }, `Resting heart rate ${rest} bpm`)}>Save resting heart rate{rest !== null ? ` (${rest})` : ''}</button>
-        {hr.rr.length > 0 && <button type="button" className="x-btn ghost" disabled={hrv === null} onClick={() => hrv !== null && save({ hrv }, `HRV ${hrv} ms`)}>Save HRV{hrv !== null ? ` (${hrv} ms)` : ''}</button>}
-        <button type="button" className="x-btn ghost" onClick={stopLiveHr}>Disconnect</button>
+        <Action type="button" className="x-btn accent" disabled={rest === null} onClick={() => rest !== null && save({ rhr: rest }, `Resting heart rate ${rest} bpm`)}>Save resting heart rate{rest !== null ? ` (${rest})` : ''}</Action>
+        {hr.rr.length > 0 && <Action type="button" className="x-btn ghost" disabled={hrv === null} onClick={() => hrv !== null && save({ hrv }, `HRV ${hrv} ms`)}>Save HRV{hrv !== null ? ` (${hrv} ms)` : ''}</Action>}
+        <Action type="button" className="x-btn ghost" onClick={stopLiveHr}>Disconnect</Action>
       </div>
     </> : <>
       <ol className="x-caption" style={{ margin: '0 0 10px', paddingLeft: 18, display: 'grid', gap: 4, fontSize: 13 }}>
@@ -137,7 +139,7 @@ function LiveCard({ onImport }: { onImport: () => void }) {
       <p>Pair any watch or chest strap that broadcasts heart rate: Garmin (turn on “Broadcast heart rate”), Polar, Wahoo, Coros, many Amazfit and Huawei models, and most HR straps. Your browser will ask which device to use; that prompt only appears on https or localhost.</p>
       {hr.status === 'error' && <p className="x-source-meta">Could not connect: {hr.error} Make sure broadcast is on and the device is not paired to another app.</p>}
       <div className="x-source-actions">
-        <button type="button" className="x-btn accent" disabled={hr.status === 'connecting'} onClick={() => void startLiveHr()}>{hr.status === 'connecting' ? 'Connecting…' : 'Connect a Bluetooth watch or strap'}</button>
+        <Action type="button" className="x-btn accent" disabled={hr.status === 'connecting'} onClick={() => void startLiveHr()}>{hr.status === 'connecting' ? 'Connecting…' : 'Connect a Bluetooth watch or strap'}</Action>
       </div>
     </>}
     <p className="x-import-status" role="status">{msg}</p>
@@ -185,14 +187,14 @@ export default function Integrations() {
         </div>
         <p>Fitzen’s own source. Pose detection runs in your browser while you train or analyse a video: the camera feed and video files never leave your device. Only the results, such as reps, jump height and form score, are saved.</p>
         <p className="x-source-meta">The pose model downloads on first use and is cached for offline sessions.</p>
-        <Link className="x-btn" to="/train">Start an assessment</Link>
+        <RouteAction className="x-btn" to="/train">Start an assessment</RouteAction>
       </Card>
       {history.length > 0 && <section className="x-card x-source-note">
         <h3>Recent imports</h3>
         <ul className="x-import-history">
           {history.map((h) => <li key={h.id}>
             <span><b>{h.title}</b> · {new Date(h.at).toLocaleDateString()} · {h.days} day{h.days === 1 ? '' : 's'}: {h.labels.join(', ')}<small>{h.files.join(', ')}</small></span>
-            <button type="button" className="x-btn ghost" onClick={() => undo(h.id)}>Undo this import</button>
+            <Action type="button" className="x-btn ghost" onClick={() => undo(h.id)}>Undo this import</Action>
           </li>)}
         </ul>
       </section>}

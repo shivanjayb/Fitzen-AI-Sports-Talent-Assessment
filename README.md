@@ -4,9 +4,9 @@ Fitzen turns a phone or laptop camera into a training and movement-assessment to
 
 **[Open the website](https://fitzen-ai.vercel.app)**
 
-## Fitzen 6.0
+## Fitzen 6.1
 
-[Continue on web](https://fitzen-ai.vercel.app/home) · [Download the Android APK](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/download/v6.0.0/Fitzen-6.0.0-Android.apk) · [All downloads](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/tag/v6.0.0)
+[Continue on web](https://fitzen-ai.vercel.app/home) · [Download the Android APK](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/download/v6.1.0/Fitzen-6.1.0-Android.apk) · [All downloads](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/tag/v6.1.0)
 
 Android requires Android 7 or later. The release APK uses a dedicated signing key. If you previously installed a debug build, back up your local records before removing it. Uninstalling removes guest data and device-only replays.
 

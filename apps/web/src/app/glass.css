@@ -217,11 +217,11 @@ html { caret-color: var(--accent); scrollbar-color: var(--glass-strong) transpar
 
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field span { font-size: 0.8125rem; color: var(--text-2); font-weight: 400; padding-left: 4px; }
-.field input, .field select {
+.field input:not(.lg-input input), .field select {
   width: 100%; min-width: 0; font: 400 1.0625rem var(--font); color: var(--text); background: var(--fill); border: 0; min-height: 44px;
   padding: 11px 14px; border-radius: 12px; outline: 0;
 }
-.field input:focus, .field select:focus { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.field input:not(.lg-input input):focus, .field select:focus { box-shadow: inset 0 0 0 1.5px var(--accent); }
 .segmented { display: inline-flex; padding: 2px; border-radius: 9px !important; gap: 2px; background: var(--fill) !important; }
 .segmented button { border: 0; background: none; min-height: 32px; padding: 5px 14px; border-radius: 7px; font-size: 0.8125rem; font-weight: 600; color: var(--text); cursor: pointer; transition: background 0.25s var(--ease); }
 .segmented button.on { background: #636366; color: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12); }
@@ -452,7 +452,7 @@ table.data td { padding: 9px 6px; border-top: 0.5px solid var(--sep); }
 .sheet h2 { font-family: var(--display); font-weight: 700; letter-spacing: 0.011em !important; font-size: 1.75rem !important; line-height: 1.15; }
 .panel b, .check-row b { font-weight: 600; }
 .field { min-width: 0; }
-.field input, .field select { width: 100%; min-width: 0; }
+.field input:not(.lg-input input), .field select { width: 100%; min-width: 0; }
 
 /* ── Training pieces ───────────────────────────────────────────── */
 .rings circle { fill: none; stroke-width: 13; stroke-linecap: round; transition: stroke-dashoffset 0.9s var(--ease); }

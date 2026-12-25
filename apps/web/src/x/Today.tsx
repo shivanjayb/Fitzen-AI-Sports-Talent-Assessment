@@ -1,3 +1,4 @@
+import { GlassRow, Action, RouteAction } from '../Controls';
 import {useFreshPulse} from './wearables/useLiveHeartRate';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -25,12 +26,12 @@ function Spotlight() {
       <span><Icon name="flag" size={15} />{item.label}</span>
       <h2>{item.title}</h2>
       <p>{item.detail}</p>
-      <Link to={item.to}><Icon name="play" size={17} />{item.action}</Link>
+      <RouteAction className="x-btn ghost" to={item.to}><Icon name="play" size={17} />{item.action}</RouteAction>
     </div>
-    <div className="spot-controls">
-      <button type="button" onClick={() => move(-1)} aria-label="Previous assessment"><Icon name="back" size={18}/></button>
+    <div className="spot-controls" data-theme="dark">
+      <Action type="button" onClick={() => move(-1)} aria-label="Previous assessment"><Icon name="back" size={18}/></Action>
       <span>{index + 1} / {features.length}</span>
-      <button type="button" onClick={() => move(1)} aria-label="Next assessment"><Icon name="chevron" size={18}/></button>
+      <Action type="button" onClick={() => move(1)} aria-label="Next assessment"><Icon name="chevron" size={18}/></Action>
     </div>
   </section>;
 }
@@ -60,10 +61,10 @@ function TrainingWeek({ sessions, now }: { sessions: SavedSession[]; now: Date }
         <span><Icon name="vitals" size={15}/>{streak} day streak</span>
       </div>
     </div>
-    <div className="day-picker">{days.map((d,i) => <button type="button" key={dayKey(d)} aria-pressed={selection === i} onClick={() => select(i)}
+    <div className="day-picker">{days.map((d,i) => <GlassRow type="button" key={dayKey(d)} aria-pressed={selection === i} onClick={() => select(i)}
       aria-label={d.toLocaleDateString(undefined,{dateStyle:'full'}) + (trained.has(dayKey(d)) ? ', trained' : '')} data-trained={trained.has(dayKey(d))}>
       {d.toLocaleDateString(undefined, { weekday: 'narrow' })}<b>{d.getDate()}</b>
-    </button>)}</div>
+    </GlassRow>)}</div>
     <footer aria-live="polite">{result ? <Link to={`/results/${result.id}`}>{result.report.name} <Icon name="arrow" size={14}/></Link>
       : <span>{selection === 6 ? 'No measured session today' : 'No measured session on ' + selected.toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span>}
       <Link to="/history">History</Link></footer>

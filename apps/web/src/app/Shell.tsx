@@ -1,3 +1,4 @@
+import { Action } from '../Controls';
 import { Contour } from '../x/Contour';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -22,7 +23,7 @@ const MORE = [
 export function PageHeader({ title, kicker, back, children }: { title: ReactNode; kicker?: ReactNode; back?: boolean; children?: ReactNode }) {
   const nav = useNavigate();
   return <header className="page-head"><Contour /><div className="page-head-text">
-    {back && <button className="back-link" onClick={() => (history.length > 1 ? nav(-1) : nav('/home'))}><IconBack />{t('Back')}</button>}
+    {back && <Action className="back-link" onClick={() => (history.length > 1 ? nav(-1) : nav('/home'))}><IconBack />{t('Back')}</Action>}
     <h1 className="large-title">{title}</h1>{kicker && <p className="subtitle">{kicker}</p>}
   </div>{children && <div className="head-actions">{children}</div>}</header>;
 }
@@ -55,7 +56,7 @@ export default function Shell() {
       <span className="quiet-purpose">{t('Your everyday performance')}</span>
       <div className="quiet-utilities">
         <Link to="/integrations" className="quiet-status"><i className={online ? 'online' : ''} />{t(!online ? 'Offline' : identity.user ? 'Account' : 'On this device')}</Link>
-        <button className="head-btn press" onClick={() => openAssistant()} aria-label={t('Open local coach')}><IconSparkle /></button>
+        <Action className="head-btn press" onClick={() => openAssistant()} aria-label={t('Open local coach')}><IconSparkle /></Action>
         <Link to="/profile" className="avatar press" aria-label={t('Profile')}>{initials}</Link>
       </div>
     </header>

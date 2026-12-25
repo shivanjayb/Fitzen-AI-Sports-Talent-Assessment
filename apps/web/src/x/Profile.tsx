@@ -1,3 +1,4 @@
+import { Action, Field, RouteAction } from '../Controls';
 import { GlassAlert, GlassSwitch } from '@zakisheriff/liquid-glass';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -53,16 +54,16 @@ function Row({ title, state, children, actions }: { title: string; state?: React
 
 function Stepper({ label, value, set, min = 0, max = 10, step = 1, unit = '' }: { label: string; value: number; set: (v: number) => void; min?: number; max?: number; step?: number; unit?: string }) {
   return <div className="x-choice"><span>{label}</span><div>
-    <button type="button" className="x-icon-btn small" aria-label={`Less ${label}`} disabled={value <= min} onClick={() => set(Math.max(min, value - step))}>−</button>
+    <Action type="button" className="x-icon-btn small" aria-label={`Less ${label}`} disabled={value <= min} onClick={() => set(Math.max(min, value - step))}>−</Action>
     <b className="num" style={{ minWidth: 44, textAlign: 'center', alignSelf: 'center' }}>{value}{unit}</b>
-    <button type="button" className="x-icon-btn small" aria-label={`More ${label}`} disabled={value >= max} onClick={() => set(Math.min(max, value + step))}>+</button>
+    <Action type="button" className="x-icon-btn small" aria-label={`More ${label}`} disabled={value >= max} onClick={() => set(Math.min(max, value + step))}>+</Action>
   </div></div>;
 }
 
 function Choice<T extends string | boolean>({ label, hint, value, options, set }: { label: string; hint?: string; value: T; options: readonly (readonly [T, string])[]; set: (v: T) => void }) {
   return <div className="x-choice" role="group" aria-label={label}>
     <span>{label}{hint && <small>{hint}</small>}</span>
-    <div>{options.map(([v, name]) => <button key={String(v)} type="button" className="x-chip" aria-pressed={value === v} onClick={() => set(v)}>{name}</button>)}</div>
+    <div>{options.map(([v, name]) => <Action key={String(v)} type="button" className="x-chip" aria-pressed={value === v} onClick={() => set(v)}>{name}</Action>)}</div>
   </div>;
 }
 
@@ -76,14 +77,14 @@ function AiSettings({ open, onClose }: { open: boolean; onClose: () => void }) {
     <div className="x-dialog-form">
       <label className="x-field">AI provider<select disabled defaultValue="OpenAI">{PROVIDERS.map((p) => <option key={p}>{p}</option>)}</select></label>
       <p className="x-mini-note">Bring-your-own-key AI is not available in Fitzen yet. Fitzen’s coach runs on your device today.</p>
-      <label className="x-field">Secret API key<input type="password" disabled placeholder="Paste your provider’s API key" autoComplete="off" /></label>
+      <div className="x-field"><Field label="Secret API key" type="password" disabled placeholder="Paste your provider’s API key" autoComplete="off" /></div>
       <span className="x-field">Model<span className="x-model-row"><input className="x-input" disabled defaultValue="gpt-4.1-mini" aria-label="Model" />
-        <button type="button" className="x-btn ghost" aria-disabled="true" onClick={soon('Finding models')}>Find my models</button></span></span>
+        <Action type="button" className="x-btn ghost" aria-disabled="true" onClick={soon('Finding models')}>Find my models</Action></span></span>
       <p className="x-mini-note" role="status">Keys are never stored. This screen shows what is planned.</p>
     </div>
-    <div className="x-dialog-footer"><span>Nothing here is saved.</span><button type="button" className="x-btn" aria-disabled="true" onClick={soon('Connecting your AI')}>Verify &amp; connect</button></div>
+    <div className="x-dialog-footer"><span>Nothing here is saved.</span><Action type="button" className="x-btn" aria-disabled="true" onClick={soon('Connecting your AI')}>Verify &amp; connect</Action></div>
     <section className="x-ai-extra"><h3>Portraits and voice notes</h3><p>Planned for a later release, with its own optional key.</p>
-      <button type="button" className="x-btn ghost small" aria-disabled="true" onClick={soon('Portraits and voice notes')}>Add an OpenAI key</button></section>
+      <Action type="button" className="x-btn ghost small" aria-disabled="true" onClick={soon('Portraits and voice notes')}>Add an OpenAI key</Action></section>
   </Dialog>;
 }
 
@@ -114,7 +115,7 @@ function Onboarding({ onClose }: { onClose: () => void }) {
   return <div className="x-onboard" role="dialog" aria-modal="true" aria-labelledby="x-onboard-title">
     <header className="x-onboard-top">
       <span className="x-brand"><img className="x-logo" src="/brand/mark-64.png" alt="" width="30" height="30" /><span className="x-brand-name" translate="no">fit<b>zen</b></span></span>
-      <button type="button" className="x-btn ghost small" onClick={onClose}>Back to workspace</button>
+      <Action type="button" className="x-btn ghost small" onClick={onClose}>Back to workspace</Action>
     </header>
     <div className="x-onboard-grid">
       <section className="x-onboard-art" aria-hidden>
@@ -148,7 +149,7 @@ function Onboarding({ onClose }: { onClose: () => void }) {
             </label>
           </fieldset>}
           {step === 1 && <div className="x-dialog-form">
-            <label className="x-field">Name<input value={d.name} maxLength={60} onChange={(e) => setD({ ...d, name: e.target.value })} /></label>
+            <div className="x-field"><Field label="Name" value={d.name} maxLength={60} onChange={(e) => setD({ ...d, name: e.target.value })} /></div>
             <div className="x-form-grid">
               <label className="x-field">Age<input type="number" inputMode="numeric" min={5} max={100} value={d.age ?? ''} onChange={(e) => setD({ ...d, age: numField(e.target.value) })} /></label>
               <label className="x-field">Height (cm)<input type="number" inputMode="decimal" value={d.heightCm ?? ''} onChange={(e) => setD({ ...d, heightCm: numField(e.target.value) })} /></label>
@@ -159,18 +160,18 @@ function Onboarding({ onClose }: { onClose: () => void }) {
           </div>}
           {step === 2 && <div className="x-dialog-form">
             <div className="x-form-grid">
-              <label className="x-field">Village / city<input value={d.city} onChange={(e) => setD({ ...d, city: e.target.value })} /></label>
+              <div className="x-field"><Field label="Village / city" value={d.city} onChange={(e) => setD({ ...d, city: e.target.value })} /></div>
               <label className="x-field">State<select value={d.state} onChange={(e) => setD({ ...d, state: e.target.value })}><option value="">Choose…</option>{INDIAN_STATES.map((x) => <option key={x}>{x}</option>)}</select></label>
             </div>
-            <label className="x-field">Main sport<input value={d.sport} placeholder="e.g. athletics, kabaddi, hockey" onChange={(e) => setD({ ...d, sport: e.target.value })} /></label>
+            <div className="x-field"><Field label="Main sport" value={d.sport} placeholder="e.g. athletics, kabaddi, hockey" onChange={(e) => setD({ ...d, sport: e.target.value })} /></div>
             <Choice label="Have a coach?" value={d.hasCoach} options={[[true, 'Yes'], [false, 'No']] as const} set={(hasCoach) => setD({ ...d, hasCoach })} />
             <p className="x-mini-note">Age-group comparisons with other Fitzen athletes <Soon /></p>
           </div>}
           <div role="alert" className="x-account-status">{err}</div>
           <footer className="x-onboard-actions">
             <span>{step === 0 ? 'Your choice is saved on this device.' : 'Saved on this device, and to your account when signed in.'}</span>
-            <div>{step > 0 && <button type="button" className="x-btn ghost" onClick={() => setStep(step - 1)}>Back</button>}
-              <button className="x-btn">{step < 2 ? 'Continue' : 'Finish'} <Icon name="arrow" /></button></div>
+            <div>{step > 0 && <Action type="button" className="x-btn ghost" onClick={() => setStep(step - 1)}>Back</Action>}
+              <Action className="x-btn">{step < 2 ? 'Continue' : 'Finish'} <Icon name="arrow" /></Action></div>
           </footer>
         </form>
       </section>
@@ -200,7 +201,7 @@ function AthleteProfile() {
     <form className="x-account-form" onSubmit={(e) => { e.preventDefault(); save(); }}>
       <fieldset><legend><Icon name="user" size={16} />Basics</legend>
         <div className="x-form-grid three">
-          <label className="x-field">Name<input value={d.name} maxLength={60} onChange={(e) => set({ name: e.target.value })} /></label>
+          <div className="x-field"><Field label="Name" value={d.name} maxLength={60} onChange={(e) => set({ name: e.target.value })} /></div>
           <label className="x-field">Age<input type="number" inputMode="numeric" value={d.age ?? ''} onChange={num('age')} /></label>
           <Choice label="Sex" value={d.sex} options={[['male', 'Boy'], ['female', 'Girl']] as const} set={(sex) => set({ sex })} />
         </div>
@@ -215,8 +216,8 @@ function AthleteProfile() {
       </fieldset>
       <fieldset><legend><Icon name="train" size={16} />Sport</legend>
         <div className="x-form-grid three">
-          <label className="x-field">Main sport<input value={d.sport} placeholder="e.g. athletics, kabaddi, hockey" onChange={(e) => set({ sport: e.target.value })} /></label>
-          <label className="x-field">Village / city<input value={d.city} onChange={(e) => set({ city: e.target.value })} /></label>
+          <div className="x-field"><Field label="Main sport" value={d.sport} placeholder="e.g. athletics, kabaddi, hockey" onChange={(e) => set({ sport: e.target.value })} /></div>
+          <div className="x-field"><Field label="Village / city" value={d.city} onChange={(e) => set({ city: e.target.value })} /></div>
           <label className="x-field">State<select value={d.state} onChange={(e) => set({ state: e.target.value })}><option value="">Choose…</option>{INDIAN_STATES.map((x) => <option key={x}>{x}</option>)}</select></label>
         </div>
         <Choice label="Experience" value={d.level} options={[['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced']] as const} set={(level) => set({ level })} />
@@ -236,7 +237,7 @@ function AthleteProfile() {
       </fieldset>
       <div className="x-account-foot">
         <span role="status" className="x-account-status">{msg || 'Saved on this device and privately backed up when you sign in.'}</span>
-        <button className="x-btn" disabled={!dirty}>Save</button>
+        <Action className="x-btn" disabled={!dirty}>Save</Action>
       </div>
     </form>
   </section>;
@@ -273,7 +274,7 @@ function AccountCard() {
   if (!supabase || !user) return null;
   const status = <p role="status" aria-live="polite" className="x-account-status">{msg}</p>;
   if (acct === undefined || !d) return <section className="x-card x-account-full"><h2><Marker />Account &amp; leaderboards</h2>
-    {msg ? <>{status}<div className="x-account-actions" style={{ justifyContent: 'flex-start' }}><button className="x-btn ghost" onClick={() => location.reload()}>Retry</button></div></> : <p className="x-account-note">Loading your account…</p>}</section>;
+    {msg ? <>{status}<div className="x-account-actions" style={{ justifyContent: 'flex-start' }}><Action className="x-btn ghost" onClick={() => location.reload()}>Retry</Action></div></> : <p className="x-account-note">Loading your account…</p>}</section>;
 
   const by = Number(d.birth_year);
   const minor = by > 1900 && isMinor(by);
@@ -301,27 +302,27 @@ function AccountCard() {
     {!acct && <p className="x-account-note" style={{ marginTop: 0 }}>You’re signed in. Add the name others see and your birth year (it keeps under-18s protected), then choose <b>Finish my account</b>. This unlocks leaderboards, groups and coaches.</p>}
     <form className="x-account-form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
       <div className="x-form-grid">
-        <label className="x-field">Name shown to others<input required maxLength={40} value={d.display_name} onChange={(e) => set('display_name', e.target.value)} /></label>
+        <div className="x-field"><Field label="Name shown to others" required maxLength={40} value={d.display_name} onChange={(e) => set('display_name', e.target.value)} /></div>
         <label className="x-field">Birth year<input type="number" inputMode="numeric" min={1920} max={new Date().getFullYear()} value={d.birth_year} onChange={(e) => set('birth_year', e.target.value)} /></label>
-        <label className="x-field">Country<input maxLength={60} value={d.country} onChange={(e) => set('country', e.target.value)} /></label>
-        <label className="x-field">Village / city<input maxLength={60} value={d.city ?? ''} onChange={(e) => set('city', e.target.value)} /></label>
+        <div className="x-field"><Field label="Country" maxLength={60} value={d.country} onChange={(e) => set('country', e.target.value)} /></div>
+        <div className="x-field"><Field label="Village / city" maxLength={60} value={d.city ?? ''} onChange={(e) => set('city', e.target.value)} /></div>
         <label className="x-field">State<select value={d.state ?? ''} onChange={(e) => set('state', e.target.value)}><option value="">Choose…</option>{INDIAN_STATES.map((x) => <option key={x}>{x}</option>)}</select></label>
       </div>
       <label className="x-choice"><span>Show me on public leaderboards<small>{minor ? 'Off: only your groups see your scores. On: people in your city, state, country and the world can see your name (as initials, because you are under 18) and your best scores.' : 'Off: only your groups see your scores. On: people in your city, state, country and the world can see your name and your best scores.'}</small></span>
         <GlassSwitch aria-label="Show me on public leaderboards" checked={d.public_boards} onChange={value => set('public_boards', value)} /></label>
       {minor && <div className="x-dialog-form">
-        <label className="x-field">Parent or guardian email (required under 18)<input type="email" required value={d.parent_email ?? ''} onChange={(e) => set('parent_email', e.target.value)} /></label>
+        <div className="x-field"><Field label="Parent or guardian email (required under 18)" type="email" required value={d.parent_email ?? ''} onChange={(e) => set('parent_email', e.target.value)} /></div>
         <p className="x-mini-note">{acct?.parent_consent_at ? `Guardian mailbox confirmed on ${new Date(acct.parent_consent_at).toLocaleDateString()}. Public boards use initials for year-only ages up to 18.`
           : 'A guardian must approve public sharing. Email confirmation checks mailbox ownership; guardian verification is still required before a public youth release. Until then only your groups see you.'}</p>
-        {!acct?.parent_consent_at && <button type="button" className="x-btn ghost" style={{ justifySelf: 'start' }} disabled={busy || !savedParent} onClick={() => run(async () => {
+        {!acct?.parent_consent_at && <Action type="button" className="x-btn ghost" style={{ justifySelf: 'start' }} disabled={busy || !savedParent} onClick={() => run(async () => {
           const { error } = await supabase!.auth.signInWithOtp({ email: acct!.parent_email!, options: { shouldCreateUser: true, emailRedirectTo: `${location.origin}/consent?child=${user.id}` } });
           if (error) throw error;
           return `Consent link sent to ${acct!.parent_email}. Ask your parent to open it.`;
-        })}>{savedParent ? 'Send consent link to parent' : 'Save the parent email first'}</button>}
+        })}>{savedParent ? 'Send consent link to parent' : 'Save the parent email first'}</Action>}
       </div>}
       <div className="x-account-foot">
         <span>Leaderboards get only the exercise, your best number, your form score and the date. Never video.</span>
-        <button className="x-btn" disabled={busy}>{acct ? 'Save changes' : 'Finish my account'}</button>
+        <Action className="x-btn" disabled={busy}>{acct ? 'Save changes' : 'Finish my account'}</Action>
       </div>
     </form>
     {status}
@@ -330,15 +331,15 @@ function AccountCard() {
       const input = e.currentTarget.elements.namedItem('pw') as HTMLInputElement;
       void run(async () => { await setPassword(supabase, input.value); input.value = ''; return 'Password saved. Use it to sign in on any device.'; });
     }}>
-      <label className="x-field" style={{ flex: 1 }}>Set a password (sign in anywhere without an email link)<input name="pw" type="password" minLength={8} maxLength={72} autoComplete="new-password" required /></label>
-      <button className="x-btn ghost" style={{ height: 44 }} disabled={busy}>Save password</button>
+      <div className="x-field" style={{ flex: 1 }}><Field label="Set a password (sign in anywhere without an email link)" name="pw" type="password" minLength={8} maxLength={72} autoComplete="new-password" required /></div>
+      <Action className="x-btn ghost" style={{ height: 44 }} disabled={busy}>Save password</Action>
     </form>
     <div className="x-account-actions" style={{ justifyContent: 'flex-start', marginTop: 18 }}>
-      {acct && <button type="button" className="x-btn ghost" disabled={busy} onClick={() => run(async () => {
+      {acct && <Action type="button" className="x-btn ghost" disabled={busy} onClick={() => run(async () => {
         const res = await syncHistory();
         return `Synced ${res.uploaded} session(s). ${res.pending} change(s) waiting for retry. Demo, unassessed and flagged sessions are excluded.`;
-      })}>Sync pending sessions</button>}
-      {acct && <button type="button" className="x-btn ghost" disabled={busy} onClick={() => {
+      })}>Sync pending sessions</Action>}
+      {acct && <Action type="button" className="x-btn ghost" disabled={busy} onClick={() => {
         setConfirmAction({
           title: 'Import my guest sessions', destructive: false,
           message: 'Copy this device’s guest sessions into your account? Only continue if these assessments belong to you. Guest copies remain on this device.',
@@ -346,11 +347,11 @@ function AccountCard() {
             setMsg(importGuestHistory() ? 'Guest sessions copied. Use Sync to upload eligible results.' : 'Could not save the import. Free device storage and retry.');
           },
         });
-      }}>Import my guest sessions</button>}
-      <Link className="x-btn ghost" to="/coach">{acct?.role === 'coach' || acct?.role === 'admin' ? 'Open coach portal' : 'Coach portal'}</Link>
-      {acct?.role === 'admin' && <Link className="x-btn ghost" to="/admin">Admin portal</Link>}
+      }}>Import my guest sessions</Action>}
+      <RouteAction className="x-btn ghost" to="/coach">{acct?.role === 'coach' || acct?.role === 'admin' ? 'Open coach portal' : 'Coach portal'}</RouteAction>
+      {acct?.role === 'admin' && <RouteAction className="x-btn ghost" to="/admin">Admin portal</RouteAction>}
       {/* Wellness, sessions and the profile copy sync before "Finish my account", so deletion never waits for a public profile. */}
-      <button type="button" className="x-btn ghost x-account-danger" disabled={busy} onClick={() => {
+      <Action type="button" className="x-btn ghost x-account-danger" disabled={busy} onClick={() => {
         setConfirmAction({
           title: 'Delete account data', destructive: true,
           message: 'Delete your account data? Your wellness records, uploaded scores, synced reports, groups you own and memberships are removed. Assessment sessions on this phone stay.',
@@ -365,7 +366,7 @@ function AccountCard() {
             });
           },
         });
-      }}>Delete account data</button>
+      }}>Delete account data</Action>
       <GlassAlert open={!!confirmAction} onClose={() => setConfirmAction(null)}
         title={confirmAction?.title ?? ''} message={confirmAction?.message ?? ''}
         actions={[{ label: 'Cancel', role: 'cancel', onSelect: () => setConfirmAction(null) },
@@ -392,26 +393,26 @@ export default function Profile() {
     <div className="x-account-grid">
       <section className="x-card x-account-settings" aria-labelledby="x-settings">
         <h2 id="x-settings"><Marker />Settings</h2>
-        <Row title="Chat & reflections" state={<Soon />} actions={<button type="button" className="x-btn" onClick={() => setAi(true)}>Connect a chat AI</button>}>
+        <Row title="Chat & reflections" state={<Soon />} actions={<Action type="button" className="x-btn" onClick={() => setAi(true)}>Connect a chat AI</Action>}>
           Connect ChatGPT, Claude, Gemini, Grok, Mistral, DeepSeek, Groq or OpenRouter with your own API key for Ask Fitzen and journal reflections.</Row>
-        <Row title="Portraits & voice" state={<Soon />} actions={<button type="button" className="x-btn ghost" aria-disabled="true" onClick={soon('Portraits and voice notes')}>Add OpenAI key</button>}>
+        <Row title="Portraits & voice" state={<Soon />} actions={<Action type="button" className="x-btn ghost" aria-disabled="true" onClick={soon('Portraits and voice notes')}>Add OpenAI key</Action>}>
           Add your own OpenAI key to create your portrait and transcribe voice notes.</Row>
         <Row title="Account" actions={!supabase ? <span className="x-account-state off"><i />Device only</span>
           : user ? <span className="x-account-state"><i />Signed in</span>
-          : <Link className="x-btn ghost" to="/auth?next=%2Fprofile">Sign in</Link>}>
+          : <RouteAction className="x-btn ghost" to="/auth?next=%2Fprofile">Sign in</RouteAction>}>
           {!supabase ? 'Online accounts are not configured on this build. Everything stays on this device.'
             : !ready ? 'Checking your sign-in…' : user ? user.email ?? 'Signed in' : 'Sign in to keep your profile and sessions on every device, and to join leaderboards, groups and coaches.'}</Row>
-        <Row title="Connected sources" actions={<Link className="x-btn ghost" to="/integrations">Manage sources</Link>}>Manage what comes into your health profile.</Row>
+        <Row title="Connected sources" actions={<RouteAction className="x-btn ghost" to="/integrations">Manage sources</RouteAction>}>Manage what comes into your health profile.</Row>
         <Row title="Export your data" actions={<>
-          <button type="button" className="x-btn ghost" onClick={() => exportData('csv')}>CSV</button>
-          <button type="button" className="x-btn ghost" onClick={() => exportData('json')}>JSON</button></>}>
+          <Action type="button" className="x-btn ghost" onClick={() => exportData('csv')}>CSV</Action>
+          <Action type="button" className="x-btn ghost" onClick={() => exportData('json')}>JSON</Action></>}>
           Download your assessment sessions and wellness records from this device. CSV opens in any spreadsheet.</Row>
-        <Row title="Privacy & data use" actions={<Link className="x-btn ghost" to="/privacy">Read details</Link>}>Understand how your camera, records and account data are handled.</Row>
-        <Row title="Sign out" actions={<button type="button" className="x-btn ghost" disabled={!user || busy} onClick={async () => {
+        <Row title="Privacy & data use" actions={<RouteAction className="x-btn ghost" to="/privacy">Read details</RouteAction>}>Understand how your camera, records and account data are handled.</Row>
+        <Row title="Sign out" actions={<Action type="button" className="x-btn ghost" disabled={!user || busy} onClick={async () => {
           setBusy(true);
           try { await signOut(supabase); toast('Signed out on this device.'); } catch { toast('Could not sign out. Check your connection and try again.'); }
           setBusy(false);
-        }}>Sign out</button>}>{user ? 'End your session on this device.' : 'You are using Fitzen as a guest on this device.'}</Row>
+        }}>Sign out</Action>}>{user ? 'End your session on this device.' : 'You are using Fitzen as a guest on this device.'}</Row>
       </section>
 
       <Card tone="orange" className="x-account-view">
@@ -420,7 +421,7 @@ export default function Profile() {
           <span>Profile &amp; view</span>
           <h2>{VIEW_NAME[view]}</h2>
           <p>{age ? `${age} years` : 'Age not set'} · Peer comparisons are coming soon. Change your view, age or details anytime.</p>
-          <button type="button" className="x-btn ghost small" onClick={() => setOnboard(true)}>Edit preferences</button>
+          <Action type="button" className="x-btn ghost small" onClick={() => setOnboard(true)}>Edit preferences</Action>
         </div>
       </Card>
 
@@ -433,7 +434,7 @@ export default function Profile() {
         <div className="x-card-head"><Marker /><h2 id="x-peers">Age-group comparison</h2><span className="x-spacer" /><Soon /></div>
         <div className="x-account-peers">
           <div className="x-account-intro"><span>Your private comparison with Fitzen athletes your age.</span>
-            <button type="button" className="x-btn ghost small" aria-disabled="true" onClick={soon('Comparison preferences')}>Comparison preferences <Icon name="arrow" /></button></div>
+            <Action type="button" className="x-btn ghost small" aria-disabled="true" onClick={soon('Comparison preferences')}>Comparison preferences <Icon name="arrow" /></Action></div>
           <div className="x-well x-account-summary">
             <div><span>Your age group</span><b>{age ? (age < 18 ? 'Under 18' : age < 30 ? '18–29' : `${Math.floor(age / 10) * 10}–${Math.floor(age / 10) * 10 + 9}`) : '—'}</b><small>{age ? 'years' : 'add your age'}</small></div>
             <p style={{ margin: 0 }}>Last 30 days · Same source and measurement<br />At least 7 recorded days per person</p>

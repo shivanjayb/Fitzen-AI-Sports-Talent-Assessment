@@ -1,3 +1,4 @@
+import { GlassRow, Action, RouteAction, Field } from '../Controls';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { exerciseById } from '@fitzen/engines';
@@ -61,14 +62,14 @@ export default function Body() {
 
   return <>
     <PageHead title="Body" subtitle="Measurements you add. Progress you can see.">
-      <button className="x-btn ghost" onClick={() => setViewOpen(true)}>Change view <Icon name="arrow" /></button>
+      <Action className="x-btn ghost" onClick={() => setViewOpen(true)}>Change view <Icon name="arrow" /></Action>
     </PageHead>
 
     <div className="x-body-grid">
       <Card className="x-body-visual">
         <CardHead title="Your body" />
         {view === 'digital' ? <Figure pins={pins} /> : <ul className="x-body-statlist">
-          {pins.map((p) => <li key={p.id}><button className={`x-body-pin-copy${p.entry ? '' : ' is-empty'}`} aria-label={p.label} onClick={p.onClick}><PinCopy pin={p} /></button></li>)}
+          {pins.map((p) => <li key={p.id}><GlassRow className={`x-body-pin-copy${p.entry ? '' : ' is-empty'}`} aria-label={p.label} onClick={p.onClick}><PinCopy pin={p} /></GlassRow></li>)}
         </ul>}
         <div className="x-body-visual-foot">{view === 'digital' ? 'Athlete figure · Illustrative artwork · Not a body composition scan' : 'Just the statistics · Change the view anytime'}</div>
       </Card>
@@ -88,7 +89,7 @@ export default function Body() {
         </> : <p className="x-empty x-body-empty">Your weight appears once you add an entry.</p>}
         <div className="x-body-action">
           <span>Add a new entry</span>
-          <button className="x-icon-btn small" aria-label="Add weight measurement" onClick={() => setMeasure('weight')}><Icon name="plus" /></button>
+          <Action className="x-icon-btn small" aria-label="Add weight measurement" onClick={() => setMeasure('weight')}><Icon name="plus" /></Action>
         </div>
       </Card>
 
@@ -96,10 +97,10 @@ export default function Body() {
         <CardHead title="Add a measurement" />
         <ul className="x-body-add-list">
           {(['bodyfat', 'lean'] as const).map((k) => <li key={k}>
-            <button className="x-body-add-row" aria-label={`Add ${KINDS[k].title.toLowerCase()} measurement`} onClick={() => setMeasure(k)}>
+            <Action className="block" aria-label={`Add ${KINDS[k].title.toLowerCase()} measurement`} onClick={() => setMeasure(k)}>
               <span className="x-body-add-name">{KINDS[k].title}<small>{KINDS[k].unit}</small></span>
               <span className="x-body-add-cta"><Icon name="plus" />Add</span>
-            </button>
+            </Action>
           </li>)}
         </ul>
       </Card>
@@ -145,7 +146,7 @@ function Figure({ pins }: { pins: PinDef[] }) {
       {pins.map((p) => <button key={p.id} className="x-body-pin" aria-label={p.label} onClick={p.onClick}
         style={{ left: `${p.at[0]}%`, top: `${p.at[1]}%`, '--px': p.at[0] } as CSSProperties}>
         <span className="x-body-pin-dot" /><span className="x-body-pin-line" />
-        <span className={`x-body-pin-copy${p.entry ? '' : ' is-empty'}`}><PinCopy pin={p} /></span>
+        <span className={`lg-glass x-body-pin-copy${p.entry ? '' : ' is-empty'}`}><PinCopy pin={p} /></span>
       </button>)}
     </div>
   </div>;
@@ -172,7 +173,7 @@ function TalentCard() {
   </div>;
   return <Card className="x-body-talent">
     <CardHead title="Body measurements for talent assessment">
-      <Link className="x-btn ghost small" to="/profile">Edit in Profile <Icon name="arrow" /></Link>
+      <RouteAction className="x-btn ghost small" to="/profile">Edit in Profile <Icon name="arrow" /></RouteAction>
     </CardHead>
     <p className="x-body-talent-lead">Your assessment reports compare results with athletes of your age and size, using these profile values.</p>
     <div className="x-body-talent-cells">
@@ -205,7 +206,7 @@ function ViewDialog({ open, view, onChoose, onClose }: { open: boolean; view: Vi
     </fieldset>
     <div className="x-body-dialog-foot">
       <span>Saved on this device. Your choice is always yours.</span>
-      <button className="x-btn" onClick={onClose}>Done</button>
+      <Action className="x-btn" onClick={onClose}>Done</Action>
     </div>
   </Dialog>;
 }
@@ -245,11 +246,11 @@ function MeasureDialog({ kind, records, weight, initial, onExplore, onClose }: {
       <p className="x-body-hint">{prior ? `You saved ${fmt(prior.values[kind]!, 1)} ${K.unit} on this date; saving replaces it.` : 'Saved privately as a manual entry, with your measurement date.'}</p>
       {error && <p className="x-body-error" role="alert">{error}</p>}
       <div className="x-body-dialog-foot is-left">
-        <button className="x-btn" type="submit">{prior ? 'Update measurement' : 'Save measurement'}</button>
-        {prior && <button className="x-btn ghost" type="button" onClick={remove}>Delete this entry</button>}
+        <Action className="x-btn" type="submit">{prior ? 'Update measurement' : 'Save measurement'}</Action>
+        {prior && <Action className="x-btn ghost" type="button" onClick={remove}>Delete this entry</Action>}
       </div>
     </form>
-    {kind === 'weight' && <button className="x-text-button x-body-trend" onClick={onExplore}>Explore the trend ↗</button>}
+    {kind === 'weight' && <Action className="x-text-button x-body-trend" onClick={onExplore}>Explore the trend ↗</Action>}
   </Dialog>;
 }
 
@@ -266,7 +267,7 @@ function Ruler({ value, onChange, min, max, unit, unitWord, label, disabled }: {
   return <div className="x-ruler-field">
     <label className="x-ruler-readout">
       <span className="sr-only">{label} in {unit}</span>
-      <input className="x-ruler-input" inputMode="decimal" value={text} placeholder={KINDS.weight.init.toFixed(1)} title="Enter a number like 70.5" disabled={disabled}
+      <Field className="x-ruler-input" inputMode="decimal" value={text} placeholder={KINDS.weight.init.toFixed(1)} title="Enter a number like 70.5" disabled={disabled}
         size={Math.max(3, text.length)}
         onChange={(e) => { setText(e.target.value); const n = Number(e.target.value.trim().replace(',', '.')) || NaN; if (Number.isFinite(n) && n >= min && n <= max) onChange(n); else onChange(NaN); }}
         onBlur={() => { if (Number.isFinite(value)) setText(value.toFixed(1)); }} />

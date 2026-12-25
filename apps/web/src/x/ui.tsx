@@ -1,5 +1,6 @@
+import { Action, RouteAction } from '../Controls';
 import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { GlassCard, GlassSheet, GlassSegmented } from '@zakisheriff/liquid-glass';
 import { Link } from 'react-router-dom';
 import { METRICS, dayStart, fmt, longDate, mean, pointsFor, shortDate, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
 
@@ -53,7 +54,10 @@ export function Card({ tone = 'light', className = '', style, children, as = 'se
   tone?: Tone; className?: string; style?: React.CSSProperties; children: ReactNode; as?: 'section' | 'div' | 'article'; onClick?: () => void; label?: string;
 }) {
   const Tag = as;
-  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label}>{children}</Tag>;
+  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-theme={tone === 'dark' || tone === 'night' ? 'dark' : undefined}>
+    {tone === 'light' && <GlassCard className="fit-pane" aria-hidden padding="0" radius="inherit" />}
+    {children}
+  </Tag>;
 }
 
 export function CardHead({ title, badge, badgeTitle, onOpen, openLabel, children, level = 2 }: {
@@ -64,7 +68,7 @@ export function CardHead({ title, badge, badgeTitle, onOpen, openLabel, children
     <Marker /><H>{title}</H><span className="x-spacer" />
     {children}
     {badge != null && <span className="x-badge" title={badgeTitle}>{badge}</span>}
-    {onOpen && <button className="x-icon-btn small" aria-label={openLabel ?? `Open ${typeof title === 'string' ? title : ''} details${badgeTitle ? ` (${badgeTitle})` : ''}`} onClick={(e) => { e.stopPropagation(); onOpen(); }}><Icon name="arrow" /></button>}
+    {onOpen && <Action className="x-icon-btn small" aria-label={openLabel ?? `Open ${typeof title === 'string' ? title : ''} details${badgeTitle ? ` (${badgeTitle})` : ''}`} onClick={(e) => { e.stopPropagation(); onOpen(); }}><Icon name="arrow" /></Action>}
   </div>;
 }
 
@@ -105,24 +109,25 @@ export function MiniChart({ points, kind, tone = 'light', digits = 0, lastLabel 
 /* ---------- dialog, toast ---------- */
 export function Dialog({ open, onClose, kicker, title, wide, children }: { open: boolean; onClose: () => void; kicker?: ReactNode; title: ReactNode; wide?: boolean; children: ReactNode }) {
   const id = useId();
-  const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open) return;
-    const prev = document.activeElement as HTMLElement | null;
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', key);
-    ref.current?.focus();
-    return () => { document.removeEventListener('keydown', key); prev?.focus?.(); };
-  }, [open, onClose]);
-  if (!open) return null;
-  return createPortal(<div className="x x-modal" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-    <section ref={ref} tabIndex={-1} className={`x-dialog${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={id}>
-      <button className="x-icon-btn x-close" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
+    const previous = document.activeElement;
+    const root = document.getElementById('root');
+    const wasInert = root?.inert;
+    if (root) root.inert = true;
+    return () => {
+      if (root) root.inert = wasInert ?? false;
+      if (previous instanceof HTMLElement) previous.focus({preventScroll:true});
+    };
+  }, [open]);
+  return <GlassSheet open={open} onClose={onClose} aria-label={typeof title === 'string' ? title : 'Details'}>
+    <section className={`x fit-dialog${wide ? ' wide' : ''}`} aria-labelledby={id}>
+      <Action className="x-icon-btn x-close" aria-label="Close" onClick={onClose}><Icon name="close" /></Action>
       {kicker && <div className="x-dialog-kicker"><Marker />{kicker}</div>}
       <h2 id={id}>{title}</h2>
       {children}
     </section>
-  </div>, document.body);
+  </GlassSheet>;
 }
 
 type ToastAction = { label: string; run: () => void };
@@ -137,7 +142,7 @@ export function toast(message: string, action?: ToastAction) {
 export function Toast() {
   const show = useSyncExternalStore((f) => { toastSubs.add(f); return () => { toastSubs.delete(f); }; }, () => toastShow);
   return <div className="x-toast" role="status" data-show={show}>{toastMsg}
-    {toastAction && <button style={{ color: 'var(--x-accent-2)', fontWeight: 500 }} onClick={() => { toastAction!.run(); hideToast(); }}>{toastAction.label}</button>}
+    {toastAction && <Action style={{ color: 'var(--x-accent-2)', fontWeight: 500 }} onClick={() => { toastAction!.run(); hideToast(); }}>{toastAction.label}</Action>}
   </div>;
 }
 
@@ -163,7 +168,7 @@ function MetricExplorer({ id, group, onMove, onClose }: { id: string; group: str
   useEffect(() => setSel(pts.length - 1), [id, days, pts.length]);
   if (!pts.length) return <Dialog open onClose={onClose} kicker="Your trend" title={m.label}>
     <p className="x-empty">No {m.label.toLowerCase()} recorded in the last {days} days. Connect a watch or import a file in <Link to="/integrations">Integrations</Link>, or turn on sample data to explore.</p>
-    <div className="x-periods">{[7, 30, 90].map((d) => <button key={d} className="x-chip" aria-pressed={days === d} onClick={() => setDays(d)}>{d} days</button>)}</div>
+    <GlassSegmented aria-label="Time period" size="sm" options={['7 days','30 days','90 days']} value={[7,30,90].indexOf(days)} onChange={i => setDays(([7,30,90] as const)[i]!)} />
     <section className="x-explainer"><h3>What {m.label.toLowerCase()} means</h3><p>{m.what}</p><p>{m.context}</p></section>
   </Dialog>;
   const i = Math.min(sel, pts.length - 1);
@@ -180,15 +185,15 @@ function MetricExplorer({ id, group, onMove, onClose }: { id: string; group: str
   const line = vals.map((v, k) => `${X(k)},${Y(v)}`).join(' ');
   return <Dialog open onClose={onClose} kicker={sample ? 'Sample data / Your trend' : 'Your trend'} title={m.label}>
     {group.length > 1 && <nav className="x-switch" aria-label="Metrics">
-      <button disabled={pos <= 0} onClick={() => onMove(group[pos - 1]!)}>{pos > 0 ? `← ${METRICS[group[pos - 1]!]!.label}` : ''}</button>
+      <Action disabled={pos <= 0} onClick={() => onMove(group[pos - 1]!)}>{pos > 0 ? `← ${METRICS[group[pos - 1]!]!.label}` : ''}</Action>
       <span>{pos + 1} of {group.length}</span>
-      <button disabled={pos >= group.length - 1} onClick={() => onMove(group[pos + 1]!)}>{pos < group.length - 1 ? `${METRICS[group[pos + 1]!]!.label} →` : ''}</button>
+      <Action disabled={pos >= group.length - 1} onClick={() => onMove(group[pos + 1]!)}>{pos < group.length - 1 ? `${METRICS[group[pos + 1]!]!.label} →` : ''}</Action>
     </nav>}
     <div className="x-readout">
       <div><span className="date">{longDate(pts[i]!.date)}</span><div className="x-figure">{fmt(pts[i]!.value, m.digits)}<small>{m.unit}</small></div></div>
       <span className="x-badge">{Math.abs(pct) < 1 ? 'Steady' : `${pct > 0 ? '↑' : '↓'} ${Math.abs(pct).toFixed(1)}%`} vs your {days}-day average</span>
     </div>
-    <div className="x-periods">{[7, 30, 90].map((d) => <button key={d} className="x-chip" aria-pressed={days === d} onClick={() => setDays(d)}>{d} days</button>)}</div>
+    <GlassSegmented aria-label="Time period" size="sm" options={['7 days','30 days','90 days']} value={[7,30,90].indexOf(days)} onChange={i => setDays(([7,30,90] as const)[i]!)} />
     <div ref={plot} className="x-trend" tabIndex={0} role="slider" aria-label={`${m.label} by day`} aria-valuemin={0} aria-valuemax={pts.length - 1} aria-valuenow={i}
       aria-valuetext={`${longDate(pts[i]!.date)}: ${fmt(pts[i]!.value, m.digits)} ${m.unit}`}
       onPointerMove={(e) => pick(e.clientX)} onPointerDown={(e) => pick(e.clientX)}
@@ -227,7 +232,7 @@ export function MetricTile({ id, tone = 'light', group, lastLabel, className, st
   if (!month.length) return <Card tone={tone} className={className} style={style}>
     <CardHead title={m.label} />
     <p className="x-empty" style={{ marginTop: 22 }}>{m.label} appears once a connected source records it.</p>
-    <div style={{ marginTop: 12 }}><Link className="x-btn ghost small" to="/integrations">Connect a source</Link></div>
+    <div style={{ marginTop: 12 }}><RouteAction className="x-btn ghost small" to="/integrations">Connect a source</RouteAction></div>
   </Card>;
   const vs = versusAverage(id, month);
   const recent = month.slice(-14);

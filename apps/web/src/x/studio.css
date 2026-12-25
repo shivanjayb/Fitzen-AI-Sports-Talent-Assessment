@@ -61,15 +61,15 @@
   .spotlight[data-feature="1"] img,.spotlight[data-feature="2"] img {left:auto;width:69%;object-position:center 27%;transform:scaleX(-1);mask-image:linear-gradient(-90deg,transparent,#000 43%)}
   .spotlight:after {content:'';z-index:-1;background:linear-gradient(95deg,#071425a6 0%,#11233450 42%,transparent 74%),linear-gradient(0deg,#0817294d,transparent 55%)}
   .spot-copy {max-width:64%}
-  .spot-copy>span,.spot-copy a,.spot-controls,.spot-controls button,.training-week header a,.goal-line div+div span {
+  .spot-copy>span,.spot-copy a:not(.fit-action),.spot-controls,.spot-controls button,.training-week header a,.goal-line div+div span {
     display:inline-flex;justify-content:center;align-items:center;gap:8px;border-radius:50px;
   }
   .spot-copy>span,.spot-controls {font:600 12px var(--pf-font);background:#1724314d;border:1px solid #fff5;backdrop-filter:blur(16px)}
   .spot-copy>span {padding:8px 14px}
   .spot-copy h2 {font:600 clamp(34px,3.7vw,62px)/1.1 var(--pf-font);letter-spacing:-.065em;margin:20px 0 9px;text-wrap:balance;color:white}
   .spot-copy p {color:#f0f4fa;font:500 clamp(14px,1.1vw,17px)/1.45 var(--pf-font);text-wrap:balance}
-  .spot-copy a {margin-top:28px;padding:0 23px;height:49px;background:white;color:#142133;font:750 14px var(--pf-font);text-decoration:none}
-  .spot-copy a svg {fill:#fc6926;stroke:#fc6926}
+  .spot-copy a:not(.fit-action) {margin-top:28px;padding:0 23px;height:49px;background:white;color:#142133;font:750 14px var(--pf-font);text-decoration:none}
+  .spot-copy a:not(.fit-action) svg {fill:#fc6926;stroke:#fc6926}
   .spot-controls {position:absolute;bottom:22px;right:22px;gap:0;color:white;font-variant-numeric:tabular-nums}
   .spot-controls button {width:42px;height:42px;color:white}
   .training-week {display:flex;flex-direction:column;justify-content:space-between;gap:11px;padding:22px 24px;background:var(--x-glass)}
@@ -169,7 +169,7 @@
   .spot-copy>span {font-size:11px;padding:6px 10px}
   .spot-copy h2 {font-size:clamp(34px,9vw,46px);margin:14px 0 7px}
   .spot-copy p {font-size:13px;max-width:24ch}
-  .spot-copy a {font-size:13px;padding:0 16px;margin-top:18px;height:45px}
+  .spot-copy a:not(.fit-action) {font-size:13px;padding:0 16px;margin-top:18px;height:45px}
   .spot-controls {bottom:20px;right:16px;font-size:11px}
   .spot-controls button {width:36px}
   .training-week {padding:17px 18px 15px;gap:10px}
@@ -206,15 +206,15 @@
   html:not([data-lite]) .spot-copy {animation:studio-rise .47s var(--x-ease)}
   html:not([data-lite]) .week-arc {animation:studio-goal .95s .15s var(--x-ease) backwards}
   html:not([data-lite]) .training-week {animation:studio-rise .52s .08s var(--x-ease) backwards}
-  html:not([data-lite]) .x-frame :is(.spot-controls button,.spot-copy a,.day-picker button,.day-intro a,.health-links a) {transition:transform .25s var(--x-ease),background-color .25s,color .25s}
-  .x-frame :is(.spot-controls button,.spot-copy a,.day-picker button,.day-intro a,.health-links a):active {transform:scale(.93)}
+  html:not([data-lite]) .x-frame :is(.day-intro a,.health-links a) {transition:transform .25s var(--x-ease),background-color .25s,color .25s}
+  .x-frame :is(.day-intro a,.health-links a):active {transform:scale(.93)}
 }
 @keyframes studio-photo {from {opacity:.45;scale:1.035}}
 @keyframes studio-rise {from {opacity:0;transform:translateY(12px)}}
 @keyframes studio-goal {from {stroke-dasharray:0 3}}
 @media (hover:hover) {
   .spot-controls button:hover {background:#ffffff30}
-  .spot-copy a:hover,.day-intro a:hover,.health-links a:hover {background:#ffe3cf;color:#17191f;transform:translateY(-2px)}
+  .spot-copy a:not(.fit-action):hover,.day-intro a:hover,.health-links a:hover {background:#ffe3cf;color:#17191f;transform:translateY(-2px)}
   .day-picker button:not([aria-pressed=true]):hover {background:#fce3d3}
 }
 @media screen {

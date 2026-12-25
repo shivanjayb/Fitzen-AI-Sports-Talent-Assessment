@@ -1,3 +1,4 @@
+import { Field, Action } from '../Controls';
 import { Contour } from '../x/Contour';
 import { t } from './language';
 import { useState } from 'react';
@@ -12,7 +13,7 @@ export function ReferenceCheck({ sessionId }: { sessionId: string }) {
   const [notes, setNotes] = useState(s?.reference?.notes ?? '');
   const [message, setMessage] = useState('');
   if (!s || !m) return null;
-  return <details className="glass panel" style={{ marginTop: 14 }}>
+  return <details className="lg-glass fit-panel panel" style={{ marginTop: 14 }}>
     <summary>{t("Coach validation: add a ground-truth measurement")}</summary>
     <p className="muted">{t("Measure the same attempt with your reference instrument or coach count. This entry stays on this device and is excluded from public rankings.")}</p>
     <form style={{ display: 'grid', gap: 12 }} onSubmit={(e) => {
@@ -23,9 +24,9 @@ export function ReferenceCheck({ sessionId }: { sessionId: string }) {
         ? 'Reference saved. Open Coach validation to export paired data.' : 'Storage is unavailable. Export JSON now; this entry lasts only for this tab.');
     }}>
       <label className="field"><span>Reference value ({m.unit})</span><input required type="number" min="0" step="any" value={value} onChange={(e) => setValue(e.target.value)} /></label>
-      <label className="field"><span>{t("Reference method / instrument")}</span><input required maxLength={100} placeholder={t("e.g. jump mat, coach rep count")} value={method} onChange={(e) => setMethod(e.target.value)} /></label>
-      <label className="field"><span>{t("Attempt notes (optional)")}</span><input maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
-      <button className="btn primary" type="submit">{t("Save reference")}</button>
+      <div className="field"><Field label={t("Reference method / instrument")} required maxLength={100} placeholder={t("e.g. jump mat, coach rep count")} value={method} onChange={(e) => setMethod(e.target.value)} /></div>
+      <div className="field"><Field label={t("Attempt notes (optional)")} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
+      <Action className="btn primary" type="submit">{t("Save reference")}</Action>
       {message && <p role="status">{message}</p>}
     </form>
   </details>;
@@ -52,14 +53,14 @@ export default function Validation() {
   return <main className="page">
     <header className="page-head"><Contour /><div><p className="subtitle">{t("Local research tools")}</p><h1 className="large-title">{t("Coach validation")}</h1></div></header>
     <p className="muted">{t("Add a reference to a real session's report, then compare identical protocols and reference methods here. Only your retained eligible sessions are used; no video leaves this device.")}</p>
-    <button className="btn primary" disabled={!pairs.length} onClick={() => download('fitzen-validation.csv', validationCsv(pairs), 'text/csv;charset=utf-8')}>{t("Export paired CSV")}</button>
+    <Action className="btn primary" disabled={!pairs.length} onClick={() => download('fitzen-validation.csv', validationCsv(pairs), 'text/csv;charset=utf-8')}>{t("Export paired CSV")}</Action>
     {!pairs.length && <p>{t("No paired measurements yet. Open a report and add its ground-truth measurement.")}</p>}
     {[...groups].map(([name, sessions]) => {
       const d = sessions.map((s) => measureOf(s.report)!.value - s.reference!.value);
       const bias = d.reduce((a, b) => a + b, 0) / d.length;
       const rmse = Math.sqrt(d.reduce((a, b) => a + b * b, 0) / d.length);
       const sd = d.length > 1 ? Math.sqrt(d.reduce((a, b) => a + (b - bias) ** 2, 0) / (d.length - 1)) : 0;
-      return <section key={name} className="glass panel" style={{ marginTop: 18 }}>
+      return <section key={name} className="lg-glass fit-panel panel" style={{ marginTop: 18 }}>
         <b>{name}</b><p>{d.length} paired attempt(s)</p>
         {d.length >= 3 ? <div className="kv">
           <div><span>{t("Mean bias")}</span><b>{bias.toFixed(2)}</b></div><div><span>RMSE</span><b>{rmse.toFixed(2)}</b></div>

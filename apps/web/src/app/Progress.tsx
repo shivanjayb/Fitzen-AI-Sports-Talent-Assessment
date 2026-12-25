@@ -1,3 +1,4 @@
+import { RouteAction } from '../Controls';
 import { t } from './language';
 import { Link } from 'react-router-dom';
 import { bestJumpCm, evaluateBadges, exerciseById, projectGrowth, responseProfile, type AthleteStats } from '@fitzen/engines';
@@ -59,10 +60,10 @@ export default function Progress() {
         </div>
         <Rings values={[0, 0, 0]} size={148} />
       </section>
-      <section className="glass panel" style={{ marginTop: 12 }}>
+      <section className="lg-glass fit-panel panel" style={{ marginTop: 12 }}>
         <b>{t("Close your first ring")}</b>
         <p className="muted" style={{ margin: '4px 0 14px' }}>{t("No eligible real sessions yet. Demos, unassessed and flagged results do not count. Train once to start your streak.")}</p>
-        <Link to="/app" className="btn primary press">{t("Start training")}</Link>
+        <RouteAction to="/app" className="btn primary press">{t("Start training")}</RouteAction>
       </section>
       <TrainingGoal />
     </main>
@@ -161,7 +162,7 @@ export default function Progress() {
       <div className="summary-grid">
         <div>
           <h2 className="section-title">{t("Where you rank")}</h2>
-          <section className="glass panel">
+          <section className="lg-glass fit-panel panel">
             {!a ? <p className="muted" style={{ margin: 0 }}>{t("Add age, sex, height and weight in")} <Link to="/profile">{t("Profile")}</Link> {t("to compare with published norms.")}</p>
               : ladders.length ? ladders.map(({ s, v, unit, norm }) => (
                 <div key={s.report.exerciseId} className="check-row">
@@ -189,7 +190,7 @@ export default function Progress() {
             {proj.metrics.map((m) => {
               const at = m.points[m.points.length - 1]!;
               return (
-                <section key={m.exerciseId} className="glass panel">
+                <section key={m.exerciseId} className="lg-glass fit-panel panel">
                   <b>{exerciseById(m.exerciseId)?.name ?? m.exerciseId}: {t('{n} cm now', { n: m.baseline })}</b>
                   <p className="muted" style={{ margin: '4px 0', fontSize: '.9rem' }}>{t('In {weeks} weeks: {a}–{b} cm with current habits, {c}–{d} cm if you follow the plan.', { weeks: at.week, a: at.current.low, b: at.current.high, c: at.plan.low, d: at.plan.high })}</p>
                   <GrowthChart m={m} />

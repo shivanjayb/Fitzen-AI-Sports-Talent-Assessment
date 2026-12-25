@@ -1,3 +1,4 @@
+import { RouteAction, Action } from '../Controls';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { deleteWellnessRecord, getWellnessRecords, restoreWellnessRecord, saveWellnessRecord, subscribeWellness, validateWellness, wellnessToday, type WellnessInput, type WellnessRecord } from '../app/wellnessStore';
@@ -37,10 +38,10 @@ function ownNights(records: WellnessRecord[]): Night[] {
 }
 const duration = (min: number) => { const m = Math.round(Math.abs(min)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
 
-const ManageSources = () => <Link className="x-btn ghost" to="/integrations">Manage sources<Icon name="arrow" /></Link>;
+const ManageSources = () => <RouteAction className="x-btn ghost" to="/integrations">Manage sources<Icon name="arrow" /></RouteAction>;
 const Empty = ({ label }: { label: string }) => <div className="x-sleep-empty">
   <p className="x-empty">{label} appears once a connected source records it.</p>
-  <Link className="x-btn small ghost" to="/integrations">Connect a source</Link>
+  <RouteAction className="x-btn small ghost" to="/integrations">Connect a source</RouteAction>
 </div>;
 
 function StackChart({ nights, sample }: { nights: Night[]; sample: boolean }) {
@@ -104,7 +105,7 @@ function GoalsCard({ nights, sample, goals, onChange }: { nights: Night[]; sampl
   const scale = Math.max(...hours, goals.sleep) * 1.12;
   const none = 'Appears once you log or connect your sleep.';
   return <Card tone="night" className="x-sleep-goals">
-    <CardHead title="Your goals"><button className="x-btn small x-sleep-change" onClick={onChange}>Change goals</button></CardHead>
+    <CardHead title="Your goals"><Action className="x-btn small x-sleep-change" onClick={onChange}>Change goals</Action></CardHead>
     <ul className="x-sleep-goal-list">
       <li><span><b>Sleep goal</b><small>{hours.length ? `Met on ${met} of ${hours.length} recorded nights in the last 14 days` : none}</small></span>
         <span className="x-sleep-goal-value"><b>{fmt(goals.sleep, goals.sleep % 1 ? 2 : 0)}</b><small>h</small></span></li>
@@ -147,7 +148,7 @@ function ScheduleCard({ nights, goals }: { nights: Night[]; goals: Goals }) {
         <span className="x-sleep-goal-value"><b>{lag === null ? '–' : duration(lag)}</b></span></li>
     </ul> : <p className="x-empty x-sleep-schedule-empty">Log a night with your bedtime and wake time to see how regular your schedule is.</p>}
     <div className="x-sleep-reminder">
-      <button className="x-chip" aria-pressed={on} onClick={toggle}><Icon name="sleep" />Bedtime reminder {on ? 'on' : 'off'}</button>
+      <Action className="x-chip" aria-pressed={on} onClick={toggle}><Icon name="sleep" />Bedtime reminder {on ? 'on' : 'off'}</Action>
       <span>30 minutes before {clock(goals.bedtime)}. It only fires while Fitzen is open in your browser.</span>
     </div>
   </Card>;
@@ -175,7 +176,7 @@ function GoalsDialog({ goals, onSave, onClose }: { goals: Goals; onSave: (g: Goa
         <label className="x-field">Target wake time<input type="time" value={wake} onChange={(e) => setWake(e.target.value)} aria-invalid={!!error} /></label>
       </div>
       {error && <p className="x-sleep-error" role="alert">{error}</p>}
-      <div className="x-form-actions x-sleep-dialog-foot"><span>Saved on this device.</span><button className="x-btn" type="submit">Save goals</button></div>
+      <div className="x-form-actions x-sleep-dialog-foot"><span>Saved on this device.</span><Action className="x-btn" type="submit">Save goals</Action></div>
     </form>
   </Dialog>;
 }
@@ -222,8 +223,8 @@ function LogSleepDialog({ goals, records, onClose }: { goals: Goals; records: We
       <p className="x-sleep-dialog-lede x-sleep-total" role="status">{hours > 0 ? `${fmt(hours, 2)} hours asleep` : 'Enter a bedtime and wake time.'}{prior ? ' · replaces the night you logged for this date' : ''}</p>
       {error && <p className="x-sleep-error" role="alert">{error}</p>}
       <div className="x-form-actions x-sleep-dialog-foot">
-        {prior ? <button type="button" className="x-btn ghost" onClick={remove}>Delete night</button> : <span>Saved to your own records.</span>}
-        <button className="x-btn" type="submit">{prior ? 'Update night' : 'Save night'}</button>
+        {prior ? <Action type="button" className="x-btn ghost" onClick={remove}>Delete night</Action> : <span>Saved to your own records.</span>}
+        <Action className="x-btn" type="submit">{prior ? 'Update night' : 'Save night'}</Action>
       </div>
     </form>
   </Dialog>;
@@ -243,7 +244,7 @@ export default function Sleep() {
   const subtitle = last ? `Your last recorded night · ${longDay(last.date)} · from ${sample ? 'Sample data' : 'your records'}` : 'No nights recorded yet.';
   return <>
     <PageHead title="Sleep" subtitle={subtitle}>
-      <button className="x-btn small" onClick={() => setDialog('log')}><Icon name="plus" />Log sleep</button>
+      <Action className="x-btn small" onClick={() => setDialog('log')}><Icon name="plus" />Log sleep</Action>
       <ManageSources />
     </PageHead>
     <div className="x-sleep-grid">

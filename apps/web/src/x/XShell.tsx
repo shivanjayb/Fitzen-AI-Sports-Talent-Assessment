@@ -1,4 +1,5 @@
-import { GlassButton, GlassNav } from '@zakisheriff/liquid-glass';
+import { Action, RouteAction } from '../Controls';
+import { GlassButton, GlassNav, GlassInput } from '@zakisheriff/liquid-glass';
 import { Appearance } from './Appearance';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -105,11 +106,10 @@ export default function XShell() {
         <div className="x-topbar-end">
           {sample && <span className="x-demo-pill" role="status" title="You’re exploring made-up wellness readings. Your training sessions and reports are real.">
             <b>Sample data</b><span className="sr-only">. Wellness readings are made up until a wearable is connected.</span>
-            <button className="x-text-button" style={{ fontSize: 12 }} onClick={() => { setSampleMode(false); toast('Sample data hidden. Your own records are shown.'); }}>Exit</button>
+            <Action className="x-text-button" style={{ fontSize: 12 }} onClick={() => { setSampleMode(false); toast('Sample data hidden. Your own records are shown.'); }}>Exit</Action>
           </span>}
-          <form className="x-ask" role="search" onSubmit={(e) => { e.preventDefault(); openAssistant({ kind: 'help' }, ask.trim() || undefined); setAsk(''); }}>
-            <Icon name="search" />
-            <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask Fitzen about any metric…" aria-label="Ask Fitzen about your training and health" autoComplete="off" maxLength={4000} />
+          <form className="fit-ask" role="search" onSubmit={(e) => { e.preventDefault(); openAssistant({ kind: 'help' }, ask.trim() || undefined); setAsk(''); }}>
+            <GlassInput type="search" onClear={() => setAsk('')} value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask Fitzen about any metric…" aria-label="Ask Fitzen about your training and health" autoComplete="off" maxLength={4000} />
           </form>
           <Appearance />
           <GlassButton size="sm" icon={<Icon name="refresh" />} aria-label="Refresh data" title={`Records updated ${updated}`} disabled={syncing} onClick={refresh} />
@@ -125,16 +125,16 @@ export default function XShell() {
               <Link to="/integrations"><Icon name="link" />Integrations</Link>
               <Link to="/privacy"><Icon name="shield" />Privacy &amp; data</Link>
               {identity.user
-                ? <button className="x-signout" onClick={async () => { await signOut(supabase); nav('/home'); toast('Signed out.'); }}><Icon name="signout" />Sign out</button>
+                ? <Action className="x-signout" onClick={async () => { await signOut(supabase); nav('/home'); toast('Signed out.'); }}><Icon name="signout" />Sign out</Action>
                 : <Link to="/auth" className="x-signout"><Icon name="signout" />Sign in</Link>}
             </div>
           </details>
         </div>
       </header>
-      {HEALTH.test(loc.pathname) && <nav className="health-links" ref={navRef} aria-label="Health sections">
-        {healthLinks.map(n => <Link key={n.to} to={n.to} aria-current={loc.pathname === n.to ? 'page' : undefined}>
+      {HEALTH.test(loc.pathname) && <nav className="fit-sections" ref={navRef} aria-label="Health sections">
+        {healthLinks.map(n => <RouteAction className={loc.pathname === n.to ? "x-btn small" : "x-btn ghost small"} key={n.to} to={n.to} aria-current={loc.pathname === n.to ? 'page' : undefined}>
           <Icon name={n.icon} size={17}/>{n.label}
-        </Link>)}
+        </RouteAction>)}
       </nav>}
       <main id="main-content" tabIndex={-1} style={{ outline: 0, flex: 1 }}>
         {!online && <div className="fz-offline" role="status"><i aria-hidden />Offline. Assessments and reports still work on this device; syncing resumes when you reconnect.</div>}

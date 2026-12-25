@@ -1,3 +1,4 @@
+import { Action } from '../Controls';
 import {includeInReports, bpmReminder, getLiveHr, subscribeLiveHr, workoutSummary} from '../x/wearables/heartRate';
 import {useFreshPulse} from '../x/wearables/useLiveHeartRate';
 import { getLanguage, t } from './language';
@@ -407,7 +408,7 @@ export default function Session() {
   const hasData = !!live && (live.reps > 0 || live.holdMs > 500 || live.events.length > 0);
   const close = () => { if ((stageRef.current === 'active' || stageRef.current === 'paused') && hasData) setConfirmExit(true); else leave(); };
 
-  if (!def) return <div className="stage"><div className="center-card glass">{t("Exercise not found.")} <button className="btn" onClick={() => nav('/app')}>{t("Back")}</button></div></div>;
+  if (!def) return <div className="stage"><div className="center-card glass">{t("Exercise not found.")} <Action className="btn" onClick={() => nav('/app')}>{t("Back")}</Action></div></div>;
 
   const angles = def.angles.map((a) => ({ a, r: live?.angles[a.id] })).filter((x) => x.r);
   const lastEvent = live?.events[live.events.length - 1];
@@ -426,7 +427,7 @@ export default function Session() {
 
       <div className="hud">
         <div className="hud-top">
-          <button className="btn icon glass press" onClick={close} aria-label={t(running ? 'Cancel attempt' : 'Close')}><IconClose /></button>
+          <Action className="btn icon glass press" onClick={close} aria-label={t(running ? 'Cancel attempt' : 'Close')}><IconClose /></Action>
           <div className="hud-title glass">
             <span>{t(def.name)}</span>
             {src==='camera' && pulse && <span className="tag" role="status">{pulse.above?'Personal limit · ':''}{pulse.bpm} bpm</span>}
@@ -435,8 +436,8 @@ export default function Session() {
             {running && <span className={`cap-state ${stage}`} role="status"><i aria-hidden />{t(stage === 'paused' ? 'Paused' : src === 'video' ? 'Analysing' : 'Measuring')}</span>}
             <span className="num">{mmss(running ? live?.tMs ?? 0 : 0)}</span>
           </div>
-          <button className="btn icon glass press" onClick={() => setVoice((x) => !x)} aria-label={t(voice ? 'Mute voice' : 'Unmute voice')} aria-pressed={voice}><IconVolume off={!voice} /></button>
-          {src === 'camera' && !running && stage !== 'analysing' && <button className="btn icon glass press" onClick={() => setFacing((x) => (x === 'user' ? 'environment' : 'user'))} aria-label={t('Switch camera')}><IconFlip /></button>}
+          <Action className="btn icon glass press" onClick={() => setVoice((x) => !x)} aria-label={t(voice ? 'Mute voice' : 'Unmute voice')} aria-pressed={voice}><IconVolume off={!voice} /></Action>
+          {src === 'camera' && !running && stage !== 'analysing' && <Action className="btn icon glass press" onClick={() => setFacing((x) => (x === 'user' ? 'environment' : 'user'))} aria-label={t('Switch camera')}><IconFlip /></Action>}
         </div>
 
         {notice && <div className="cap-notice glass" role="status">{t(notice)}</div>}
@@ -478,9 +479,9 @@ export default function Session() {
               </>)}
             </div>
             {src !== 'video' && <div className="cap-controls" role="group" aria-label={t('Attempt controls')}>
-              <button className="cap-btn glass press" onClick={retake}>{t('Restart')}</button>
-              {src === 'camera' && !continuous && <button className="cap-btn glass press" onClick={stage === 'paused' ? resume : pause} aria-pressed={stage === 'paused'}>{t(stage === 'paused' ? 'Resume' : 'Pause')}</button>}
-              <button className="cap-btn finish press" onClick={end}>{t('Finish')}</button>
+              <Action className="cap-btn glass press" onClick={retake}>{t('Restart')}</Action>
+              {src === 'camera' && !continuous && <Action className="cap-btn glass press" onClick={stage === 'paused' ? resume : pause} aria-pressed={stage === 'paused'}>{t(stage === 'paused' ? 'Resume' : 'Pause')}</Action>}
+              <Action className="cap-btn finish press" onClick={end}>{t('Finish')}</Action>
             </div>}
           </div>
         )}
@@ -502,19 +503,19 @@ export default function Session() {
       {stage === 'paused' && <div className="cap-lost glass" role="status">
         <b>{t('Paused')}</b>
         <p>{t('Rest, then resume. Paused time is left out of your tempo and totals.')}</p>
-        <div className="cap-sheet-actions"><button className="btn primary" onClick={resume} autoFocus>{t('Resume')}</button><button className="btn" onClick={end}>{t('Finish')}</button></div>
+        <div className="cap-sheet-actions"><Action className="btn primary" onClick={resume} autoFocus>{t('Resume')}</Action><Action className="btn" onClick={end}>{t('Finish')}</Action></div>
       </div>}
       {stage === 'interrupted' && <div className="cap-lost glass" role="alertdialog" aria-label={t('Attempt interrupted')}>
         <IconAlert />
         <b>{t('Attempt interrupted')}</b>
         <p>{t(def.mode === 'hold' ? 'The screen was hidden, so the hold could not be timed without a gap.' : 'The screen was hidden, so part of this attempt was not seen.')}</p>
         <small>{t(batteryRun ? 'A standard test must be one continuous attempt. Restart it so the result is comparable.' : 'Restart for a clean result, or finish with what was measured before the break.')}</small>
-        <div className="cap-sheet-actions"><button className="btn primary" onClick={retake} autoFocus>{t('Restart attempt')}</button>{!batteryRun && hasData && <button className="btn" onClick={end}>{t('Finish with what was measured')}</button>}<button className="btn" onClick={leave}>{t('Cancel')}</button></div>
+        <div className="cap-sheet-actions"><Action className="btn primary" onClick={retake} autoFocus>{t('Restart attempt')}</Action>{!batteryRun && hasData && <Action className="btn" onClick={end}>{t('Finish with what was measured')}</Action>}<Action className="btn" onClick={leave}>{t('Cancel')}</Action></div>
       </div>}
       {confirmExit && <div className="cap-lost glass" role="alertdialog" aria-label={t('Discard this attempt?')}>
         <b>{t('Discard this attempt?')}</b>
         <p>{t('What was measured so far will not be saved.')}</p>
-        <div className="cap-sheet-actions"><button className="btn primary" onClick={() => { setConfirmExit(false); end(); }} autoFocus>{t('Finish and save instead')}</button><button className="btn danger" onClick={leave}>{t('Discard')}</button><button className="btn" onClick={() => setConfirmExit(false)}>{t('Keep going')}</button></div>
+        <div className="cap-sheet-actions"><Action className="btn primary" onClick={() => { setConfirmExit(false); end(); }} autoFocus>{t('Finish and save instead')}</Action><Action className="btn danger" onClick={leave}>{t('Discard')}</Action><Action className="btn" onClick={() => setConfirmExit(false)}>{t('Keep going')}</Action></div>
       </div>}
       {stage === 'framing' && (() => {
         // One instruction at a time: the first failed check, in priority order.
@@ -537,10 +538,10 @@ export default function Session() {
           <div className="ic-lg"><IconCamera /></div>
           <b>{t(error ?? '')}</b>
           <div style={{ display: 'grid', gap: 8, marginTop: 16 }}>
-            {src === 'camera' && <button className="btn primary" onClick={() => setRetry((n) => n + 1)}>{t('Retry')}</button>}
-            <button className="btn" onClick={() => nav(`/exercise/${def.id}`, { replace: true })}>{t('Upload a video or see other options')}</button>
-            <button className="btn" onClick={() => nav(`/train/${def.id}?src=demo`, { replace: true })}>{t("Watch the demo instead")}</button>
-            <button className="btn" onClick={() => nav(-1)}>{t("Back")}</button>
+            {src === 'camera' && <Action className="btn primary" onClick={() => setRetry((n) => n + 1)}>{t('Retry')}</Action>}
+            <Action className="btn" onClick={() => nav(`/exercise/${def.id}`, { replace: true })}>{t('Upload a video or see other options')}</Action>
+            <Action className="btn" onClick={() => nav(`/train/${def.id}?src=demo`, { replace: true })}>{t("Watch the demo instead")}</Action>
+            <Action className="btn" onClick={() => nav(-1)}>{t("Back")}</Action>
           </div>
         </div>
       )}

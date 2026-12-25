@@ -1,3 +1,5 @@
+import { GlassSwitch, GlassSegmented } from '@zakisheriff/liquid-glass';
+import { ConfirmAction, RouteAction, Action, Field } from '../Controls';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EXERCISES, exerciseById } from '@fitzen/engines';
@@ -67,7 +69,7 @@ export default function Compete() {
   if (!user || !acct) return (
     <main className="page">{head}
       <Empty>{user ? 'Save your account details to join leaderboards and groups.' : 'Sign in to compare your scores with friends, your city, your state and India.'}<br /><br />
-        <Link to={user ? '/profile#account' : '/auth?next=%2Fcompete'} className="btn primary">{user ? 'Finish my account' : 'Sign in'}</Link></Empty>
+        <RouteAction to={user ? '/profile#account' : '/auth?next=%2Fcompete'} className="btn primary">{user ? 'Finish my account' : 'Sign in'}</RouteAction></Empty>
     </main>
   );
 
@@ -79,33 +81,31 @@ export default function Compete() {
   return (
     <main className="page" style={{ maxWidth: 720 }}>
       {head}
-      <section className="glass panel" style={{ display: 'grid', gap: 12, marginTop: 18 }}>
+      <section className="lg-glass fit-panel panel" style={{ display: 'grid', gap: 12, marginTop: 18 }}>
         <div className="chips" role="group" aria-label={t("Leaderboard")} style={{ padding: 0, flexWrap: 'wrap' }}>
-          {BOARDS.map(([b, l]) => <button key={b} className={`chip ${board === b ? 'on' : ''}`} aria-pressed={board === b} onClick={() => setBoard(b)}>{t(l)}</button>)}
+          {BOARDS.map(([b, l]) => <Action key={b} className={`chip ${board === b ? 'on' : ''}`} aria-pressed={board === b} onClick={() => setBoard(b)}>{t(l)}</Action>)}
         </div>
         {board === 'exercise' ? <label className="field"><span>{t("Exercise")}</span>
           <select value={ex} onChange={(e) => setEx(e.target.value)}>{EXERCISES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
         </label> : <p className="muted" style={{ margin: 0, fontSize: '.9rem' }}>{t(BOARDS.find((b) => b[0] === board)![2])}. {t('Counts sessions recorded while signed in.')}</p>}
         <div className="chips" role="group" aria-label={t("Who to compare with")} style={{ padding: 0, flexWrap: 'wrap' }}>
-          {SCOPES.map(([s, l]) => <button key={s} className={`chip ${scope === s ? 'on' : ''}`} aria-pressed={scope === s} onClick={() => setScope(s)}>{l === 'India' && acct.country !== 'India' ? acct.country : l}</button>)}
+          {SCOPES.map(([s, l]) => <Action key={s} className={`chip ${scope === s ? 'on' : ''}`} aria-pressed={scope === s} onClick={() => setScope(s)}>{l === 'India' && acct.country !== 'India' ? acct.country : l}</Action>)}
         </div>
         {scope === 'group' && groups.length > 1 && (
           <label className="field"><span>{t("Group")}</span><select value={grp ?? ''} onChange={(e) => setGrp(e.target.value)}>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
         )}
-        <label className="row" style={{ gap: 10, cursor: 'pointer' }}><input type="checkbox" checked={sameClass} onChange={(e) => setSameClass(e.target.checked)} style={{ width: 20, height: 20 }} />
+        <label className="row" style={{ gap: 10, cursor: 'pointer' }}><GlassSwitch checked={sameClass} onChange={setSameClass} />
           <span><b style={{ fontSize: '.92rem' }}>{t("Only my size class")}</b><br /><span className="muted" style={{ fontSize: '.82rem' }}>{t("People within the same 10 kg weight band and 10 cm height band as you")}</span></span></label>
         {board === 'exercise' && <div className="row between"><b style={{ fontSize: '.92rem' }}>{t("Rank by")}</b>
-          <div className="segmented glass" role="group" aria-label={t("Rank by")}>
-            {([['value', 'Performance'], ['form', 'Accuracy']] as const).map(([v, l]) => <button key={v} className={sort === v ? 'on' : ''} aria-pressed={sort === v} onClick={() => setSort(v)}>{l}</button>)}
-          </div>
+          <GlassSegmented aria-label={t('Rank by')} options={['Performance','Accuracy']} value={sort === 'value' ? 0 : 1} onChange={i => setSort(i === 0 ? 'value' : 'form')} />
         </div>}
       </section>
 
       <h2 className="section-title">{name}<small>{where}</small></h2>
       {scope === 'group' && !groups.length ? <p className="muted">{t("You're not in a group yet. Create one or join with a code below.")}</p>
-        : err ? <section className="glass panel" role="alert"><p style={{ margin: 0 }}>{err[0]!.toUpperCase() + err.slice(1)}.</p>{/profile/.test(err) && <p style={{ marginBottom: 0 }}><Link to={/height/.test(err) ? '/profile' : '/profile#account'}>{t(/height/.test(err) ? "Open your profile" : "Open your account")}</Link></p>}</section>
+        : err ? <section className="lg-glass fit-panel panel" role="alert"><p style={{ margin: 0 }}>{err[0]!.toUpperCase() + err.slice(1)}.</p>{/profile/.test(err) && <p style={{ marginBottom: 0 }}><Link to={/height/.test(err) ? '/profile' : '/profile#account'}>{t(/height/.test(err) ? "Open your profile" : "Open your account")}</Link></p>}</section>
         : !rows ? <div className="spinner" aria-label={t("Loading leaderboard")} />
-        : !rows.length ? <Empty>{t('No scores for {name} in {where} yet. Record it with the camera or a video to post the first one.', { name, where })}<br /><br /><Link to={board === 'exercise' ? `/exercise/${ex}` : '/train'} className="btn primary">{board === 'exercise' ? t('Train {name}', { name }) : t('Start training')}</Link></Empty>
+        : !rows.length ? <Empty>{t('No scores for {name} in {where} yet. Record it with the camera or a video to post the first one.', { name, where })}<br /><br /><RouteAction to={board === 'exercise' ? `/exercise/${ex}` : '/train'} className="btn primary">{board === 'exercise' ? t('Train {name}', { name }) : t('Start training')}</RouteAction></Empty>
         : (<>
           <ol className="list" style={{ listStyle: 'none', padding: 0, margin: 0 }} aria-label={`${name} leaderboard`}>
             {rows.map((r, i) => (<li key={`${r.rank}-${i}`}>
@@ -122,8 +122,8 @@ export default function Compete() {
           </ol>
           {!others && <p className="muted" style={{ fontSize: '.9rem' }}>{t(scope === 'group' ? 'Nobody else is on this board yet. Share your group code below.' : 'Nobody else is on this board yet. Invite friends or try a wider area.')}</p>}
           {!rows.some((r) => r.is_me) && <p className="muted" style={{ fontSize: '.9rem' }}>{board === 'exercise' ? t("You're not on this board yet: record {name} with the camera or a video while signed in.", { name }) : t("You're not on this board yet: record a session with the camera or a video while signed in.")}</p>}
-          {board === 'exercise' && <button className="btn glass press block" style={{ marginTop: 12 }} onClick={() => openAssistant({ kind: 'leaderboard', exerciseId: ex, scope,
-            rows: rows.map((r) => ({ rank: r.rank, name: r.display_name, value: r.value, formScore: r.form_score, isMe: r.is_me })) }, 'How can I climb this leaderboard?')}>{t("Ask the guide how to climb")}</button>}
+          {board === 'exercise' && <Action className="btn glass press block" style={{ marginTop: 12 }} onClick={() => openAssistant({ kind: 'leaderboard', exerciseId: ex, scope,
+            rows: rows.map((r) => ({ rank: r.rank, name: r.display_name, value: r.value, formScore: r.form_score, isMe: r.is_me })) }, 'How can I climb this leaderboard?')}>{t("Ask the guide how to climb")}</Action>}
         </>)}
       <p className="faint" style={{ fontSize: '.76rem' }}>{t("Each person's best session counts. Under-18s appear on public boards only after a parent confirms, and only as initials. Scores are single-camera estimates.")}</p>
 
@@ -165,53 +165,53 @@ function Groups({ me, groups, reload }: { me: string; groups: Group[]; reload: (
     <h2 className="section-title">{t("Friend groups")} <small>{groups.length}</small></h2>
     <div className="list">
       {groups.map((g) => (
-        <section key={g.id} className="glass panel" style={{ display: 'grid', gap: 10 }}>
+        <section key={g.id} className="lg-glass fit-panel panel" style={{ display: 'grid', gap: 10 }}>
           <div className="row between" style={{ flexWrap: 'wrap' }}>
             <div style={{ minWidth: 0 }}><b style={{ overflowWrap: 'anywhere' }}>{g.name}</b><div className="muted" style={{ fontSize: '.85rem' }}>{t("Code")} <b className="num" style={{ letterSpacing: '.08em' }}>{g.invite_code}</b></div></div>
             <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <button className="btn glass press" onClick={() => void share(g)}>{t("Invite")}</button>
-              <button className="btn glass press" aria-expanded={open === g.id} onClick={() => void toggle(g)}>{t("Members")}</button>
+              <Action className="btn glass press" onClick={() => void share(g)}>{t("Invite")}</Action>
+              <Action className="btn glass press" aria-expanded={open === g.id} onClick={() => void toggle(g)}>{t("Members")}</Action>
             </div>
           </div>
           {open === g.id && (<>
             {pending.length > 0 && <div style={{ display: 'grid', gap: 8 }}><b style={{ fontSize: '.9rem' }}>{t('Requests to join')} <span className="fz-dot">{pending.length}</span></b>
               {pending.map((p) => <div key={p.user_id} className="row between" style={{ gap: 8, flexWrap: 'wrap' }}><span>{p.display_name}</span><span className="row" style={{ gap: 8 }}>
-                {[true, false].map((ok) => <button key={String(ok)} className={`btn ${ok ? 'primary' : 'glass'}`} disabled={busy} onClick={() => void run(async () => {
+                {[true, false].map((ok) => <Action key={String(ok)} className={`btn ${ok ? 'primary' : 'glass'}`} disabled={busy} onClick={() => void run(async () => {
                   const { error } = await supabase!.rpc('review_join', { g: g.id, u: p.user_id, approve: ok }); if (error) throw error;
                   setPending((x) => x.filter((y) => y.user_id !== p.user_id)); if (ok) setRoster((x) => [...x, { display_name: p.display_name, is_owner: false, is_me: false }]);
                   return ok ? `${p.display_name} joined ${g.name}.` : `Declined ${p.display_name}.`;
-                })}>{t(ok ? 'Accept' : 'Decline')}</button>)}</span></div>)}
+                })}>{t(ok ? 'Accept' : 'Decline')}</Action>)}</span></div>)}
             </div>}
             <ul style={{ margin: 0, paddingLeft: 18 }}>{roster.map((m, i) => <li key={i}>{m.display_name}{m.is_owner ? ' · owner' : ''}{m.is_me ? ' · you' : ''}</li>)}</ul>
             {g.owner === me
-              ? <button className="btn danger" disabled={busy} onClick={() => confirm(`Delete "${g.name}" for everyone?`) && void run(async () => {
+              ? <ConfirmAction className="btn danger" disabled={busy} message={`Delete "${g.name}" for everyone?`} onConfirm={() => void run(async () => {
                   const { error } = await supabase!.from('groups').delete().eq('id', g.id); if (error) throw error; return `Deleted ${g.name}.`;
-                })}>{t("Delete group")}</button>
-              : <button className="btn glass press" disabled={busy} onClick={() => void run(async () => {
+                })}>{t("Delete group")}</ConfirmAction>
+              : <Action className="btn glass press" disabled={busy} onClick={() => void run(async () => {
                   const { error } = await supabase!.from('group_members').delete().eq('group_id', g.id).eq('user_id', me); if (error) throw error; return `You left ${g.name}.`;
-                })}>{t("Leave group")}</button>}
+                })}>{t("Leave group")}</Action>}
           </>)}
         </section>
       ))}
     </div>
     <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', marginTop: 10 }}>
-      <form className="glass panel" style={{ display: 'grid', gap: 10 }} onSubmit={(e) => { e.preventDefault(); void run(async () => {
+      <form className="lg-glass fit-panel panel" style={{ display: 'grid', gap: 10 }} onSubmit={(e) => { e.preventDefault(); void run(async () => {
         const { data, error } = await supabase!.from('groups').insert({ name: name.trim() }).select('name, invite_code').single();
         if (error) throw error;
         setName('');
         return `Created ${data.name}. Tap Invite to send the code to friends on WhatsApp or any app; you accept each request under Members.`;
       }); }}>
-        <label className="field"><span>{t("New group name")}</span><input required maxLength={40} value={name} placeholder={t("e.g. School athletics team")} onChange={(e) => setName(e.target.value)} /></label>
-        <button className="btn primary" disabled={busy || !name.trim()}>{t("Create group")}</button>
+        <div className="field"><Field label={t("New group name")} required maxLength={40} value={name} placeholder={t("e.g. School athletics team")} onChange={(e) => setName(e.target.value)} /></div>
+        <Action className="btn primary" disabled={busy || !name.trim()}>{t("Create group")}</Action>
       </form>
-      <form className="glass panel" style={{ display: 'grid', gap: 10 }} onSubmit={(e) => { e.preventDefault(); void run(async () => {
+      <form className="lg-glass fit-panel panel" style={{ display: 'grid', gap: 10 }} onSubmit={(e) => { e.preventDefault(); void run(async () => {
         const { data, error } = await supabase!.rpc('request_join', { code: code.trim() });
         if (error) throw error;
         setCode('');
         return `${data as string}. You will appear on the group board once they accept.`;
       }); }}>
-        <label className="field"><span>{t("Invite code")}</span><input required maxLength={12} autoCapitalize="characters" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} /></label>
-        <button className="btn glass press" disabled={busy || !code.trim()}>{t("Ask to join")}</button>
+        <div className="field"><Field label={t("Invite code")} required maxLength={12} autoCapitalize="characters" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} /></div>
+        <Action className="btn glass press" disabled={busy || !code.trim()}>{t("Ask to join")}</Action>
         <p className="faint" style={{ margin: 0, fontSize: '.78rem' }}>{t("Codes from a coach join their squad: that shares your full session reports with the coach (under-18s only after a parent confirms). Leave any time.")}</p>
       </form>
     </div>

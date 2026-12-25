@@ -1,3 +1,4 @@
+import { GlassRow, ConfirmAction, RouteAction, Action } from '../Controls';
 /**
  * Coach <-> athlete requests and chat (migration 010). The side that did not send a request accepts or declines it;
  * after that both can message and the coach can open the athlete's synced session reports.
@@ -44,21 +45,21 @@ export default function Messages() {
 
   const head = <PageHeader kicker={t('Coaches and athletes')} title={t('Messages')} back />;
   if (!supabase) return <main className="page">{head}<p className="muted">{t('Online accounts are not switched on in this build, so messages are unavailable.')}</p></main>;
-  if (!user) return <main className="page">{head}<section className="glass panel"><p style={{ marginTop: 0 }}>{t('Sign in to message a coach or your athletes.')}</p><Link className="btn primary" to="/auth?next=%2Fmessages">{t('Sign in')}</Link></section></main>;
+  if (!user) return <main className="page">{head}<section className="lg-glass fit-panel panel"><p style={{ marginTop: 0 }}>{t('Sign in to message a coach or your athletes.')}</p><RouteAction className="btn primary" to="/auth?next=%2Fmessages">{t('Sign in')}</RouteAction></section></main>;
   const cur = conns?.find((c) => c.id === sel) ?? null;
   return (
     <main className="page" style={{ maxWidth: 1040 }}>{head}
       {err && <p role="alert">{err}</p>}
       {conns === null && !err ? <div className="spinner" aria-label={t('Loading')} /> : conns?.length === 0 ? (
-        <div className="empty"><h2>{t('No conversations yet')}</h2><p>{t('Open any session report and choose “Ask a coach” to send a request. Coaches can invite athletes from the talent board in the Coach portal.')}</p><Link className="btn primary" to="/reports">{t('Open my reports')}</Link></div>
+        <div className="empty"><h2>{t('No conversations yet')}</h2><p>{t('Open any session report and choose “Ask a coach” to send a request. Coaches can invite athletes from the talent board in the Coach portal.')}</p><RouteAction className="btn primary" to="/reports">{t('Open my reports')}</RouteAction></div>
       ) : (
         <div className="msg">
           <div className="msg-list" role="list">
-            {conns?.map((c) => <button key={c.id} role="listitem" className="msg-item" aria-current={c.id === sel} onClick={() => setSel(c.id)}>
+            {conns?.map((c) => <GlassRow key={c.id} role="listitem" className="msg-item" aria-current={c.id === sel} onClick={() => setSel(c.id)}>
               <b>{c.other_name} <span className="faint" style={{ fontWeight: 400 }}>· {t(c.i_am === 'coach' ? 'athlete' : 'coach')}</span></b>
               {c.status !== 'accepted' && <span className="tag">{t(c.status === 'declined' ? 'Declined' : c.started_by_me ? 'Waiting for reply' : 'New request')}</span>}
               <small>{c.last_body ? `${c.last_mine ? 'You: ' : ''}${c.last_body}` : t('No messages yet')}</small>
-            </button>)}
+            </GlassRow>)}
           </div>
           {cur && <Thread key={cur.id} conn={cur} me={user.id} reload={load} />}
         </div>
@@ -95,12 +96,12 @@ function Thread({ conn, me, reload }: { conn: Conn; me: string; reload: () => Pr
   const about = conn.exercise_id ? exerciseById(conn.exercise_id)?.name : null;
 
   return (
-    <section className="glass panel msg-thread" aria-label={`Conversation with ${conn.other_name}`}>
+    <section className="lg-glass fit-panel panel msg-thread" aria-label={`Conversation with ${conn.other_name}`}>
       <div className="row between" style={{ flexWrap: 'wrap', gap: 8, paddingBottom: 10 }}>
         <div><b>{conn.other_name}</b>{about && <div className="muted" style={{ fontSize: '.85rem' }}>{t('About')} {about}</div>}</div>
         <div className="row" style={{ gap: 8 }}>
-          {conn.i_am === 'coach' && conn.status === 'accepted' && <button className="btn glass press" aria-expanded={showReports} onClick={() => void openReports()}>{t(showReports ? 'Hide reports' : 'Session reports')}</button>}
-          <button className="btn glass press" disabled={busy} onClick={() => confirm(`End this conversation with ${conn.other_name}? Messages are deleted for both of you${conn.i_am === 'athlete' ? ' and the coach loses access to your reports' : ''}.`) && void act(() => supabase!.from('connections').delete().eq('id', conn.id))}>{t('End')}</button>
+          {conn.i_am === 'coach' && conn.status === 'accepted' && <Action className="btn glass press" aria-expanded={showReports} onClick={() => void openReports()}>{t(showReports ? 'Hide reports' : 'Session reports')}</Action>}
+          <ConfirmAction className="btn glass press" disabled={busy} message={`End this conversation with ${conn.other_name}? Messages are deleted for both of you${conn.i_am === 'athlete' ? ' and the coach loses access to your reports' : ''}.`} onConfirm={() => void act(() => supabase!.from('connections').delete().eq('id', conn.id))}>{t('End')}</ConfirmAction>
         </div>
       </div>
       {showReports && <div className="rows" style={{ maxHeight: 320, overflowY: 'auto', marginBottom: 10 }}>
@@ -114,14 +115,14 @@ function Thread({ conn, me, reload }: { conn: Conn; me: string; reload: () => Pr
       {conn.status === 'pending' && !conn.started_by_me ? (
         <div className="msg-send" style={{ flexWrap: 'wrap' }}>
           <p className="muted" style={{ margin: 0, flex: '1 1 240px', fontSize: '.88rem' }}>{t(conn.i_am === 'athlete' ? 'Accepting lets this coach message you and open your session reports. You can end it any time.' : 'Accepting opens a chat and lets you see this athlete’s session reports.')}</p>
-          <button className="btn primary" disabled={busy} onClick={() => void act(() => supabase!.rpc('answer_connection', { c: conn.id, accept: true }))}>{t('Accept')}</button>
-          <button className="btn glass" disabled={busy} onClick={() => void act(() => supabase!.rpc('answer_connection', { c: conn.id, accept: false }))}>{t('Decline')}</button>
+          <Action className="btn primary" disabled={busy} onClick={() => void act(() => supabase!.rpc('answer_connection', { c: conn.id, accept: true }))}>{t('Accept')}</Action>
+          <Action className="btn glass" disabled={busy} onClick={() => void act(() => supabase!.rpc('answer_connection', { c: conn.id, accept: false }))}>{t('Decline')}</Action>
         </div>
       ) : conn.status !== 'accepted' ? <p className="muted msg-send" style={{ margin: 0 }}>{t(conn.status === 'declined' ? 'This request was declined.' : 'Waiting for them to accept. You can chat once they do.')}</p> : (
         <form className="msg-send" onSubmit={(e) => { e.preventDefault(); send(); }}>
           <label className="sr-only" htmlFor="msg-box">{t('Message')}</label>
           <textarea id="msg-box" rows={1} maxLength={2000} value={text} placeholder={t('Write a message')} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} />
-          <button className="btn primary" disabled={busy || !text.trim()}>{t('Send')}</button>
+          <Action className="btn primary" disabled={busy || !text.trim()}>{t('Send')}</Action>
         </form>
       )}
     </section>

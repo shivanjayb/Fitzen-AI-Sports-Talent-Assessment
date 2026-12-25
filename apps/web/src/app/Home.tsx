@@ -1,3 +1,4 @@
+import { RouteAction, Field, Action } from '../Controls';
 import { t } from './language';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -63,13 +64,13 @@ export default function Home({ search = false }: { search?: boolean }) {
   return (
     <main className="page quiet-train">
       <PageHeader title={t(search ? 'Search exercises' : 'Train')}>
-        <Link to="/history" className="btn training-history"><IconHistory />{t('History')}</Link>
+        <RouteAction to="/history" className="btn training-history"><IconHistory />{t('History')}</RouteAction>
       </PageHeader>
       {!search && <section className="training-start">
         <div>
           <h2>{t(allHistory.length ? 'Make your next attempt count.' : 'Your first assessment starts here.')}</h2>
           <p>{t('Jump, squat, push-up and plank. Four guided tests, with a camera check before each one.')}</p>
-          <div className="row"><Link to="/guided" className="btn primary press"><IconFlag />{t(allHistory.length ? 'Start guided assessment' : 'Start your first assessment')}</Link><span className="muted">{t('No account needed. Video stays on your device.')}</span></div>
+          <div className="row"><RouteAction to="/guided" className="btn primary press"><IconFlag />{t(allHistory.length ? 'Start guided assessment' : 'Start your first assessment')}</RouteAction><span className="muted">{t('No account needed. Video stays on your device.')}</span></div>
         </div>
         <div className="training-protocol" aria-label={t('Four guided tests')}><span>{t('Jump')}</span><span>{t('Squat')}</span><span>{t('Push-up')}</span><span>{t('Plank')}</span></div>
       </section>}
@@ -81,17 +82,17 @@ export default function Home({ search = false }: { search?: boolean }) {
 
       <section aria-labelledby="library-title" className="training-library">
         <div className="training-library-head"><div><h2 id="library-title">{t('Movement library')}</h2><p className="muted">{t('Find your movement. Learn the setup. Measure your form.')}</p></div>
-          <label className="search"><IconSearch /><input autoFocus={search} type="search" value={query} onChange={(e) => updateFilter('q', e.target.value)} placeholder={t('Search exercises or equipment')} aria-label={t('Search exercises')} /></label>
+          <div className="fit-search"><Field autoFocus={search} type="search" value={query} onChange={(e) => updateFilter('q', e.target.value)} placeholder={t('Search exercises or equipment')} aria-label={t('Search exercises')} /></div>
         </div>
         <div className="training-filters">
           <div className="chips" role="group" aria-label={t('Exercise categories')}>
-            <button className={`chip ${category === 'all' ? 'on' : ''}`} aria-pressed={category === 'all'} onClick={() => updateFilter('type', 'all')}>{t('All movements')}</button>
-            {CATEGORIES.map((c) => <button key={c.id} className={`chip ${category === c.id ? 'on' : ''}`} aria-pressed={category === c.id} onClick={() => updateFilter('type', c.id)}>{catLabel(c.id)}</button>)}
+            <Action className={`chip ${category === 'all' ? 'on' : ''}`} aria-pressed={category === 'all'} onClick={() => updateFilter('type', 'all')}>{t('All movements')}</Action>
+            {CATEGORIES.map((c) => <Action key={c.id} className={`chip ${category === c.id ? 'on' : ''}`} aria-pressed={category === c.id} onClick={() => updateFilter('type', c.id)}>{catLabel(c.id)}</Action>)}
           </div>
           <label className="training-mode">{t('Measure')}<select value={mode} onChange={(e) => updateFilter('mode', e.target.value)}><option value="all">{t('All types')}</option>{(['reps', 'hold', 'event'] as const).map((m) => <option key={m} value={m}>{t(MODE[m])}</option>)}</select></label>
         </div>
-        <p className="training-count" role="status">{t('{n} exercises', { n: list.length })}{filtered && <button className="training-reset" onClick={() => setParams({}, { replace: true })}>{t('Clear filters')}</button>}</p>
-        {list.length ? <div className="training-grid">{list.map((e) => <ExerciseCard key={e.id} ex={e} />)}</div> : <div className="empty"><IconSearch /><h3>{t('No matching exercises')}</h3><p>{t('Try another name or clear the filters to browse every movement.')}</p><button className="btn" onClick={() => setParams({}, { replace: true })}>{t('Clear filters')}</button></div>}
+        <p className="training-count" role="status">{t('{n} exercises', { n: list.length })}{filtered && <Action className="training-reset" onClick={() => setParams({}, { replace: true })}>{t('Clear filters')}</Action>}</p>
+        {list.length ? <div className="training-grid">{list.map((e) => <ExerciseCard key={e.id} ex={e} />)}</div> : <div className="empty"><IconSearch /><h3>{t('No matching exercises')}</h3><p>{t('Try another name or clear the filters to browse every movement.')}</p><Action className="btn" onClick={() => setParams({}, { replace: true })}>{t('Clear filters')}</Action></div>}
       </section>
 
       <nav className="rows training-tools" aria-label={t('Training tools')}>

@@ -55,7 +55,7 @@ a.x-card:hover, .x-card[role='button']:hover, .x-train-ex:hover { transform: tra
 .x-chip { height: 36px; padding: 0 15px; font-size: 13.5px; font-weight: 550; transition: transform .18s var(--x-ease), background .15s ease, color .15s ease; }
 .x-icon-btn { width: 44px; height: 44px; transition: transform .18s var(--x-ease), background .15s ease; }
 .x-text-button { min-height: 36px; font-weight: 550; text-decoration: underline; text-decoration-color: var(--x-line-strong); text-underline-offset: 4px; }
-.x-input, .x .x-field input, .x .x-field select, .x .x-field textarea { min-height: 46px; border-radius: var(--x-radius-control); font-size: 16px; }
+.x-input, .x .x-field input:not(.lg-input input), .x .x-field select, .x .x-field textarea { min-height: 46px; border-radius: var(--x-radius-control); font-size: 16px; }
 .x .btn { min-height: 46px; border-radius: 999px; font-weight: 650; font-family: var(--fz-font); transition: transform .18s var(--x-ease); }
 
 /* ---- chrome ---- */

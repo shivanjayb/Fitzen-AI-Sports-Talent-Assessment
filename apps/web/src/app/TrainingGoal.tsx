@@ -1,3 +1,4 @@
+import { Field, Action } from '../Controls';
 import { t } from './language';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -15,7 +16,7 @@ export default function TrainingGoal() {
   const unit = exerciseId === 'countermovement-jump' ? 'cm' : exerciseId === 'plank' ? 's' : 'reps';
   const latest = goal ? history.find((s) => s.report.exerciseId === goal.exerciseId) : null;
   const observed = latest ? measureOf(latest.report) : null;
-  return <section className="glass panel" style={{ marginTop: 18 }}>
+  return <section className="lg-glass fit-panel panel" style={{ marginTop: 18 }}>
     <b>{t('Training goal and retest')}</b>
     {goal && <p>{exerciseById(goal.exerciseId)?.name}: target {goal.target} {goal.unit} by {goal.date}. Baseline {goal.baseline ?? 'not recorded'}; latest {observed?.value.toFixed(1) ?? 'not recorded'} {goal.unit}. <Link to={`/guided?step=${Math.max(0, BATTERY.indexOf(goal.exerciseId))}`}>{t("Retest the same protocol")}</Link></p>}
     <p className="muted">{t("Choose your own goal with a coach. Review the latest report's technique cues; targets are intentions, not predicted gains.")}</p>
@@ -31,7 +32,7 @@ export default function TrainingGoal() {
       <label className="field"><span>{t("Test")}</span><select value={exerciseId} onChange={(e) => { setExercise(e.target.value); setTarget(''); }}>{BATTERY.map((id) => <option key={id} value={id}>{exerciseById(id)?.name}</option>)}</select></label>
       <label className="field"><span>Target ({unit})</span><input required type="number" min="0" max={unit === 'cm' ? 120 : unit === 's' ? 3600 : 500} step="any" value={target} onChange={(e) => setTarget(e.target.value)} /></label>
       <label className="field"><span>{t("Retest date")}</span><input required type="date" min={new Date().toISOString().slice(0, 10)} value={date} onChange={(e) => setDate(e.target.value)} /></label>
-      <button className="btn primary">{t('Save goal')}</button>{message && <p role="status">{message}</p>}
+      <Action className="btn primary">{t('Save goal')}</Action>{message && <p role="status">{message}</p>}
     </form>
   </section>;
 }

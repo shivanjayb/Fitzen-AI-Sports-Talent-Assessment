@@ -1,3 +1,4 @@
+import { Action, RouteAction } from '../Controls';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { assessEvidence, exerciseById } from '@fitzen/engines';
@@ -64,18 +65,18 @@ export default function Review({ session }: { session: SavedSession }) {
   };
 
   return (
-    <section className="glass panel no-print rv" aria-labelledby="rv-title">
+    <section className="lg-glass fit-panel panel no-print rv" aria-labelledby="rv-title">
       <h2 id="rv-title"><IconSparkle /> {t('Get this session reviewed')}</h2>
       <div className="rv-grid">
         <div className="rv-option">
           <b>{t('AI coach')}</b>
           <p className="muted">Personalised AI review is coming soon. Your report stays in Fitzen.</p>
-          <button className="btn primary press" disabled>Ask AI</button>
+          <Action className="btn primary press" disabled>Ask AI</Action>
         </div>
         <div className="rv-option">
           <b>{t('A real coach')}</b>
           <p className="muted">{t('Pick a coach and send a request. Once they accept, you chat directly and they can open your session reports and history.')}</p>
-          <button className="btn glass press" aria-expanded={open} onClick={() => void openCoaches()}>{t('Ask a coach')}</button>
+          <Action className="btn glass press" aria-expanded={open} onClick={() => void openCoaches()}>{t('Ask a coach')}</Action>
         </div>
       </div>
       {open && <div className="rv-answer">
@@ -87,7 +88,7 @@ export default function Review({ session }: { session: SavedSession }) {
             <fieldset style={{border:0,padding:0}}><legend>Choose a coach</legend>
             {coaches.map(c=>{
               const listing=offers.find(o=>o.coach_id===c.id);
-              return <label key={c.id} className="glass panel" style={{display:'block',marginBlock:8}}>
+              return <label key={c.id} className="lg-glass fit-panel panel" style={{display:'block',marginBlock:8}}>
                 <input type="radio" name="coach" checked={coach===c.id} onChange={()=>setCoach(c.id)}/> <b>{c.display_name}</b>
                 {c.temporary && ' · Trial coach'} {c.organisation}
                 <p>{listing ? listing.expertise+' · ₹'+listing.rate_inr+' per '+listing.billing_unit : 'Rates and expertise not listed'}</p>
@@ -96,7 +97,7 @@ export default function Review({ session }: { session: SavedSession }) {
             })}</fieldset>
             <label><input type="checkbox" required key={coach}/> I agree to share this summary now and my synced training reports, including past and future sets, once accepted. I can disconnect in Messages. No payment is taken.</label>
             <label className="field"><span>{t('Your question (optional)')}</span><textarea rows={2} maxLength={600} value={note} placeholder={t('e.g. My knees cave in on the last reps. What should I change?')} onChange={(e) => setNote(e.target.value)} /></label>
-            <div className="row" style={{ flexWrap: 'wrap' }}><button className="btn primary" disabled={busy || !coach}>{t(busy ? 'Sending…' : 'Send request')}</button><Link className="btn glass" to="/messages">{t('Open messages')}</Link></div>
+            <div className="row" style={{ flexWrap: 'wrap' }}><Action className="btn primary" disabled={busy || !coach}>{t(busy ? 'Sending…' : 'Send request')}</Action><RouteAction className="btn glass" to="/messages">{t('Open messages')}</RouteAction></div>
           </form>}
         {msg && <p role={msg.ok ? 'status' : 'alert'} className={msg.ok ? 'z-good' : 'z-bad'}>{msg.text}</p>}
       </div>}

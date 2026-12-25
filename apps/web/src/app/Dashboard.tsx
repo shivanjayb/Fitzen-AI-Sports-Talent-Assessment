@@ -1,3 +1,4 @@
+import { RouteAction, Action } from '../Controls';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { exerciseById, standardReps } from '@fitzen/engines';
@@ -79,7 +80,7 @@ export default function Dashboard() {
         <span className="dash-label">{t('Guided assessment')}</span>
         <h2>{sessions.length ? t('Build on your last performance.') : t('Discover your starting point.')}</h2>
         <p>{t('Jump, squat, push-up and plank. Four guided tests with camera setup and a report you can return to.')}</p>
-        <div className="dash-actions"><Link to="/guided" className="btn primary press"><IconFlag /> {sessions.length ? t('Start an assessment') : t('Start your first assessment')}</Link><Link to="/app" className="dash-text-link">{t('Browse exercises')} <IconChevron /></Link></div>
+        <div className="dash-actions"><RouteAction to="/guided" className="btn primary press"><IconFlag /> {sessions.length ? t('Start an assessment') : t('Start your first assessment')}</RouteAction><Link to="/app" className="dash-text-link">{t('Browse exercises')} <IconChevron /></Link></div>
         <small>{t('Video stays on your device. No account needed.')}</small>
       </section>
       <section className="dash-week">
@@ -122,7 +123,7 @@ export default function Dashboard() {
           return <Link key={s.id} to={`/results/${s.id}`}><div><b>{exerciseById(s.report.exerciseId)?.name ?? s.report.name}</b><small>{dateOf(s)} · {s.source === 'demo' ? t('Practice demo') : eligible ? t('Eligible session') : t('Needs review')}</small></div><span>{eligible && m ? `${format(m.value, m.unit)} ${m.unit}` : t('View report')}</span><IconChevron /></Link>;
         })}</div> : <p className="dash-empty-text">{t('Nothing recorded yet. Try a guided test, or watch a demo before using your camera.')}</p>}
       </section>
-      <section className="dash-coach"><IconSparkle /><h2>{t('Know what to work on next.')}</h2><p>{averageForm !== null ? `${t('Average form this week')}: ${averageForm}/100. ` : ''}{t('Your local coach explains saved reports and gives practical next steps. It works on your device.')}</p><button className="btn press" onClick={() => openAssistant({ kind: 'progress' })}>{t('Ask about my progress')} <IconChevron /></button></section>
+      <section className="dash-coach"><IconSparkle /><h2>{t('Know what to work on next.')}</h2><p>{averageForm !== null ? `${t('Average form this week')}: ${averageForm}/100. ` : ''}{t('Your local coach explains saved reports and gives practical next steps. It works on your device.')}</p><Action className="btn press" onClick={() => openAssistant({ kind: 'progress' })}>{t('Ask about my progress')} <IconChevron /></Action></section>
     </div>
     <div className="dash-section-head dash-heading"><h2>{t('Beyond the session')}</h2><Link to="/integrations">{t('Data & connections')} <IconChevron /></Link></div>
     <nav className="dash-wellness" aria-label={t('Wellness records')}>{[

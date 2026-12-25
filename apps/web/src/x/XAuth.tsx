@@ -1,3 +1,4 @@
+import { Action, RouteAction } from '../Controls';
 import { GlassButton, GlassInput } from '@zakisheriff/liquid-glass';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -87,25 +88,24 @@ export default function XAuth() {
                 setBusy(false);
               });
             }}>Continue with Google</GlassButton>
-            <label className="fit-field"><span>Email address</span>
-              <GlassInput type="email" required maxLength={254} autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} /></label>
-            <label className="fit-field"><span>Password</span>
+            <GlassInput label="Email address" type="email" required maxLength={254} autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} />
+            <div className="fit-field">
               <span className="fit-password">
-                <GlassInput type={show ? 'text' : 'password'} required minLength={8} maxLength={72} autoComplete={create ? 'new-password' : 'current-password'} placeholder={create ? 'At least 8 characters' : 'Your password'} value={password} onChange={(e) => setPassword(e.target.value)} disabled={busy} />
-                <button type="button" className="x-text-button" aria-pressed={show} onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}<span className="sr-only"> password</span></button>
-              </span></label>
+                <GlassInput label="Password" type={show ? 'text' : 'password'} required minLength={8} maxLength={72} autoComplete={create ? 'new-password' : 'current-password'} placeholder={create ? 'At least 8 characters' : 'Your password'} value={password} onChange={(e) => setPassword(e.target.value)} disabled={busy} />
+                <Action type="button" className="x-text-button" aria-pressed={show} onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}<span className="sr-only"> password</span></Action>
+              </span></div>
             {error && <p className="x-auth-error" role="alert">{error}</p>}
             {notice && <p className="x-auth-notice" role="status">{notice}</p>}
-            {resend && email.trim() && <button type="button" className="x-text-button x-auth-resend" onClick={resendConfirmation} disabled={busy}>Resend confirmation email</button>}
+            {resend && email.trim() && <Action type="button" className="x-text-button x-auth-resend" onClick={resendConfirmation} disabled={busy}>Resend confirmation email</Action>}
             <GlassButton type="submit" variant="tinted-filled" tint="#b93d0b" disabled={busy}>{busy ? 'Please wait…' : create ? 'Create account' : 'Sign in'}<Icon name="arrow" /></GlassButton>
           </form>}
         <div className="x-auth-links">
-          <button className="x-text-button" onClick={() => { setCreate(!create); setError(null); setNotice(''); setResend(false); }}>{create ? 'I already have an account' : 'Create an account'}</button>
-          {!create && supabase && <button className="x-text-button" onClick={forgot} disabled={busy}>Forgot password?</button>}
+          <Action className="x-text-button" onClick={() => { setCreate(!create); setError(null); setNotice(''); setResend(false); }}>{create ? 'I already have an account' : 'Create an account'}</Action>
+          {!create && supabase && <Action className="x-text-button" onClick={forgot} disabled={busy}>Forgot password?</Action>}
         </div>
         <div className="x-auth-guest">
-          <Link className="x-btn ghost small" to="/home" onClick={() => setSampleMode(true)}>Explore the demo</Link>
-          <Link className="x-btn ghost small" to="/train">Continue as guest</Link>
+          <RouteAction className="x-btn ghost small" to="/home" onClick={() => setSampleMode(true)}>Explore the demo</RouteAction>
+          <RouteAction className="x-btn ghost small" to="/train">Continue as guest</RouteAction>
         </div>
       </div>
     </main>

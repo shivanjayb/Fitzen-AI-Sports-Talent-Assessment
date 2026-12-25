@@ -33,7 +33,7 @@ button:disabled { cursor: not-allowed; }
 .btn:not(.primary), .chip { border: 1px solid var(--sep); }
 .press:active { transform: scale(.985); }
 @media (hover:hover) { .press:hover { filter: brightness(.97); } }
-.field input, .field select, .field textarea, input[type=date], textarea { min-height: 44px; font-size: 1rem; }
+.field input:not(.lg-input input), .field select, .field textarea, input[type=date], textarea { min-height: 44px; font-size: 1rem; }
 .panel { border: 1px solid var(--sep); }
 .grade { color: #fff; }
 :root[data-theme=light] .grade { color: #fff; }

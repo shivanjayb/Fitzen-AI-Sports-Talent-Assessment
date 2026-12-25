@@ -1,3 +1,4 @@
+import { RouteAction, Action } from '../Controls';
 import { GlassSegmented, GlassInput } from '@zakisheriff/liquid-glass';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -34,7 +35,7 @@ function ExCard({ ex, latest }: { ex: ExerciseDef; latest?: string }) {
     </Link>
     <div className="x-train-ex-foot">
       <span className="x-caption">{latest ? `Latest ${latest}` : 'No assessment yet'}</span>
-      <Link to={`/train/${ex.id}?src=demo`} className="x-chip x-train-demo" aria-label={`Watch a demo of ${ex.name}`}><Icon name="play" size={11} />Demo</Link>
+      <RouteAction to={`/train/${ex.id}?src=demo`} className="x-chip x-train-demo" aria-label={`Watch a demo of ${ex.name}`}><Icon name="play" size={11} />Demo</RouteAction>
     </div>
   </article>;
 }
@@ -64,7 +65,7 @@ export default function Train() {
 
   return <div className="x-train">
     <PageHead title="Train" subtitle={`${EXERCISES.length} movements, measured by your camera.`}>
-      <Link to="/reports" className="x-btn ghost small"><Icon name="reports" />Reports</Link>
+      <RouteAction to="/reports" className="x-btn ghost small"><Icon name="reports" />Reports</RouteAction>
     </PageHead>
 
     <div className="x-train-hero">
@@ -74,7 +75,7 @@ export default function Train() {
         <Stat value={EXERCISES.length} unit="movements" />
         <span className="x-caption">Choose a movement to track your reps. Video stays on this device.</span>
         <div className="x-train-actions">
-          <button className="x-btn small accent" onClick={() => { search.current?.focus(); search.current?.scrollIntoView({ block: 'center' }); }}>Pick a movement</button>
+          <Action className="x-btn small accent" onClick={() => { search.current?.focus(); search.current?.scrollIntoView({ block: 'center' }); }}>Pick a movement</Action>
         </div>
       </Card>
 
@@ -89,7 +90,7 @@ export default function Train() {
               {EXERCISES.filter((e) => e.category === c.id).map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
             </optgroup>)}
           </select>
-          <button className="x-btn small" onClick={() => file.current?.click()}><Icon name="upload" />Choose video</button>
+          <Action className="x-btn small" onClick={() => file.current?.click()}><Icon name="upload" />Choose video</Action>
         </div>
         <input ref={file} type="file" accept="video/*" hidden onChange={(e) => {
           const f = e.target.files?.[0];
@@ -103,8 +104,8 @@ export default function Train() {
         <span className="x-train-glyph" aria-hidden><Icon name="flag" size={22} /></span>
         <p className="x-train-lead">Jump, squat, push-up and plank. Four guided tests, with a camera check before each one.</p>
         <div className="x-train-actions">
-          <Link to="/guided" className="x-btn small accent">Start assessment</Link>
-          <Link to="/validation" className="x-text-button x-train-on-dark">Coach validation</Link>
+          <RouteAction to="/guided" className="x-btn small accent">Start assessment</RouteAction>
+          <RouteAction to="/validation" className="x-text-button x-train-on-dark">Coach validation</RouteAction>
         </div>
       </Card>
     </div>
@@ -125,18 +126,18 @@ export default function Train() {
         </div>
       </div>
       <div className="x-train-chips" role="group" aria-label="Categories">
-        <button className="x-chip" aria-pressed={category === 'all'} onClick={() => set('type', 'all')}>All</button>
-        {CATEGORIES.map((c) => <button key={c.id} className="x-chip" aria-pressed={category === c.id} onClick={() => set('type', c.id)}>{c.label}</button>)}
+        <Action className="x-chip" aria-pressed={category === 'all'} onClick={() => set('type', 'all')}>All</Action>
+        {CATEGORIES.map((c) => <Action key={c.id} className="x-chip" aria-pressed={category === c.id} onClick={() => set('type', c.id)}>{c.label}</Action>)}
       </div>
       <div className="fit-modes">
         <GlassSegmented aria-label="Measured by" size="sm" options={['All types', MODE.reps, MODE.hold, MODE.event]}
           value={Math.max(0, ['all','reps','hold','event'].indexOf(mode))}
           onChange={i => set('mode', ['all','reps','hold','event'][i]!)} />
-        {filtered && <button className="x-text-button" onClick={() => setParams({}, { replace: true })}>Clear filters</button>}
+        {filtered && <Action className="x-text-button" onClick={() => setParams({}, { replace: true })}>Clear filters</Action>}
       </div>
       {list.length ? <div className="x-train-grid">{list.map((e) => <ExCard key={e.id} ex={e} latest={latest.get(e.id)} />)}</div>
         : <Card className="x-train-none"><p className="x-empty">No movement matches. Try another name or clear the filters.</p>
-          <button className="x-btn small" onClick={() => setParams({}, { replace: true })}>Clear filters</button></Card>}
+          <Action className="x-btn small" onClick={() => setParams({}, { replace: true })}>Clear filters</Action></Card>}
     </section>
   </div>;
 }

@@ -1,3 +1,4 @@
+import { GlassRow, Field, Action } from '../Controls';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { deleteWellnessRecord, getWellnessRecords, restoreWellnessRecord, saveWellnessRecord, saveWellnessRecords, subscribeWellness, validateWellness, wellnessToday, type WellnessRecord } from '../app/wellnessStore';
 import { Card, CardHead, Dialog, Icon, PageHead, Soon, Stat, toast } from './ui';
@@ -71,7 +72,7 @@ export default function Nutrition() {
         <span>Viewing</span>
         <input type="date" aria-label="Nutrition day" value={day} max={today} onChange={(e) => { if (e.target.value && e.target.value <= today) setDay(e.target.value); }} />
       </label>
-      <button className="x-btn ghost" onClick={() => setAdding(true)}><Icon name="plus" />Add manually</button>
+      <Action className="x-btn ghost" onClick={() => setAdding(true)}><Icon name="plus" />Add manually</Action>
     </PageHead>
 
     <div className="x-nutrition-grid">
@@ -80,13 +81,13 @@ export default function Nutrition() {
         <p className="x-nutrition-lead">Snap a photo or type what you ate. Numbers come from a food table, and you check the portion before saving.</p>
         <div className="x-nutrition-conversation">
           <div className="x-nutrition-welcome">
-            <button className="x-nutrition-talk" aria-label="Voice notes are coming soon" onClick={soon}><span className="x-orb" /></button>
+            <GlassRow className="x-nutrition-talk" aria-label="Voice notes are coming soon" onClick={soon}><span className="x-orb" /></GlassRow>
             <h3>Good food. One simple conversation.</h3>
             <p>“2 roti, dal and a bowl of curd.”</p>
           </div>
         </div>
         <form className="x-nutrition-composer" onSubmit={describe}>
-          <button type="button" className="x-nutrition-attach" aria-label="Snap or upload a meal photo" title="Snap or upload a meal photo" onClick={() => fileRef.current?.click()}><Icon name="camera" /></button>
+          <Action type="button" className="x-nutrition-attach" aria-label="Snap or upload a meal photo" title="Snap or upload a meal photo" onClick={() => fileRef.current?.click()}><Icon name="camera" /></Action>
           <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => {
             const photo = e.target.files?.[0]; e.target.value = '';
             if (photo && photo.size > MAX_PHOTO) toast('This photo is over 25 MB. Take a new photo or choose a smaller one.');
@@ -94,12 +95,12 @@ export default function Nutrition() {
           }} />
           <textarea aria-label="What you ate" placeholder="I ate…" rows={1} value={text} maxLength={500} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
-          <button type="button" className="x-nutrition-talk is-small" aria-label="Voice notes are coming soon" onClick={soon}><span className="x-orb" /></button>
-          <button type="submit" className="x-nutrition-send" aria-label="Send meal"><Icon name="arrow" /></button>
+          <GlassRow type="button" className="x-nutrition-talk is-small" aria-label="Voice notes are coming soon" onClick={soon}><span className="x-orb" /></GlassRow>
+          <Action type="submit" className="x-nutrition-send" aria-label="Send meal"><Icon name="arrow" /></Action>
         </form>
         <div className="x-nutrition-connect">
-          <button className="x-btn" onClick={() => setAdding(true)}>Add a meal manually</button>
-          <button className="x-btn ghost" onClick={() => setEstimate({})}><Icon name="search" />Search food</button>
+          <Action className="x-btn" onClick={() => setAdding(true)}>Add a meal manually</Action>
+          <Action className="x-btn ghost" onClick={() => setEstimate({})}><Icon name="search" />Search food</Action>
         </div>
       </Card>
 
@@ -117,7 +118,7 @@ export default function Nutrition() {
 
       <Card className="x-nutrition-log">
         <CardHead title={<>Food journal <span className="x-nutrition-muted">· {label}</span></>}>
-          {yesterday.length > 0 && <button type="button" className="x-text-button" onClick={copyYesterday}>Copy previous day</button>}
+          {yesterday.length > 0 && <Action type="button" className="x-text-button" onClick={copyYesterday}>Copy previous day</Action>}
         </CardHead>
         {meals.length ? <ul className="x-nutrition-meals" aria-label={`Meals for ${label}`}>
           {meals.map((m) => <li key={m.id} className="x-nutrition-meal">
@@ -125,8 +126,8 @@ export default function Nutrition() {
             <span className="x-nutrition-meal-copy"><b>{m.title}</b><small>{m.note} · {fmt(m.protein)} g protein</small></span>
             <span className="x-nutrition-kcal"><b>{fmt(m.calories)}</b><small>kcal</small></span>
             {m.sample ? <span className="x-badge">Sample</span> : <>
-              <button type="button" className="x-icon-btn small" aria-label={`Edit ${m.title}`} title="Edit or change portion" onClick={() => setAdding(m)}><Icon name="pencil" /></button>
-              <button type="button" className="x-icon-btn small" aria-label={`Delete ${m.title}`} title="Delete" onClick={() => remove(m)}><Icon name="close" /></button>
+              <Action type="button" className="x-icon-btn small" aria-label={`Edit ${m.title}`} title="Edit or change portion" onClick={() => setAdding(m)}><Icon name="pencil" /></Action>
+              <Action type="button" className="x-icon-btn small" aria-label={`Delete ${m.title}`} title="Delete" onClick={() => remove(m)}><Icon name="close" /></Action>
             </>}
           </li>)}
         </ul> : <p className="x-empty x-nutrition-empty">No meals logged for {label}. Add one manually to start your food journal.</p>}
@@ -188,7 +189,7 @@ function AddMeal({ day, edit, onClose, onSaved }: { day: string; edit?: Meal; on
   return <Dialog open onClose={onClose} kicker="Nutrition" title={edit ? 'Edit meal' : 'Add a meal'}>
     <form className="x-nutrition-form" onSubmit={submit} noValidate>
       <p className="x-nutrition-dialog-lead">Enter what you know. Values from a label or another app work best.</p>
-      <label className="x-field">What you ate<input value={f.what} maxLength={100} placeholder="e.g. Greek yogurt with berries" required onChange={set('what')} /></label>
+      <div className="x-field"><Field label="What you ate" value={f.what} maxLength={100} placeholder="e.g. Greek yogurt with berries" required onChange={set('what')} /></div>
       <div className="x-form-grid">
         <label className="x-field">Meal<select value={f.meal} onChange={set('meal')}>{MEALS.map((m) => <option key={m}>{m}</option>)}</select></label>
         <label className="x-field">Day<input type="date" value={f.day} max={wellnessToday()} required onChange={set('day')} /></label>
@@ -199,7 +200,7 @@ function AddMeal({ day, edit, onClose, onSaved }: { day: string; edit?: Meal; on
         {numberField('Fat (g)', 'fat')}
       </div>
       {error && <p className="x-nutrition-error" role="alert">{error}</p>}
-      <div className="x-nutrition-dialog-foot"><span>Saved to your food journal.</span><button className="x-btn" type="submit">{edit ? 'Save changes' : 'Add meal'}</button></div>
+      <div className="x-nutrition-dialog-foot"><span>Saved to your food journal.</span><Action className="x-btn" type="submit">{edit ? 'Save changes' : 'Add meal'}</Action></div>
     </form>
   </Dialog>;
 }

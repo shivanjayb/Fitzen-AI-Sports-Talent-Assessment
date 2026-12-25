@@ -1,3 +1,4 @@
+import { Action, Field, RouteAction } from '../Controls';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { exerciseById } from '@fitzen/engines';
@@ -104,14 +105,14 @@ export default function Journal() {
             onChange={(e) => { setNote(e.target.value); setError(''); }} />
           <div className="x-journal-moods" role="group" aria-label="Mood">
             <span>Mood</span>
-            {MOODS.map((m) => <button key={m} type="button" className="x-chip" aria-pressed={mood === m} onClick={() => { setMood(mood === m ? null : m); setError(''); }}>{m}</button>)}
+            {MOODS.map((m) => <Action key={m} type="button" className="x-chip" aria-pressed={mood === m} onClick={() => { setMood(mood === m ? null : m); setError(''); }}>{m}</Action>)}
           </div>
           {error && <p className="x-journal-error" role="alert">{error}</p>}
           <div className="x-journal-foot">
             <input type="date" className="x-journal-date num" aria-label="Journal date" value={date} max={wellnessToday()} required onChange={(e) => setDate(e.target.value)} />
             <span className="x-spacer" />
             <span className="x-journal-private">Only you can see this.</span>
-            <button type="submit" className="x-btn accent x-journal-save" disabled={!note.trim()} title={note.trim() ? undefined : 'Write a note to save it'}>Save check-in</button>
+            <Action type="submit" className="x-btn accent x-journal-save" disabled={!note.trim()} title={note.trim() ? undefined : 'Write a note to save it'}>Save check-in</Action>
           </div>
         </form>
       </Card>
@@ -126,7 +127,7 @@ export default function Journal() {
           </div>
           <div className="x-journal-ai-foot">
             <span>Not connected yet</span><span className="x-spacer" />
-            <button className="x-btn small x-journal-on-dark" onClick={() => toast('Connecting your AI is coming soon.')}>Connect your AI</button>
+            <Action className="x-btn small x-journal-on-dark" onClick={() => toast('Connecting your AI is coming soon.')}>Connect your AI</Action>
           </div>
         </Card>
 
@@ -156,25 +157,25 @@ export default function Journal() {
             const name = exerciseById(s.report.exerciseId)?.name ?? 'Assessment';
             return <li key={s.id}>
               <span><b>{name}</b><small>{fullDate(new Date(s.report.startedAt))}</small></span>
-              <button className="x-btn small ghost" onClick={() => addNote(name)}><Icon name="pencil" />Add a note</button>
+              <Action className="x-btn small ghost" onClick={() => addNote(name)}><Icon name="pencil" />Add a note</Action>
             </li>;
           })}</ul> : <div className="x-journal-sessions-empty">
             <p className="x-empty">Your last assessment sessions appear here, ready for a note on how they felt.</p>
-            <Link className="x-btn small ghost" to="/train">Start a session</Link>
+            <RouteAction className="x-btn small ghost" to="/train">Start a session</RouteAction>
           </div>}
         </Card>
       </aside>
 
       <Card className="x-journal-history">
         <CardHead title={<>Check-ins <span className="x-journal-muted">· {list.length}{sample ? ' · Sample data' : ''}</span></>}>
-          <button className="x-icon-btn small" aria-label="Reload check-ins" onClick={reload}><Icon name="refresh" /></button>
+          <Action className="x-icon-btn small" aria-label="Reload check-ins" onClick={reload}><Icon name="refresh" /></Action>
         </CardHead>
         {list.length ? <div className="x-journal-entries">{list.map((e) => <article key={e.key} className={`x-journal-entry${e.record ? '' : ' is-sample'}`}>
           <div className="x-journal-entry-head">
             <time dateTime={e.date}>{fullDate(e.date)}</time>
             <span className="x-badge">{e.mood}</span>
             <span className="x-spacer" />
-            {e.record ? <button className="x-icon-btn small" aria-label={`Delete check-in from ${fullDate(e.date)}`} onClick={() => remove(e.record!)}><Icon name="close" /></button>
+            {e.record ? <Action className="x-icon-btn small" aria-label={`Delete check-in from ${fullDate(e.date)}`} onClick={() => remove(e.record!)}><Icon name="close" /></Action>
               : <span className="x-badge">Sample data</span>}
           </div>
           <p className="x-journal-entry-text">{e.text}</p>

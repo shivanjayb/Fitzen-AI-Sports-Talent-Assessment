@@ -1,3 +1,4 @@
+import { GlassRow, RouteAction } from '../Controls';
 import { GlassButton, GlassCard, GlassSegmented } from '@zakisheriff/liquid-glass';
 import { Appearance } from './Appearance';
 import { useEffect, useState } from 'react';
@@ -17,7 +18,7 @@ const steps = [
   ['reports', 'Performance reports', 'Track changes over time.', 'Check your range of motion, tempo and rep quality. Compare sessions of the same exercise to see what changed.'],
 ] as const;
 
-const release = 'https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/download/v6.0.0';
+const release = 'https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/download/v6.1.0';
 
 function MotionStudy() {
   const [balance, setBalance] = useState(false);
@@ -46,7 +47,7 @@ function Platforms() {
   const [ios, setIos] = useState(false);
   return <>
     <div className="pf-platforms">
-      <GlassButton size="sm" href={release+'/Fitzen-6.0.0-Android.apk'}>
+      <GlassButton size="sm" href={release+'/Fitzen-6.1.0-Android.apk'}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M4 4l1-.6 2.6 4.1a12 12 0 0 1 8.8 0L19 3.4l1 .6-2.5 4.1A11 11 0 0 1 23 17H1a11 11 0 0 1 5.5-8.9ZM7 12a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 1 0 7 12Zm10 0a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 1 0 17 12Z"/></svg>
         Download Android APK
       </GlassButton>
@@ -59,8 +60,8 @@ function Platforms() {
       <strong>On iPhone</strong>
       <p>Open Fitzen in Safari and choose Share → Add to Home Screen. The native app isn’t on the App Store yet.</p>
       <Link to="/home">Open web app</Link>
-      <a href={release+'/Fitzen-6.0.0-iOS-Simulator-arm64.zip'}>iOS Simulator for Mac</a>
-      <a href={release+'/Fitzen-6.0.0-iOS-Source.zip'}>Xcode source</a>
+      <a href={release+'/Fitzen-6.1.0-iOS-Simulator-arm64.zip'}>iOS Simulator for Mac</a>
+      <a href={release+'/Fitzen-6.1.0-iOS-Source.zip'}>Xcode source</a>
     </div>
   </>;
 }
@@ -78,8 +79,8 @@ export default function XLanding() {
         <a href="#how">How it works</a><Link to="/train">Exercises</Link>
         <Link to={user ? '/coach' : '/auth?next=%2Fcoach'}>For coaches</Link>
       </nav>
-      <div className="pf-actions"><Appearance />{user ? <Link className="pf-button" to="/home">Dashboard <Icon name="arrow"/></Link> :
-        <><Link to="/auth">Sign in</Link><Link className="pf-button" to="/auth?mode=create">Get started <Icon name="arrow"/></Link></>}</div>
+      <div className="pf-actions"><Appearance />{user ? <RouteAction className="pf-button" to="/home">Dashboard <Icon name="arrow"/></RouteAction> :
+        <><RouteAction className="x-text-button" to="/auth">Sign in</RouteAction><RouteAction className="pf-button" to="/auth?mode=create">Get started <Icon name="arrow"/></RouteAction></>}</div>
     </header>
     <main>
       <section className="pf-hero" data-theme="dark">
@@ -89,17 +90,17 @@ export default function XLanding() {
           <h1>Every move,<br/><span>measured.</span></h1>
           <p>Use your camera to count reps, check your form and track progress across {EXERCISES.length} exercises.</p>
           <div className="pf-actions">
-            <Link className="pf-button primary" to="/home" onClick={()=>setSampleMode(false)}>Continue on web <Icon name="arrow"/></Link>
-            <Link className="pf-button demo" to="/home" onClick={() => setSampleMode(true)}><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden><path fill="currentColor" d="M2 1L13 8 2 15Z"/></svg>Explore demo</Link>
+            <RouteAction className="pf-button primary" to="/home" onClick={()=>setSampleMode(false)}>Continue on web <Icon name="arrow"/></RouteAction>
+            <RouteAction className="pf-button demo" to="/home" onClick={() => setSampleMode(true)}><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden><path fill="currentColor" d="M2 1L13 8 2 15Z"/></svg>Explore demo</RouteAction>
           </div>
           <Platforms />
         </div>
       </section>
       <section id="how" aria-label="How it works">
         {steps.map(([icon,title,summary,body],i) => <article key={icon}><GlassCard radius="24px" padding="20px">
-          <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
+          <GlassRow type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
             <Icon name={icon}/><span><strong>{title}</strong>{summary}</span><b aria-hidden>{open === i ? '−' : '+'}</b>
-          </button>
+          </GlassRow>
           {open === i && <p>{body}</p>}
         </GlassCard></article>)}
       </section>

@@ -33,7 +33,7 @@
 .x .muted, .x .faint { color: var(--x-ink-2); }
 
 /* surfaces: light glass cards */
-.x .glass, .x .panel, .x .rows, .x .tile, .x .insight, .x .kv > div, .x .empty {
+.x .glass, .x .panel:not(.fit-panel), .x .rows, .x .tile, .x .insight, .x .kv > div, .x .empty {
   background-color: transparent; background-image: var(--x-glass); box-shadow: var(--x-glass-edge); border: 0;
 }
 .x .glass, .x .panel, .x .tile { border-radius: var(--x-radius-card) !important; }
@@ -72,9 +72,9 @@
 .x .search input { font: 400 14px var(--font); letter-spacing: 0; }
 .x .search:focus-within { box-shadow: inset 0 0 0 1.5px var(--x-accent); }
 .x .field span { font-size: 12px; color: var(--x-ink-2); }
-.x .field input, .x .field select, .x .field textarea, .x .page input[type=date], .x .page textarea {
+.x .field input:not(.lg-input input), .x .field select, .x .field textarea, .x .page input[type=date], .x .page textarea {
   background: var(--x-well); border: 0; border-radius: var(--x-radius-control); font: 400 14px var(--font); letter-spacing: 0; color: var(--x-ink); }
-.x .field input:focus, .x .field select:focus, .x .field textarea:focus, .x .page textarea:focus { background: #fff; box-shadow: inset 0 0 0 1.5px var(--x-accent); outline: 0; }
+.x .field input:not(.lg-input input):focus, .x .field select:focus, .x .field textarea:focus, .x .page textarea:focus { background: #fff; box-shadow: inset 0 0 0 1.5px var(--x-accent); outline: 0; }
 
 /* small parts */
 .x .steps li::before { background-image: var(--x-accent-fill); color: #fff; font-weight: 500; }
