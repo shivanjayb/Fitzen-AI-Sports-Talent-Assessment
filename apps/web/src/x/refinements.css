@@ -1,0 +1,94 @@
+/* Keep independent contrast levels for controls, wells and the canvas. */
+html[data-theme=dark], html[data-theme=dark] .x .x-frame {
+  --fit-solid:#485773;
+  --x-ambient:radial-gradient(ellipse at 4% 0%,#452d26,transparent 42%),radial-gradient(ellipse at 95% 0%,#273652,transparent 52%),#12151c;
+  --x-well:#303744;
+  --x-surface:#242a35;
+  --x-ink-3:#bfc6d3;
+  --x-line:#404652;
+  --x-line-strong:#626b79;
+  --x-glass:linear-gradient(132deg,#303540ed,#1c212bf5);
+}
+html[data-theme=dark] .x .x-frame .x-card > .fit-pane {--lg-fill:#202632c9}
+html[data-theme=dark] .x .x-frame .fit-sections [aria-current] {--fit-solid:#ad400f}
+html[data-theme=dark] .x :is(.x-train-select,.x-journal-text:focus,.x-journal-date,.x-account-state,.x-onboard-option:has(input:checked),.x-onboard-steps li[aria-current=step]) {
+  background:var(--x-well);color:var(--x-ink)
+}
+html[data-theme=dark] .x .x-body-add-cta {background:var(--x-surface);color:var(--x-ink)}
+.x .x-train-chips,.x .x-journal-moods {gap:9px}
+.fz-more {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px;margin:22px 0}
+.x .fz-profile,.x .x-body-grid,.x .x-journal-grid {
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  grid-template-rows:auto;gap:clamp(14px,2vw,24px)
+}
+.x .fz-profile > :is(.x-account-settings,.x-account-view) {grid-column:auto;grid-row:auto;order:0}
+.x .fz-profile .x-glass-panel {background:#35180fb8}
+.fz-settings,.fz-disclosure {grid-column:1/-1;min-width:0}
+.fz-settings {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.fz-settings details,.fz-disclosure {
+  background:var(--x-glass);border-radius:22px;box-shadow:var(--x-glass-edge);
+  padding:0 clamp(14px,2vw,24px);scroll-margin-top:98px
+}
+.fz-settings details[open],.fz-disclosure[open] {padding-bottom:18px}
+.x :is(.fz-settings details,.fz-disclosure) > summary {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 0;list-style:none;cursor:pointer;font-size:16px;font-weight:650;color:var(--x-ink)
+}
+:is(.fz-settings,.fz-disclosure) summary::-webkit-details-marker {display:none}
+:is(.fz-settings details,.fz-disclosure) > summary::after {content:'+';font-size:23px;line-height:1;color:var(--fit-selected)}
+:is(.fz-settings details,.fz-disclosure)[open] > summary::after {content:'−'}
+.x .x-body-grid .x-body-visual {grid-column:1;grid-row:span 2;--fit-wash:radial-gradient(ellipse at 35% 60%,#f390523d,transparent 66%)}
+.x .x-body-add-list .lg-button__label {width:100%;display:flex;justify-content:space-between;gap:8px}
+.fz-signal-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:var(--x-gap);margin-top:18px}
+.x .fz-signal-grid .x-card {min-height:216px;padding:22px;min-width:0}
+.x .fz-signal-grid .x-vitals-hero {grid-column:1/-1}
+.x .fz-rest {gap:14px;justify-content:center;--fit-wash:linear-gradient(115deg,#141e2e,#55362d);color:white}
+.x .fz-rest svg,.x .x-labs-empty svg {color:var(--lg-accent)}
+.fz-rest p,.fz-missing p {font-size:14px;line-height:1.6;max-width:52ch}
+.fz-missing ul {display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:20px 0}
+.fz-missing li {padding:9px 14px;background:var(--x-well);border-radius:12px;font-size:14px}
+.x .x-journal-grid {grid-template-areas:"compose history" "side side"}
+.x .x-journal-moods {margin:0 0 16px}
+.x .x-journal-history .x-journal-entries {max-height:420px;overflow:auto}
+.x .x-journal-foot {flex-wrap:wrap;gap:10px}
+.x .x-labs-grid {display:block}
+.x .x-labs-empty {text-align:center;align-items:center;padding:clamp(22px,6vw,76px) 14px;background:var(--x-well);border-radius:20px}
+.x .x-labs-empty p {max-width:44ch}
+.x .x-labs-empty strong {font-size:20px;letter-spacing:-.03em}
+@media(max-width:960px) {
+  .x .fz-profile,.x .x-body-grid,.x .x-journal-grid {grid-template-columns:minmax(0,1fr)}
+  .x .x-journal-grid {grid-template-areas:"compose" "history" "side"}
+  .x .x-body-grid .x-body-visual {grid-row:auto}
+  .x .fz-profile .x-account-view {min-height:220px}
+}
+@media(max-width:760px) {
+  .x .x-labs-table,.x .x-labs-table tbody {display:block}
+  .x .x-labs-table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .x .x-labs-table tbody tr {display:grid;gap:7px;background:var(--x-well);padding:16px;border-radius:16px;margin-bottom:12px}
+  .x .x-labs-table tbody :is(th,td) {padding:0;white-space:normal;overflow-wrap:anywhere;text-align:left}
+  .x .x-labs-table td[data-label]::before {content:attr(data-label) ' · ';color:var(--x-ink-3)}
+  .x .x-labs-table td:last-child {display:flex;align-items:center;justify-content:space-between}
+  .x .x-journal-moods > span {width:100%}
+  .x .x-journal-moods .fit-action {padding-inline:8px;flex:1}
+  .x .x-journal-moods {gap:5px}
+  .x .x-journal-private {display:none}
+  .x .fz-vitals .lg-track {max-width:100%}
+}
+html[data-theme=dark] .x .x-body-pin-add {background:#ffb488;color:#2a1912}
+html[data-theme=light] .x .x-body-pin-add {color:white}
+.x .x-labs-results .x-labs-note {margin-top:18px}
+/* Narrow fields must shrink with the grid, including inside a disclosure. */
+.x .fz-settings :is(.x-account-form, .x-account-form fieldset) {grid-template-columns:minmax(0,1fr)}
+.x .fz-settings :is(.x-field,.lg-input,.lg-input__field,.lg-input input,select) {min-width:0;max-width:100%}
+.x .fz-settings .x-form-grid.three {align-items:end}
+html[data-theme=dark] .x .x-field :is(input:not(.lg-input input),select,textarea),
+html[data-theme=dark] .x .fit-dialog :is(input[type=number],input[type=date],select,textarea) {
+  background:var(--x-well);color:var(--x-ink)
+}
+@media(max-width:760px) {
+  .x .fz-settings .x-form-grid.three {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .x .fz-settings .x-form-grid.three > :is(div.x-field,.x-choice,:last-child) {grid-column:1/-1}
+  .x .fz-settings .x-account-form fieldset:first-child .x-field {grid-column:1/-1}
+  .x .fz-settings .x-account-full {padding:14px 10px}
+  .x .fz-settings .x-account-form {gap:14px}
+}

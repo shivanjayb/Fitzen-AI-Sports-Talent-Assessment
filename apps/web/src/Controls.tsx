@@ -17,7 +17,7 @@ function surface(className = '', pressed = false): GlassButtonProps {
     destructive: danger,
     size: has('pf-button') && has('primary', 'demo') ? 'lg' : compact ? 'sm' : 'md',
     variant: filled ? 'filled' : selected ? 'tinted-filled' : 'glass',
-    tint: danger ? undefined : filled ? (has('accent','primary','finish') ? '#be410a' : '#212936') : selected ? 'var(--fit-selected)' : undefined,
+    tint: danger ? undefined : filled ? (has('accent','primary','finish') ? '#be410a' : 'var(--fit-solid, #212936)') : selected ? 'var(--fit-selected)' : undefined,
   };
 }
 

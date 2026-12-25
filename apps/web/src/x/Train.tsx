@@ -9,6 +9,7 @@ import { getHistory, isEligibleSession, measureOf } from '../app/store';
 import { Card, CardHead, Icon, PageHead, Stat } from './ui';
 import './train.css';
 
+const PAGE_SIZE = 8;
 const MODE = { reps: 'Reps', hold: 'Hold', event: 'Power' } as const;
 const catLabel = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? id;
 
@@ -29,7 +30,7 @@ function ExCard({ ex, latest }: { ex: ExerciseDef; latest?: string }) {
   const on = () => setPlay(true), off = () => setPlay(false);
   return <article className="x-card x-tile x-train-ex" onMouseEnter={on} onMouseLeave={off} onFocus={on} onBlur={off}>
     <Link to={`/exercise/${ex.id}`} className="x-train-ex-link">
-      <div className="x-train-art"><ExerciseArt def={ex} play={play} w={480} h={360} /></div>
+      <div className="x-train-art"><ExerciseArt def={ex} frame={play ? 'key' : 'start'} play={play} w={480} h={360} /></div>
       <h3>{ex.name}</h3>
       <span className="x-caption">{catLabel(ex.category)} · {MODE[ex.mode]}{ex.mode === 'hold' ? ` ${ex.hold?.targetSec ?? 30} s` : ''}</span>
     </Link>
@@ -50,17 +51,25 @@ export default function Train() {
   const upload = params.get('upload') === '1';
   useEffect(() => { if (upload) uploadCard.current?.scrollIntoView({ block: 'center' }); }, [upload]);
 
-  const category = params.get('type') ?? 'all', mode = params.get('mode') ?? 'all', query = params.get('q') ?? '';
+  const query = params.get('q') ?? '';
+  const mode = params.get('mode') ?? 'all';
+  // Search spans the catalogue until a category is explicitly selected.
+  const requested = params.get('type');
+  const category = requested === 'all' || CATEGORIES.some(c => c.id === requested)
+    ? requested : query.trim() || mode !== 'all' ? 'all' : 'gym';
+  const limit = Math.max(1, Math.min(Math.ceil(EXERCISES.length / PAGE_SIZE),
+    Math.floor(Number(params.get('page'))) || 1)) * PAGE_SIZE;
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params);
-    if (!value || value === 'all') next.delete(key); else next.set(key, value);
+    if (key !== 'page') next.delete('page');
+    if (!value || (value === 'all' && key !== 'type')) next.delete(key); else next.set(key, value);
     setParams(next, { replace: true });
   };
   const needle = query.trim().toLocaleLowerCase();
   const list = EXERCISES.filter((e) => (category === 'all' || e.category === category) && (mode === 'all' || e.mode === mode) &&
     (!needle || [e.name, catLabel(e.category), ...e.muscles, ...e.equipment].some((v) => v.toLocaleLowerCase().includes(needle))));
   const latest = useMemo(latestByExercise, []);
-  const filtered = category !== 'all' || mode !== 'all' || !!query;
+  const filtered = category !== 'gym' || mode !== 'all' || !!query;
   const recent = [...latest].slice(0, 8);
 
   return <div className="x-train">
@@ -126,8 +135,8 @@ export default function Train() {
         </div>
       </div>
       <div className="x-train-chips" role="group" aria-label="Categories">
-        <Action className="x-chip" aria-pressed={category === 'all'} onClick={() => set('type', 'all')}>All</Action>
         {CATEGORIES.map((c) => <Action key={c.id} className="x-chip" aria-pressed={category === c.id} onClick={() => set('type', c.id)}>{c.label}</Action>)}
+        <Action className="x-chip" aria-pressed={category === 'all'} onClick={() => set('type', 'all')}>All</Action>
       </div>
       <div className="fit-modes">
         <GlassSegmented aria-label="Measured by" size="sm" options={['All types', MODE.reps, MODE.hold, MODE.event]}
@@ -135,9 +144,15 @@ export default function Train() {
           onChange={i => set('mode', ['all','reps','hold','event'][i]!)} />
         {filtered && <Action className="x-text-button" onClick={() => setParams({}, { replace: true })}>Clear filters</Action>}
       </div>
-      {list.length ? <div className="x-train-grid">{list.map((e) => <ExCard key={e.id} ex={e} latest={latest.get(e.id)} />)}</div>
+      {list.length ? <div className="x-train-grid">{list.slice(0, limit).map((e) => <ExCard key={e.id} ex={e} latest={latest.get(e.id)} />)}</div>
         : <Card className="x-train-none"><p className="x-empty">No movement matches. Try another name or clear the filters.</p>
           <Action className="x-btn small" onClick={() => setParams({}, { replace: true })}>Clear filters</Action></Card>}
+      {list.length > limit && <div className="fz-more">
+        <span role="status">Showing {limit} of {list.length}</span>
+        <Action type="button" className="x-btn ghost" onClick={() => set('page', String(limit / PAGE_SIZE + 1))}>
+          Show {Math.min(PAGE_SIZE, list.length - limit)} more
+        </Action>
+      </div>}
     </section>
   </div>;
 }

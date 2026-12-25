@@ -1,7 +1,7 @@
 import { Action, Field, RouteAction } from '../Controls';
 import { GlassAlert, GlassSwitch } from '@zakisheriff/liquid-glass';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { EXERCISES, exerciseById, type DietPattern } from '@fitzen/engines';
 import Figure from '../app/Figure';
 import { getHistory, getProfile, importGuestHistory, INDIAN_STATES, measureOf, saveProfile, SYNCED, syncHistory, type Profile as P } from '../app/store';
@@ -214,7 +214,7 @@ function AthleteProfile() {
         </div>
         <p className="x-mini-note">Sitting height improves the growth-spurt estimate.</p>
       </fieldset>
-      <fieldset><legend><Icon name="train" size={16} />Sport</legend>
+      <details><summary>Sport &amp; training</summary><fieldset><legend className="sr-only">Sport</legend>
         <div className="x-form-grid three">
           <div className="x-field"><Field label="Main sport" value={d.sport} placeholder="e.g. athletics, kabaddi, hockey" onChange={(e) => set({ sport: e.target.value })} /></div>
           <div className="x-field"><Field label="Village / city" value={d.city} onChange={(e) => set({ city: e.target.value })} /></div>
@@ -225,16 +225,18 @@ function AthleteProfile() {
         <Stepper label="Training days a week" value={d.trainingDaysPerWeek} set={(v) => set({ trainingDaysPerWeek: v })} max={7} />
         <Stepper label="Sleep per night" value={d.sleepHours} set={(v) => set({ sleepHours: v })} min={3} max={12} step={0.5} unit=" h" />
         <Choice label="Have a coach?" value={d.hasCoach} options={[[true, 'Yes'], [false, 'No']] as const} set={(hasCoach) => set({ hasCoach })} />
+      </fieldset></details>
+      <details><summary>Nutrition</summary><fieldset><legend className="sr-only">Nutrition</legend>
         <Choice label="Diet" value={d.diet.pattern} options={(['vegetarian', 'eggetarian', 'non-vegetarian', 'vegan'] as DietPattern[]).map((x) => [x, x[0]!.toUpperCase() + x.slice(1)] as const)} set={(pattern) => set({ diet: { ...d.diet, pattern } })} />
         <Stepper label="Meals a day" value={d.diet.mealsPerDay} set={diet('mealsPerDay')} min={1} max={6} />
         <Stepper label="Dal / egg / paneer / meat servings" value={d.diet.proteinServingsPerDay} set={diet('proteinServingsPerDay')} max={8} />
         <Stepper label="Milk / curd (glass or bowl)" value={d.diet.milkServingsPerDay} set={diet('milkServingsPerDay')} max={6} />
         <Stepper label="Fruit & vegetable servings" value={d.diet.fruitVegServingsPerDay} set={diet('fruitVegServingsPerDay')} max={10} />
-      </fieldset>
-      <fieldset><legend><Icon name="camera" size={16} />Camera &amp; voice</legend>
+      </fieldset></details>
+      <details><summary>Camera &amp; voice</summary><fieldset><legend className="sr-only">Camera &amp; voice</legend>
         <Choice label="Pose model" hint="Heavier is more accurate, but slower." value={d.model} options={[['lite', 'Lite'], ['full', 'Full'], ['heavy', 'Heavy']] as const} set={(model) => set({ model })} />
         <Choice label="Voice coaching" hint="Spoken rep counts and cues." value={d.voice} options={[[true, 'On'], [false, 'Off']] as const} set={(voice) => set({ voice })} />
-      </fieldset>
+      </fieldset></details>
       <div className="x-account-foot">
         <span role="status" className="x-account-status">{msg || 'Saved on this device and privately backed up when you sign in.'}</span>
         <Action className="x-btn" disabled={!dirty}>Save</Action>
@@ -297,7 +299,7 @@ function AccountCard() {
     return 'Saved.';
   });
 
-  return <section className="x-card x-account-full" id="account" aria-labelledby="x-acct">
+  return <section className="x-card x-account-full" aria-labelledby="x-acct">
     <h2 id="x-acct"><Marker />{acct ? 'Account & leaderboards' : 'Finish your account'}</h2>
     {!acct && <p className="x-account-note" style={{ marginTop: 0 }}>You’re signed in. Add the name others see and your birth year (it keeps under-18s protected), then choose <b>Finish my account</b>. This unlocks leaderboards, groups and coaches.</p>}
     <form className="x-account-form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
@@ -379,6 +381,12 @@ function AccountCard() {
 /* ---------- page ---------- */
 export default function Profile() {
   const { ready, user } = useIdentity();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== '#athlete' && hash !== '#account') return;
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }));
+    return () => cancelAnimationFrame(frame);
+  }, [hash, user?.id]);
   const [ai, setAi] = useState(false);
   const [onboard, setOnboard] = useState(false);
   const [rev, setRev] = useState(0);
@@ -390,29 +398,20 @@ export default function Profile() {
 
   return <div>
     <PageHead title="Profile" subtitle="Your preferences, connections and data." />
-    <div className="x-account-grid">
+    <div className="x-account-grid fz-profile">
       <section className="x-card x-account-settings" aria-labelledby="x-settings">
         <h2 id="x-settings"><Marker />Settings</h2>
-        <Row title="Chat & reflections" state={<Soon />} actions={<Action type="button" className="x-btn" onClick={() => setAi(true)}>Connect a chat AI</Action>}>
-          Connect ChatGPT, Claude, Gemini, Grok, Mistral, DeepSeek, Groq or OpenRouter with your own API key for Ask Fitzen and journal reflections.</Row>
-        <Row title="Portraits & voice" state={<Soon />} actions={<Action type="button" className="x-btn ghost" aria-disabled="true" onClick={soon('Portraits and voice notes')}>Add OpenAI key</Action>}>
-          Add your own OpenAI key to create your portrait and transcribe voice notes.</Row>
         <Row title="Account" actions={!supabase ? <span className="x-account-state off"><i />Device only</span>
           : user ? <span className="x-account-state"><i />Signed in</span>
           : <RouteAction className="x-btn ghost" to="/auth?next=%2Fprofile">Sign in</RouteAction>}>
           {!supabase ? 'Online accounts are not configured on this build. Everything stays on this device.'
-            : !ready ? 'Checking your sign-in…' : user ? user.email ?? 'Signed in' : 'Sign in to keep your profile and sessions on every device, and to join leaderboards, groups and coaches.'}</Row>
+            : !ready ? 'Checking your sign-in…' : user ? user.email ?? 'Signed in' : 'Sign in to sync your sessions across devices.'}</Row>
         <Row title="Connected sources" actions={<RouteAction className="x-btn ghost" to="/integrations">Manage sources</RouteAction>}>Manage what comes into your health profile.</Row>
-        <Row title="Export your data" actions={<>
-          <Action type="button" className="x-btn ghost" onClick={() => exportData('csv')}>CSV</Action>
-          <Action type="button" className="x-btn ghost" onClick={() => exportData('json')}>JSON</Action></>}>
-          Download your assessment sessions and wellness records from this device. CSV opens in any spreadsheet.</Row>
-        <Row title="Privacy & data use" actions={<RouteAction className="x-btn ghost" to="/privacy">Read details</RouteAction>}>Understand how your camera, records and account data are handled.</Row>
-        <Row title="Sign out" actions={<Action type="button" className="x-btn ghost" disabled={!user || busy} onClick={async () => {
+        {user && <Row title="Sign out" actions={<Action type="button" className="x-btn ghost" disabled={!user || busy} onClick={async () => {
           setBusy(true);
           try { await signOut(supabase); toast('Signed out on this device.'); } catch { toast('Could not sign out. Check your connection and try again.'); }
           setBusy(false);
-        }}>Sign out</Action>}>{user ? 'End your session on this device.' : 'You are using Fitzen as a guest on this device.'}</Row>
+        }}>Sign out</Action>}>{user ? 'End your session on this device.' : 'You are using Fitzen as a guest on this device.'}</Row>}
       </section>
 
       <Card tone="orange" className="x-account-view">
@@ -420,11 +419,34 @@ export default function Profile() {
         <div className="x-glass-panel">
           <span>Profile &amp; view</span>
           <h2>{VIEW_NAME[view]}</h2>
-          <p>{age ? `${age} years` : 'Age not set'} · Peer comparisons are coming soon. Change your view, age or details anytime.</p>
+          <p>{age ? `${age} years` : 'Age not set'}</p>
           <Action type="button" className="x-btn ghost small" onClick={() => setOnboard(true)}>Edit preferences</Action>
         </div>
       </Card>
 
+      <div className="fz-settings">
+        <details id="athlete" open={hash === '#athlete'}>
+          <summary>Athlete profile</summary>
+          <AthleteProfile key={rev} />
+        </details>
+        {user && <details id="account" open={hash === '#account'}>
+          <summary>Account &amp; leaderboards</summary>
+          <AccountCard key={user.id} />
+        </details>}
+        <details>
+          <summary>Privacy &amp; export</summary>
+        <Row title="Export your data" actions={<>
+          <Action type="button" className="x-btn ghost" onClick={() => exportData('csv')}>CSV</Action>
+          <Action type="button" className="x-btn ghost" onClick={() => exportData('json')}>JSON</Action></>}>
+          Download your assessment sessions and wellness records from this device. CSV opens in any spreadsheet.</Row>
+        <Row title="Privacy & data use" actions={<RouteAction className="x-btn ghost" to="/privacy">Read details</RouteAction>}>Understand how your camera, records and account data are handled.</Row>
+        </details>
+        <details>
+          <summary>Upcoming features</summary>
+        <Row title="Chat & reflections" state={<Soon />} actions={<Action type="button" className="x-btn" onClick={() => setAi(true)}>Connect a chat AI</Action>}>
+          Connect ChatGPT, Claude, Gemini, Grok, Mistral, DeepSeek, Groq or OpenRouter with your own API key for Ask Fitzen and journal reflections.</Row>
+        <Row title="Portraits & voice" state={<Soon />} actions={<Action type="button" className="x-btn ghost" aria-disabled="true" onClick={soon('Portraits and voice notes')}>Add OpenAI key</Action>}>
+          Add your own OpenAI key to create your portrait and transcribe voice notes.</Row>
       <section className="x-card x-account-photos" aria-labelledby="x-photos">
         <div className="x-card-head"><Marker /><h2 id="x-photos">Portrait photos</h2><span className="x-spacer" /><Soon /></div>
         <p>Private reference photos for your portrait, kept apart from your records. Portrait generation is not available yet, so no photos are stored.</p>
@@ -444,8 +466,8 @@ export default function Profile() {
         </div>
       </section>
 
-      <AthleteProfile key={rev} />
-      <AccountCard key={user?.id} />
+        </details>
+      </div>
     </div>
     <AiSettings open={ai} onClose={() => setAi(false)} />
     {onboard && <Onboarding onClose={closeOnboard} />}

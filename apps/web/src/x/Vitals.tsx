@@ -1,8 +1,8 @@
 import { RouteAction } from '../Controls';
-import { useId } from 'react';
-import { Link } from 'react-router-dom';
-import { dayStart, fmt, mean, pointsFor, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
-import { Card, CardHead, Icon, MetricTile, PageHead, Soon, Stat, useExplore } from './ui';
+import { GlassSegmented } from '@zakisheriff/liquid-glass';
+import { useId, useState } from 'react';
+import { METRICS, dayStart, fmt, mean, pointsFor, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
+import { Card, CardHead, Icon, MetricTile, PageHead, Stat, useExplore } from './ui';
 import { RECOVERY_FORMULA, recoveryDays } from './recovery';
 import { readGoals } from './sleepGoals';
 import './vitals.css';
@@ -15,11 +15,6 @@ const daysAgo = (n: number) => { const t = dayStart(); return new Date(t.getFull
 const dayLabel = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 const ManageSources = () => <RouteAction className="x-btn ghost" to="/integrations">Manage sources<Icon name="arrow" /></RouteAction>;
-const Empty = ({ label }: { label: string }) => <div className="x-vitals-empty">
-  <p className="x-empty">{label} appears once a connected source records it.</p>
-  <RouteAction className="x-btn small ghost" to="/integrations">Connect a source</RouteAction>
-</div>;
-
 /** Last 30 days of recovery: device values where recorded, otherwise the Fitzen estimate. */
 function recoveryPoints(sample: boolean): { pts: Point[]; estimated: boolean } {
   const days = Array.from({ length: 30 }, (_, i) => daysAgo(29 - i));
@@ -73,28 +68,40 @@ function RecoveryHero({ month, estimated }: { month: Point[]; estimated: boolean
   </Card>;
 }
 
-const TrainingHeart = () => <Card className="x-vitals-train">
-  <CardHead title="Heart rate from training"><Soon /></CardHead>
-  <div className="x-vitals-train-body">
-    <span className="x-vitals-train-icon"><Icon name="watch" /></span>
-    <p><b>Coming soon · smartwatch heart rate during sessions</b>
-      <span>Pair a watch and each camera session will show your heart rate and effort beside your reps and form score.</span></p>
-  </div>
-</Card>;
+const sections = [
+  { title: 'Recovery', ids: ['rhr', 'hrv'] },
+  { title: 'Heart & lungs', ids: ['hr', 'spo2', 'resp', 'skin'] },
+  { title: 'Activity', ids: ['steps', 'active', 'strain', 'burned'] },
+];
 
 export default function Vitals() {
-  const sample = useSampleMode(); useDataVersion();
-  const tall = (i: number) => (i < 2 ? 'x-vitals-tall' : undefined);
+  const sample = useSampleMode();
+  useDataVersion();
+  const [section, setSection] = useState(0);
   const { pts, estimated } = recoveryPoints(sample);
-  return <>
-    <PageHead title="Vitals" subtitle={`${GROUP.length} signals from ${sample ? 'Sample data' : 'your imported and entered records'} · compared with your own recent days.`}>
+  const recovery = section === 0 && pts.some(p => +p.date >= +daysAgo(13));
+  const { ids } = sections[section]!;
+  const available = ids.filter(id => pointsFor(id, 30, sample).length);
+  const missing = ids.filter(id => !available.includes(id));
+  return <div className="fz-vitals">
+    <PageHead title="Vitals" subtitle={sample ? 'Sample data · Last 30 days' : 'Your readings over the last 30 days.'}>
       <ManageSources />
     </PageHead>
-    <div className="x-vitals-grid">
-      {pts.some((p) => +p.date >= +daysAgo(13)) ? <RecoveryHero month={pts} estimated={estimated} /> : <Card tone="dark" className="x-vitals-hero"><CardHead title="Recovery" /><Empty label="Recovery" />
-        <p className="x-vitals-estimate">{pts.length ? `No recovery in the last 14 days; the latest was ${fmt(pts.at(-1)!.value)}% on ${dayLabel(pts.at(-1)!.date)}.` : 'Or record 7 days of HRV or resting heart rate and Fitzen estimates it for you.'}</p></Card>}
-      {TILES.map((id, i) => <MetricTile key={id} id={id} group={GROUP} className={tall(i)} />)}
-      <TrainingHeart />
+    <GlassSegmented aria-label="Vital signs" options={sections.map(s => s.title)} size="sm" value={section} onChange={setSection} />
+    <div className="fz-signal-grid" key={section}>
+      {recovery && <RecoveryHero month={pts} estimated={estimated} />}
+      {section === 0 && !recovery && <Card tone="dark" className="fz-rest">
+        <Icon name="heart" size={26} />
+        <h2>Recovery</h2>
+        <p>{pts.length ? `Last recorded on ${dayLabel(pts.at(-1)!.date)} · ${fmt(pts.at(-1)!.value)}%. ` : ''}
+          Connect a source or record seven days of HRV or resting heart rate for a Fitzen estimate.</p>
+      </Card>}
+      {available.map(id => <MetricTile key={id} id={id} group={GROUP} />)}
+      {missing.length > 0 && <Card className="fz-missing">
+        <CardHead title={available.length ? 'No recent readings' : 'Waiting for readings'} />
+        <ul>{missing.map(id => <li key={id}>{METRICS[id]!.label}</li>)}</ul>
+        <p className="x-caption">These readings appear here when a connected source records them.</p>
+      </Card>}
     </div>
-  </>;
+  </div>;
 }

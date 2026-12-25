@@ -5,7 +5,6 @@ import XShell from './x/XShell';
 import Home from './app/Home';
 import XHome from './x/Home';
 import Landing from './x/XLanding';
-import { applyTheme, getTheme } from './app/theme';
 import { useIdentity } from './lib/supabase';
 import { syncHistory } from './app/store';
 import { syncWellness } from './app/wellnessStore';
@@ -28,8 +27,6 @@ const Dashboard = lazy(() => import('./app/Dashboard'));
 const Exercise = lazy(() => import('./app/Exercise'));
 const X = Object.fromEntries((['Train', 'Reports', 'Vitals', 'Sleep', 'Body', 'Nutrition', 'Journal', 'Labs', 'Profile', 'Integrations', 'Privacy'] as const)
   .map((k) => [k, lazy(() => import(`./x/${k}.tsx`))])) as Record<string, React.LazyExoticComponent<() => JSX.Element>>;
-
-applyTheme(getTheme());
 
 /** Every route change starts at the top (the browser keeps the old scroll otherwise). */
 function ScrollToTop() {

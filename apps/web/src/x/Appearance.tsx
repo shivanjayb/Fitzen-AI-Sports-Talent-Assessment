@@ -1,12 +1,13 @@
+import { applyTheme as setDocumentTheme } from '../app/theme';
 import { GlassMenu } from '@zakisheriff/liquid-glass';
 import { useState } from 'react';
 
 const system = window.matchMedia('(prefers-color-scheme: dark)');
 let preference = 'System';
-try { preference = localStorage.getItem('fitzen.appearance') || preference; } catch { /* private storage */ }
+try { preference = localStorage.getItem('fitzen.appearance') || (localStorage.getItem('fitzen.theme') === 'dark' ? 'Dark' : preference); } catch { /* private storage */ }
 function applyTheme() {
   const dark = preference === 'Dark' || (preference === 'System' && system.matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  setDocumentTheme(dark ? 'dark' : 'light');
 }
 applyTheme();
 system.addEventListener('change', applyTheme);

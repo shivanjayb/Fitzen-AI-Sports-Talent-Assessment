@@ -1,10 +1,9 @@
-import { Action, Field, RouteAction } from '../Controls';
+import { Action, RouteAction } from '../Controls';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { exerciseById } from '@fitzen/engines';
 import { deleteWellnessRecord, getWellnessRecords, restoreWellnessRecord, saveWellnessRecord, subscribeWellness, syncWellness, validateWellness, wellnessToday, type WellnessRecord } from '../app/wellnessStore';
 import { getHistory } from '../app/store';
-import { Card, CardHead, Icon, PageHead, Soon, toast } from './ui';
+import { Card, CardHead, Icon, PageHead, toast } from './ui';
 import { dayStart, fmt, realSeries, useSampleMode } from './sample';
 import { recoveryDays } from './recovery';
 import { readGoals } from './sleepGoals';
@@ -94,19 +93,18 @@ export default function Journal() {
   const sessions = getHistory().slice().sort((a, b) => b.report.startedAt.localeCompare(a.report.startedAt)).slice(0, 3);
 
   return <>
-    <PageHead title="Journal" subtitle="Private check-ins that connect your day to your data." />
+    <PageHead title="Journal" subtitle="Choose a mood and write a private note." />
     <div className="x-journal-grid">
       <Card className="x-journal-compose">
         <CardHead title="How are you feeling?" />
-        <p className="x-journal-lead">Connect the dots between your day and your data.</p>
         <form onSubmit={save}>
-          <label className="sr-only" htmlFor="x-journal-note">Your journal note</label>
-          <textarea id="x-journal-note" ref={area} className="x-journal-text" value={note} maxLength={1000} placeholder="What’s on your mind today?"
-            onChange={(e) => { setNote(e.target.value); setError(''); }} />
           <div className="x-journal-moods" role="group" aria-label="Mood">
             <span>Mood</span>
             {MOODS.map((m) => <Action key={m} type="button" className="x-chip" aria-pressed={mood === m} onClick={() => { setMood(mood === m ? null : m); setError(''); }}>{m}</Action>)}
           </div>
+          <label className="sr-only" htmlFor="x-journal-note">Your journal note</label>
+          <textarea id="x-journal-note" ref={area} className="x-journal-text" value={note} maxLength={1000} placeholder="What’s on your mind today?"
+            onChange={(e) => { setNote(e.target.value); setError(''); }} />
           {error && <p className="x-journal-error" role="alert">{error}</p>}
           <div className="x-journal-foot">
             <input type="date" className="x-journal-date num" aria-label="Journal date" value={date} max={wellnessToday()} required onChange={(e) => setDate(e.target.value)} />
@@ -118,22 +116,11 @@ export default function Journal() {
       </Card>
 
       <aside className="x-journal-side">
-        <Card tone="night" className="x-journal-ai">
-          <CardHead title="Reflect with your AI"><Soon /></CardHead>
-          <p className="x-journal-ai-lead">Write freely. Your AI can help you reflect on a check-in, with your readings only when you choose.</p>
-          <div className="x-journal-ai-count">
-            <div className="x-stat"><b>{sample ? SAMPLE_ENTRIES.length : entries.length}</b><small>check-ins{sample ? ' · sample' : ''}</small></div>
-            <span className="x-caption">0 with an AI reflection</span>
-          </div>
-          <div className="x-journal-ai-foot">
-            <span>Not connected yet</span><span className="x-spacer" />
-            <Action className="x-btn small x-journal-on-dark" onClick={() => toast('Connecting your AI is coming soon.')}>Connect your AI</Action>
-          </div>
-        </Card>
-
+        {rows.length > 0 && <details className="fz-disclosure">
+        <summary>Mood, sleep &amp; recovery</summary>
         <Card className="x-journal-mood">
           <CardHead title={<>Mood and your body <span className="x-journal-muted">· {tableCount} check-in{tableCount === 1 ? '' : 's'}</span></>} />
-          {rows.length ? <table className="x-journal-table">
+          <table className="x-journal-table">
             <thead><tr><th scope="col">Mood</th><th scope="col">Recovery</th><th scope="col">Sleep</th></tr></thead>
             <tbody>{rows.map((r) => <tr key={r.mood}>
               <th scope="row">{r.mood}<small>{r.days} day{r.days === 1 ? '' : 's'}</small></th>
@@ -146,11 +133,13 @@ export default function Journal() {
                 {r.sleep === null ? <span className="x-journal-none">—</span> : <span className="num">{fmt(r.sleep, 1)}<small>h</small></span>}
               </span></td>
             </tr>)}</tbody>
-          </table> : <p className="x-empty x-journal-mood-empty">Save a check-in with a mood to see it beside your sleep.</p>}
-          <p className="x-journal-note">After 8 check-ins with a mood, Fitzen shows which of your signals actually match how you feel. You have {entries.length} of 8. <Soon /></p>
+          </table>
           <p className="x-journal-note">Averages of the readings recorded on each check-in’s date{estimated ? '; recovery includes Fitzen estimates from your HRV, resting heart rate and sleep' : ''}. A pattern across your notes, not a cause.</p>
         </Card>
 
+        </details>}
+        <details className="fz-disclosure">
+        <summary>Training notes</summary>
         <Card className="x-journal-training">
           <CardHead title="Training notes" />
           {sessions.length ? <ul className="x-journal-sessions">{sessions.map((s) => {
@@ -164,6 +153,7 @@ export default function Journal() {
             <RouteAction className="x-btn small ghost" to="/train">Start a session</RouteAction>
           </div>}
         </Card>
+        </details>
       </aside>
 
       <Card className="x-journal-history">

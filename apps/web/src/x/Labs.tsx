@@ -79,9 +79,9 @@ export default function Labs() {
   };
 
   return <>
-    <PageHead title="Blood records" subtitle="Blood results and original reports, saved to your private account.">
-      <Action className="x-btn" onClick={add}><Icon name="plus" />Add blood result</Action>
-      <Action className="x-btn ghost" onClick={upload}><Icon name="upload" />Upload report</Action>
+    <PageHead title="Blood records" subtitle="Track individual test results over time.">
+      <Action className="x-btn accent" onClick={add}><Icon name="plus" />Add blood result</Action>
+      <Action className="x-btn ghost" onClick={upload}><Icon name="upload" />Upload report · Coming soon</Action>
     </PageHead>
     <div className="x-labs-grid">
       <Card className="x-labs-panel x-labs-results">
@@ -92,38 +92,18 @@ export default function Labs() {
             <th scope="row">{r.title}{r.note && <small>{r.note}</small>}</th>
             <td className="num">{day(r.date)}</td>
             <td className="num"><b>{num(r.values.value!)}</b> <small>{r.unit}</small></td>
-            <td className="num">{rangeOf(r.values)}</td>
+            <td className="num" data-label="Reference">{rangeOf(r.values)}</td>
             <td><span className={`x-badge${flag.out ? ' x-labs-out' : ''}`}>{flag.text}</span>
               <Action className="x-icon-btn small x-labs-del" aria-label={`Delete ${r.title} from ${day(r.date)}`} onClick={() => remove(r)}><Icon name="close" /></Action></td>
           </tr>; })}</tbody>
         </table></div> : <div className="x-labs-empty">
-          <p>Your results, over time. Add the value, unit and reference range exactly as printed by your laboratory.</p>
-          <Action className="x-btn" onClick={add}><Icon name="plus" />Add a blood result</Action>
+          <Icon name="labs" size={36} />
+          <strong>Start with your latest report</strong>
+          <p>Enter the value, unit and reference range exactly as printed by your laboratory.</p>
         </div>}
         <p className="x-labs-note">Reference flags compare your entry with the range you provide. They are not a diagnosis. Values in different units are kept separate.</p>
       </Card>
 
-      <div className="x-labs-side">
-        <Card tone="dark" className="x-labs-summary">
-          <CardHead title="Your blood work" />
-          <p className="x-labs-summary-lead">Start with your latest report. Enter values as printed, or upload the PDF to keep it beside them.</p>
-          <div className="x-labs-summary-actions">
-            <Action className="x-btn small x-labs-on-dark" onClick={add}><Icon name="plus" />Add blood result</Action>
-          </div>
-          <ul className="x-labs-soon">
-            <li><span>Automatic interpretation (not enabled)</span><Soon /></li>
-            <li><span>Blood markers will feed athlete readiness in a future update.</span><Soon /></li>
-          </ul>
-        </Card>
-
-        <Card className="x-labs-panel x-labs-docs">
-          <CardHead title="Lab documents"><Soon /></CardHead>
-          <div className="x-labs-empty">
-            <p>A home for your health history. Upload a PDF or image of a report; only your account can access it.</p>
-            <Action className="x-btn ghost" onClick={upload}><Icon name="upload" />Upload a report</Action>
-          </div>
-        </Card>
-      </div>
     </div>
     <AddResult open={dialog === 'add'} onClose={close} />
     <UploadReport open={dialog === 'upload'} onClose={close} />

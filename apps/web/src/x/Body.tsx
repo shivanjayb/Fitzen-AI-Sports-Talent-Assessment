@@ -105,9 +105,16 @@ export default function Body() {
         </ul>
       </Card>
 
-      {TILES.map((id) => <MetricTile key={id} id={id} group={GROUP} className={id === 'steps' ? 'span-3' : undefined} />)}
-
-      <TalentCard />
+      <details className="fz-disclosure">
+        <summary>Assessment measurements</summary>
+        <TalentCard />
+      </details>
+      <details className="fz-disclosure">
+        <summary>Activity &amp; vitals</summary>
+        <div className="fz-signal-grid">
+          {TILES.map(id => <MetricTile key={id} id={id} group={GROUP} />)}
+        </div>
+      </details>
     </div>
 
     <ViewDialog open={viewOpen} view={view} onChoose={chooseView} onClose={() => setViewOpen(false)} />
@@ -144,7 +151,7 @@ function Figure({ pins }: { pins: PinDef[] }) {
         {art && <img src={art} alt="Fitzen athlete figure standing, rendered in pearlescent ivory" draggable={false} />}
       </div>
       {pins.map((p) => <button key={p.id} className="x-body-pin" aria-label={p.label} onClick={p.onClick}
-        style={{ left: `${p.at[0]}%`, top: `${p.at[1]}%`, '--px': p.at[0] } as CSSProperties}>
+        style={{ '--px': p.at[0], '--offset': p.at[1] - 50 } as CSSProperties}>
         <span className="x-body-pin-dot" /><span className="x-body-pin-line" />
         <span className={`lg-glass x-body-pin-copy${p.entry ? '' : ' is-empty'}`}><PinCopy pin={p} /></span>
       </button>)}
@@ -173,7 +180,7 @@ function TalentCard() {
   </div>;
   return <Card className="x-body-talent">
     <CardHead title="Body measurements for talent assessment">
-      <RouteAction className="x-btn ghost small" to="/profile">Edit in Profile <Icon name="arrow" /></RouteAction>
+      <RouteAction className="x-btn ghost small" to="/profile#athlete">Edit in Profile <Icon name="arrow" /></RouteAction>
     </CardHead>
     <p className="x-body-talent-lead">Your assessment reports compare results with athletes of your age and size, using these profile values.</p>
     <div className="x-body-talent-cells">
