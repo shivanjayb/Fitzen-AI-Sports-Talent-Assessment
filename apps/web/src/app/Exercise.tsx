@@ -139,7 +139,7 @@ export default function Exercise() {
           </div>
 
           <h2 className="section-title">{t('How to do it')}</h2>
-          <div className="howto">
+          <div className="howto" tabIndex={0} role="region" aria-label={t('How to do it')}>
             {stepsOf(ex).map((s, i) => (
               <article key={s.frame} className="step-card">
                 {/* Real photos for the start and end positions; the moving demonstrator in between. */}

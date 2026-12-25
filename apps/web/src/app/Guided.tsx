@@ -1,5 +1,4 @@
 import { RouteAction } from '../Controls';
-import { Contour } from '../x/Contour';
 import { t, setupFor } from './language';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -17,7 +16,7 @@ export default function Guided() {
   const history = getHistory();
   const completed = BATTERY.filter((id) => history.some((s) => s.batteryRun === run && s.report.exerciseId === id && isEligibleSession(s)));
   return <main className="page" style={{ maxWidth: 680 }}>
-    <header className="page-head"><Contour /><div><p className="subtitle">{t('Guided assessment · {n} of {total}', { n: step + 1, total: BATTERY.length })}</p>
+    <header className="page-head"><div><p className="subtitle">{t('Guided assessment · {n} of {total}', { n: step + 1, total: BATTERY.length })}</p>
     <h1 className="large-title">{t(ex.name)}</h1></div></header>
     <p className="muted">{t("A local screening battery, not an official SAI assessment. Stop for pain, dizziness or illness. Rest until comfortable between tests; you can stop or resume from a saved report.")}</p>
     <section className="lg-glass fit-panel panel">

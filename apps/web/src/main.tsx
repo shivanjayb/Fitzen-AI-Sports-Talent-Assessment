@@ -2,13 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Analytics } from '@vercel/analytics/react';
 import App from './App';
-import './app/glass.css';
-import './app/quiet.css';
-import '@zakisheriff/liquid-glass/styles.css';
+import './styles.css';
 import './x/Appearance';
-import './x/liquid.css';
-import './x/refinements.css';
-import './x/surfaces.css';
 import { isLowEndDevice } from './pose/poseSource';
 import { languageReady } from './app/language';
 

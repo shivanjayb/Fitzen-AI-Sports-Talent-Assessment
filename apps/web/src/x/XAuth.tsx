@@ -4,15 +4,13 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase, useIdentity } from '../lib/supabase';
 import { authDestination, callbackError, clearGoogleDestination, googleDestination, googleAuth, passwordAuth, requestSignIn } from '../lib/auth';
-import { Icon, Marker } from './ui';
+import { Icon } from './ui';
+import dusk from './art/dusk.webp';
 import { setSampleMode } from './sample';
 import { authMessage, authProblem } from './authMessage';
-import './xeyo.css';
-import './auth.css';
-import './fitzen.css';
 
 
-/** Xeyo-style sign-in: orange portrait card on top, "Welcome back." form below. Accounts are Supabase email + password. */
+/** Sign-in beside the landing page's dusk scene. Accounts are Supabase email + password. */
 export default function XAuth() {
   const loc = useLocation();
   const navigate = useNavigate();
@@ -67,16 +65,14 @@ export default function XAuth() {
   };
 
   return <div className="x x-auth">
-    <header className="x-auth-top"><Link to="/" className="x-brand" style={{ textDecoration: 'none' }}><img className="x-logo" src="/brand/performance.svg" alt="" width="30" height="30" /><span className="x-brand-name" translate="no">fit<b>zen</b></span></Link></header>
-    <section className="x-auth-hero x-tile orange" aria-hidden>
-      <div className="x-auth-panel">
-        <p>See your form.<br />Own your progress.</p>
-        <ul><li>Live camera coaching</li><li>Offline video analysis</li><li>Session reports</li></ul>
-      </div>
+    <section className="au-scene" data-theme="dark">
+      <img src={dusk} alt="" />
+      <Link to="/" className="ld-brand" aria-label="Fitzen"><img src="/brand/performance.svg" alt="" width="30" height="30" /><span translate="no">fitzen</span></Link>
+      <div><p>See your form.<br />Own your progress.</p>
+        <ul><li>Live camera coaching</li><li>Offline video analysis</li><li>Session reports</li></ul></div>
     </section>
-    <main className="x-auth-card x-card">
+    <main className="au-form">
       <div className="x-auth-form">
-        <div className="x-dialog-kicker" style={{ marginBottom: 6 }}><Marker />{create ? 'Create account' : 'Sign in'}</div>
         <h1>{create ? 'Welcome to Fitzen.' : 'Welcome back.'}</h1>
         <p className="x-auth-sub">{create ? 'Your sessions, reports and records, private to your account.' : 'Your training, measured clearly, starts here.'}</p>
         {!supabase ? <p className="x-empty" role="status">Online accounts are not configured in this build. You can still use every assessment on this device.</p>
@@ -97,7 +93,7 @@ export default function XAuth() {
             {error && <p className="x-auth-error" role="alert">{error}</p>}
             {notice && <p className="x-auth-notice" role="status">{notice}</p>}
             {resend && email.trim() && <Action type="button" className="x-text-button x-auth-resend" onClick={resendConfirmation} disabled={busy}>Resend confirmation email</Action>}
-            <GlassButton type="submit" variant="filled" tint="#b93d0b" disabled={busy}>{busy ? 'Please wait…' : create ? 'Create account' : 'Sign in'}<Icon name="arrow" /></GlassButton>
+            <GlassButton type="submit" variant="filled" tint="var(--fit-solid)" disabled={busy}>{busy ? 'Please wait…' : create ? 'Create account' : 'Sign in'}<Icon name="arrow" /></GlassButton>
           </form>}
         <div className="x-auth-links">
           <Action className="x-text-button" onClick={() => { setCreate(!create); setError(null); setNotice(''); setResend(false); }}>{create ? 'I already have an account' : 'Create an account'}</Action>

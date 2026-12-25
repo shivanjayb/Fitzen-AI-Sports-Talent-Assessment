@@ -5,7 +5,6 @@ import { METRICS, dayStart, fmt, mean, pointsFor, useDataVersion, useSampleMode,
 import { Card, CardHead, Icon, MetricTile, PageHead, Stat, useExplore } from './ui';
 import { RECOVERY_FORMULA, recoveryDays } from './recovery';
 import { readGoals } from './sleepGoals';
-import './vitals.css';
 
 const TILES = ['rhr', 'spo2', 'hrv', 'resp', 'skin', 'steps', 'active', 'strain', 'burned', 'hr'];
 const GROUP = ['recovery', ...TILES];
@@ -51,7 +50,7 @@ function RecoveryHero({ month, estimated }: { month: Point[]; estimated: boolean
             const x = ((k + .5) / 180) * 100;
             return <line key={k} x1={x} x2={x} y1={bandTop} y2={bandBottom} stroke="#fff" strokeWidth={1.2} strokeOpacity={.25 + ((k * 37) % 75) / 100} vectorEffect="non-scaling-stroke" />;
           })}</g>
-          <polygon points={`0,${avgY} ${trace} 100,${avgY}`} fill="#ff6a1a" opacity={.38} clipPath={`url(#${clip})`} />
+          <polygon points={`0,${avgY} ${trace} 100,${avgY}`} fill="var(--x-accent)" opacity={.38} clipPath={`url(#${clip})`} />
           <polyline points={trace} fill="none" stroke="#f5f5f3" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
         <i className="x-vitals-now" style={{ left: '100%', top: `${Y(vals[n - 1]!)}%` }} />

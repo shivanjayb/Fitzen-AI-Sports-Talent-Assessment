@@ -6,7 +6,6 @@ import { supabase, useUser } from '../lib/supabase';
 import { getHistory, getProfile, isEligibleSession, measureOf, type SavedSession } from './store';
 import { IconSparkle } from './icons';
 import { t } from './language';
-import './social.css';
 
 const r1 = (x: number | undefined) => (x === undefined || !Number.isFinite(x) ? undefined : Math.round(x * 10) / 10);
 /** A session in a few numbers: what a coach would read off the report. No names, no video. */

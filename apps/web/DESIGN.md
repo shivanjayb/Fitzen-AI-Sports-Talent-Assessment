@@ -1,31 +1,30 @@
 ---
-name: Fitzen Quiet Performance
-description: Calm, accessible performance and personal records, adapted from the approved HTML concept.
+name: Fitzen Premium
+description: Editorial, quiet and tactile. A grey studio canvas, white cards, one near-black card, light numerals, and orange only where something is live.
 colors:
-  ground: "#f4f4f1"
-  surface: "#ffffff"
-  ink: "#252521"
-  secondary: "#62635b"
-  accent: "#a5442b"
-  divider: "#dedfd7"
-  action: "#252521 / #ffffff"
+  canvas: "#ececeb (dark: #0c0c0d)"
+  surface: "#ffffff (dark: #19191b)"
+  night card: "#1b1b1d in both themes"
+  ink: "#161616"
+  live accent: "#ff5a1f: latest reading, today, wordmark; never decoration"
+  form judgement: "green / amber / red, reserved for movement quality"
 typography:
-  font: "platform system stack, no bundled fonts"
-  title: "clamp(1.8rem,3vw,2.4rem), weight650, tracking -0.035em"
-  body: "1rem / 1.5"
+  interface: "Hanken Grotesk Variable"
+  scenes: "Newsreader Variable, weight about 300, landing and sign-in headlines only"
+  heart readouts: "Doto Variable, HR / resting HR / HRV numerals only"
 ---
 
-# Fitzen Quiet Performance
+# Fitzen Premium
 
-The app shell (`src/x/`, Xeyo-style tokens in `xeyo.css` and `fitzen.css`) sits on top of the earlier Quiet Performance layer, with real application behavior and clear empty states. Source: `src/app/quiet.css` after legacy `glass.css`; route styles in `dashboard.css`, and `training-quiet.css`. The existing landing page retains its scoped broadcast-demo treatment.
+**Where it lives.** `src/styles.css` is the only stylesheet entry. It loads the fonts and every earlier sheet into `@layer base`, then `src/x/premium.css` unlayered, so `premium.css` wins over any older rule that is not `!important`. For those, edit the old line. Add new styling to `premium.css`; do not import CSS from a component.
 
-- Warm light canvas, white content surfaces, graphite text and restrained ember actions. Profile retains a dark preference with warm charcoal surfaces. Form judgement colors remain green/amber/red. No decorative data or synthetic user statistics.
-- System typography, tabular measurements, 44px controls, readable input text, explicit focus, reduced-motion/transparency handling, safe-area padding. Existing Fitzen athlete mark and exercise media; incorrect or missing media uses the equipment-correct drawn athlete.
-- Desktop header and sticky navigation. Phones: Home, Train, History, More. More groups health, training and account tools. No ten-destination phone tab strip.
-- Home at `/home` uses actual eligible reports, weekly activity, compatible comparisons, latest manual signals, local coach and useful next actions. Missing signals are missing, never inferred zero. Detailed Progress/goals remain at `/progress`.
-- Train searches and filters all 90 exercises. Guided four-test assessment is primary. Detail, camera, local video, demo, lesson and per-exercise history remain connected. History filters real/demo/review attempts and keeps them distinguishable.
-- Compatible trends require exercise, metric, unit, recorded protocol and engine version. Repetition comparisons use standard-depth targets. Session charts stay with their original reports.
-- Wellness data is dated manual entry with validation, history, edit/remove/undo and optional account sync. Nutrition shows logged totals; lab trends separate test/unit. Recovery uses actual post-session check-ins. Camera does not measure HRV, sleep or resting heart rate.
-- Existing authentication, account sync, local coach and coach/admin controls retain service boundaries. Unsupported wearable/hosted-AI/file-import actions are described honestly in Connections.
+- **Cards.** 30px radius (26px on phones), no borders or shadows. One near-black card per view carries the main number.
+- **Numbers.** Large, light, tight; the unit is small and grey next to it.
+- **Metric tiles.** `Card metric="…"` sets `data-metric`, which gives each signal its own pastel mesh. Tiles stay light in dark mode on purpose.
+- **Charts.** Dotted columns for daily amounts, a thin ink line for continuous readings. The latest point alone is orange.
+- **Buttons.** Solid black pill for the one main action (white in dark mode and on night cards), quiet white pill for the rest. "Finish" in a live session is the only orange button.
+- **Navigation.** Black pill with a white current item: top bar on desktop, bottom dock on phones.
+- **Imagery.** Real athletes and movement photos. The dusk meadow appears only on landing and sign-in. The app window on the landing page is a real screenshot in labelled sample mode (`src/x/art/app-home.webp`); retake it when Home changes.
+- **Live session.** Always dark graphite so the joint colours carry the feedback.
 
-Wellness cloud sync needs migrations 007–009 (applied live 2026-11-13). Motion engine accuracy and live-provider readiness are separate release gates.
+**Floor.** Text contrast 4.5:1, 44px touch targets, visible focus, labelled scroll regions, reduced motion and reduced transparency honoured. No invented counts, testimonials or partners; sample data is always labelled. Liquid Glass stays optional and off by default.

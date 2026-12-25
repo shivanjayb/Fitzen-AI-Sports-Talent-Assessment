@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EXERCISES, exerciseById } from '@fitzen/engines';
 import { getAccount, supabase, useUser, type Account } from '../lib/supabase';
-import './social.css';
 import { getHistory } from './store';
 import { openAssistant } from './openAssistant';
 import { IconPodium } from './icons';

@@ -13,11 +13,11 @@ function surface(className = '', pressed = false): GlassButtonProps {
   const compact = has('pf-button', 'small', 'x-chip', 'chip', 'x-text-button', 'x-icon-btn');
   const keep = [...tokens].filter(t => /^(x-close|x-home-push|x-journal-save|x-auth-resend|block|no-print)$/.test(t));
   return {
-    className: ['fit-action', ...keep].join(' '),
+    className: ['fit-action', ...(filled && has('finish') ? ['is-accent'] : []), ...keep].join(' '),
     destructive: danger,
     size: has('pf-button') && has('primary', 'demo') ? 'lg' : compact ? 'sm' : 'md',
     variant: filled ? 'filled' : selected ? 'tinted-filled' : 'glass',
-    tint: danger ? undefined : filled ? (has('accent','primary','finish') ? '#be410a' : 'var(--fit-solid, #212936)') : selected ? 'var(--fit-selected)' : undefined,
+    tint: danger ? undefined : filled ? (has('finish') ? '#c8400b' : 'var(--fit-solid, #161616)') : selected ? 'var(--fit-selected)' : undefined,
   };
 }
 

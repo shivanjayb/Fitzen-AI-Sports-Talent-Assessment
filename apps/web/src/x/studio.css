@@ -230,7 +230,6 @@
   .x .x-reports .x-reports-grid > :nth-child(2) {background:linear-gradient(145deg,#fff0df,#ffd6c0)}
   .x .x-reports .x-reports-grid > :nth-child(3) {background:linear-gradient(145deg,#f0f8ff,#d8e8fa)}
   .x .x-reports .x-reports-grid > :nth-child(4) {background:linear-gradient(135deg,#2b4059,#142334)}
-  .x .x-reports .x-reports-grid .x-stat b {font-weight:550!important}
   .x .x-reports-row {border-radius:14px}
   .x .x-reports-row:hover {background:#f2f6fa}
   .x .x-home-editbar {top:84px}

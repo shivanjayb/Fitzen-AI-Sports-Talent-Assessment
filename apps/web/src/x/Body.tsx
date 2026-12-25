@@ -7,7 +7,6 @@ import { getProfile } from '../app/store';
 import { deleteWellnessRecord, getWellnessRecords, restoreWellnessRecord, saveWellnessRecord, subscribeWellness, wellnessToday, type WellnessRecord } from '../app/wellnessStore';
 import { Card, CardHead, Dialog, Icon, MetricTile, PageHead, Soon, Stat, toast, useExplore } from './ui';
 import { fmt, realSeries, shortDate, useSampleMode } from './sample';
-import './body.css';
 
 const GROUP = ['weight', 'rhr', 'hrv', 'spo2', 'skin', 'resp', 'burned', 'active', 'steps'];
 const TILES = ['rhr', 'hrv', 'spo2', 'skin', 'resp', 'burned', 'active', 'steps'];

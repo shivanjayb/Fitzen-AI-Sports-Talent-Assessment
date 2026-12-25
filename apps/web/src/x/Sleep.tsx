@@ -7,7 +7,6 @@ import { Card, CardHead, Dialog, Icon, MetricTile, PageHead, Soon, Stat, toast, 
 import { circular, clock, clockDiff, daysBefore, parseClock, sleepDebt, sleepHours, socialJetLag } from './sleepMath';
 import { goalsError, readGoals, reminderOn, setReminder, writeGoals, type Goals } from './sleepGoals';
 import { recoveryDays } from './recovery';
-import './sleep.css';
 
 const TILES = ['performance', 'efficiency', 'deep', 'rem', 'light', 'awake'];
 const GROUP = ['sleep', ...TILES];

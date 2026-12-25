@@ -5,7 +5,6 @@ import { Card, CardHead, Dialog, Icon, PageHead, Soon, Stat, toast } from './ui'
 import { MEALS, MealEstimate, mealNow } from './food/MealEstimate';
 import { parseMeal, type Food } from './food/nutrition';
 import { fmt, shortDate, useSampleMode } from './sample';
-import './nutrition.css';
 
 interface Meal { id: string; title: string; note: string; calories: number; protein: number; carbs: number; fat: number; sample?: boolean }
 const SAMPLE: Meal[] = [

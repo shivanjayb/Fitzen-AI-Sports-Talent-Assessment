@@ -7,7 +7,7 @@
     --x-line-strong:#d5d6da;
     --x-radius-card:22px;
     --x-glass-edge:inset 0 0 0 1px #15181e0d,0 2px 4px #1b202505,0 14px 28px -20px #20242c30;
-    --pf-font:'Manrope Variable',system-ui,sans-serif;
+    --pf-font:'Hanken Grotesk Variable',system-ui,sans-serif;
     --pf-orange:#ff6928;
     background:var(--x-frame);
   }
@@ -87,7 +87,7 @@
   .pf-consent .page {margin:auto}
   .pf-consent .page > .subtitle {font:800 20px var(--pf-font);color:#b83e04}
   .pf-consent .page > h1 {font-family:var(--pf-font);font-weight:800}
-  .stage .hud .hud-title {border-radius:24px;font-family:'Manrope Variable',sans-serif}
+  .stage .hud .hud-title {border-radius:24px;font-family:'Hanken Grotesk Variable',sans-serif}
   .stage .hud-title .tag {color:#ffb387;background:#191a1de0}
 }
 @media screen and (max-width:760px) {
@@ -158,7 +158,6 @@
   .x .x-frame .x-page-head .x-btn.ghost {background:#ffffffda;color:#171718!important;box-shadow:var(--x-glass-edge)}
   .x .x-frame .fz-view .x-card-head :is(h2,h3) {font-size:16px;font-weight:540}
   .x .x-frame .x-card-head .x-marker {width:15px;height:15px;transform:none;border-radius:5px;box-shadow:inset 0 1px 3px #ffffff82,0 2px 7px #dc52182b}
-  .x-frame[data-section] .fz-view .x-stat b {font-weight:500!important}
   .x-frame[data-section] .x-home-grid .x-tile.pulse {background:linear-gradient(150deg,#ba4345,#8e2937)}
 }
 @media screen and (max-width:580px) {

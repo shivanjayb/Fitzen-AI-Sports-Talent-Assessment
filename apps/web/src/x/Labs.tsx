@@ -2,7 +2,6 @@ import { Field, Action } from '../Controls';
 import { useEffect, useState, type FormEvent } from 'react';
 import { deleteWellnessRecord, getWellnessRecords, restoreWellnessRecord, saveWellnessRecord, subscribeWellness, validateWellness, wellnessToday, type WellnessRecord } from '../app/wellnessStore';
 import { Card, CardHead, Dialog, Icon, PageHead, Soon, toast } from './ui';
-import './labs.css';
 
 const num = (v: number) => v.toLocaleString('en-GB', { maximumFractionDigits: 3 });
 const day = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });

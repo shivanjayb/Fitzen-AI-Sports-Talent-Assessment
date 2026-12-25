@@ -2,7 +2,7 @@
    Fitzen shell pick up the Xeyo look by remapping their glass.css/quiet.css tokens, then tuning a few shared parts. */
 .x {
   color-scheme: light;
-  --font: 'DM Sans', system-ui, sans-serif; --display: var(--font); --rounded: var(--font);
+  --font: 'Hanken Grotesk Variable', system-ui, sans-serif; --display: var(--font); --rounded: var(--font);
   --bg: var(--x-frame); --bg-2: #fff; --bg-3: var(--x-well); --bg-4: var(--x-line-strong);
   --text: var(--x-ink); --text-2: var(--x-ink-2); --text-3: var(--x-ink-3); --sep: var(--x-line); --fill: var(--x-well);
   --accent: var(--x-accent-deep); --accent-ink: #fff; --accent-2: #3d6f9e;

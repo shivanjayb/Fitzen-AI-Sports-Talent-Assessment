@@ -2,7 +2,6 @@ import { RouteAction } from '../Controls';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Icon, Marker, PageHead, type IconName } from './ui';
-import './account.css';
 
 // Each statement mirrors app/store.ts, app/wellnessStore.ts, lib/supabase.ts and supabase/migrations; update them together.
 const ITEMS: [IconName, string, string][] = [

@@ -11,15 +11,12 @@ import { changeText, energyOn, sameDay, weekCompare } from './homeMath';
 import { RECOVERY_FORMULA, readiness, recoveryDays, type Reading } from './recovery';
 import { readGoals } from './sleepGoals';
 import Today from './Today';
-import '../app/results.css';
-import './home.css';
 
 const HOME = ['recovery', 'hrv', 'rhr', 'sleep', 'strain', 'hr'];
 const NEWS_GROUP = [...HOME, 'deep', 'steps'];
-// Colour belongs to the slot, not the metric (Xeyo edit mode).
-const SLOT_TONES: Tone[] = ['dark', 'light', 'light', 'night', 'light', 'pulse'];
+// One photo slot; every other tile takes its metric's own colour from CSS.
+const SLOT_TONES: Tone[] = ['light', 'light', 'light', 'night', 'light', 'light'];
 const LAYOUT_KEY = 'fitzen-home-layout';
-const HEART = 'M12 20.5s-7.6-4.5-9.7-9.1C.8 8 2.9 4 6.8 4c2.2 0 3.7 1.2 5.2 3.1C13.5 5.2 15 4 17.2 4c3.9 0 6 4 4.5 7.4-2.1 4.6-9.7 9.1-9.7 9.1z';
 const MOODS = ['', 'Rough', 'Low', 'Okay', 'Good', 'Great']; // same words as Journal
 const SAMPLE_MOODS = ['Good', 'Low', 'Good', 'Great', 'Okay', 'Good'];
 const SUMMARY = ['rhr', 'spo2', 'hrv', 'sleep', 'recovery', 'resp', 'skin', 'performance', 'efficiency', 'deep', 'rem', 'light', 'awake', 'steps', 'active', 'strain', 'burned', 'hr'];
@@ -71,8 +68,8 @@ export default function Home() {
   const tiles = visible.map((id, slot) => {
     const tone = SLOT_TONES[slot] ?? 'light', label = METRICS[id]!.label;
     const tools = draft && <span className="x-home-tools">
-      <Action className="x-icon-btn small" aria-label={`Move ${label} earlier`} disabled={slot === 0} onClick={() => move(id, -1)}>←</Action>
-      <Action className="x-icon-btn small" aria-label={`Move ${label} later`} disabled={slot === visible.length - 1} onClick={() => move(id, 1)}>→</Action>
+      <Action className="x-icon-btn small" aria-label={`Move ${label} earlier`} disabled={slot === 0} onClick={() => move(id, -1)}><Icon name="back" /></Action>
+      <Action className="x-icon-btn small" aria-label={`Move ${label} later`} disabled={slot === visible.length - 1} onClick={() => move(id, 1)}><Icon name="chevron" /></Action>
       <Action className="x-icon-btn small" aria-label={`Remove ${label}`} onClick={() => setDraft((d) => d && { ...d, removed: [...d.removed, id] })}><Icon name="close" /></Action>
     </span>;
     const cls = `x-home-tile x-home-${id}${draft ? ' is-editing' : ''}`;
@@ -81,8 +78,7 @@ export default function Home() {
       : <GetStarted key={id} className={cls}>{tools}</GetStarted>;
     return <MetricTile key={id} id={id} tone={tone} group={HOME} lastLabel={id === 'sleep' ? 'Last night' : undefined} className={cls}>
       {id === 'sleep' && <Stages sample={sample} />}
-      {id === 'hr' && <span className="x-home-beat" aria-hidden><svg viewBox="0 0 24 24"><path d={HEART} fill="#fff" /></svg></span>}
-      {tools}
+            {tools}
     </MetricTile>;
   });
 
@@ -100,7 +96,7 @@ export default function Home() {
     </>}
     {draft && <div className="x-home-editbar" role="region" aria-label="Customize your dashboard">
       <h1 className="sr-only">Edit Home</h1>
-      <span>Move or remove tiles. Colours stay with each position.</span>
+      <span>Move or remove tiles.</span>
       {draft.removed.length > 0 && <Action className="x-text-button" onClick={() => setDraft({ ...draft, removed: [] })}>Restore {draft.removed.length} removed</Action>}
       <Action className="x-chip" onClick={() => setDraft(null)}>Cancel</Action>
       <Action className="x-chip x-home-done" onClick={done}>Done</Action>
@@ -138,17 +134,17 @@ function Stages({ sample }: { sample: boolean }) {
 function EstimateTile({ week, tone, className, children }: { week: (Reading | null)[]; tone: Tone; className: string; children: ReactNode }) {
   const pts: Point[] = daysBack(7).flatMap((date, i) => { const r = week[i]; return r ? [{ date, value: r.value }] : []; });
   const last = pts.at(-1)!;
-  return <Card tone={tone} className={className}>
+  return <Card tone={tone} metric="recovery" className={className}>
     <CardHead title="Recovery" badge="Fitzen estimate" badgeTitle={RECOVERY_FORMULA} />
     <Stat value={fmt(last.value)} unit="%" />
     <span className="x-caption" title={RECOVERY_FORMULA}>{+last.date === +dayStart() ? 'Today' : shortDate(last.date)} · from your HRV, resting heart rate and sleep</span>
-    {pts.length > 1 && <MiniChart points={pts} kind="bars" tone={tone} lastLabel={shortDate(last.date)} label="Recovery estimate" />}
+    {pts.length > 1 && <MiniChart points={pts} kind="bars" lastLabel={shortDate(last.date)} label="Recovery estimate" />}
     {children}
   </Card>;
 }
 
 function GetStarted({ className, children }: { className: string; children: ReactNode }) {
-  return <Card tone="dark" className={`${className} x-home-start`}>
+  return <Card metric="recovery" className={`${className} x-home-start`}>
     <CardHead title="Get started" />
     <ol className="x-home-steps">
       <li><Link to="/integrations"><b>1</b>Import from your wearable</Link></li>
@@ -406,12 +402,12 @@ function ProgressCard({ sessions }: { sessions: SavedSession[] }) {
   const navigate = useNavigate();
   const pts: Point[] = daysBack(14).map((d) => ({ date: d, value: sessions.filter((s) => isoDay(new Date(s.report.startedAt)) === isoDay(d)).length }));
   const week = pts.slice(-7).reduce((a, p) => a + p.value, 0);
-  return <Card tone="night" className="x-home-progress">
+  return <Card className="x-home-progress">
     <CardHead title="Progress" onOpen={() => navigate('/progress')} openLabel="Open Progress" />
     <Stat value={week} unit={week === 1 ? 'session' : 'sessions'} />
     <span className="x-caption">This week</span>
     {pts.some((p) => p.value > 0)
-      ? <MiniChart points={pts} kind="bars" tone="night" label="Assessment sessions per day" />
+      ? <MiniChart points={pts} kind="bars" label="Assessment sessions per day" />
       : <p className="x-empty x-home-grow">Each session you record adds a bar here, day by day.</p>}
   </Card>;
 }

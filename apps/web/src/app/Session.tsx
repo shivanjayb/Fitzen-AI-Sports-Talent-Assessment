@@ -14,7 +14,6 @@ import { getProfile, personalFor, saveSession } from './store';
 import { getPendingVideo, setPendingVideo } from './pendingVideo';
 import { placementFor } from './placement';
 import { IconAlert, IconBulb, IconCamera, IconCheck, IconClose, IconFlip, IconVolume } from './icons';
-import './capture.css';
 
 // Demo canvas matches the screen's shape so the figure is never cropped.
 const DEMO_H = 900;

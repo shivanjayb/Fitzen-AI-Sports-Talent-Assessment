@@ -236,15 +236,7 @@ html { caret-color: var(--accent); scrollbar-color: var(--glass-strong) transpar
 .hero-stat span { font-size: 0.8125rem; color: var(--text-2); font-weight: 400; }
 
 /* ── Artwork: studio backdrops per category, figure on top ────── */
-[data-cat] { --hue: #8e8e93; --hue-2: #2c2c2e; }
-[data-cat="gym"] { --hue: #ff9f0a; --hue-2: #7a2e00; }
-[data-cat="calisthenics"] { --hue: #ffcc00; --hue-2: #6b4300; }
-[data-cat="athletics"] { --hue: #9be80f; --hue-2: #1f5200; }
-[data-cat="throws"] { --hue: #ff375f; --hue-2: #6e0624; }
-[data-cat="olympic"] { --hue: #bf5af2; --hue-2: #3d0f63; }
-[data-cat="sai"] { --hue: #0a84ff; --hue-2: #062a66; }
-[data-cat="yoga"] { --hue: #40c8e0; --hue-2: #08465a; }
-[data-cat="mobility"] { --hue: #7d7aff; --hue-2: #1f1d63; }
+[data-cat] { --hue: #6f6f76; --hue-2: #1e1e21; }
 .art {
   position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 3 / 2; border-radius: var(--r-md);
   background: radial-gradient(110% 95% at 68% 12%, color-mix(in srgb, var(--hue) 92%, #fff) 0%, var(--hue) 22%, var(--hue-2) 68%, #050505 118%);
@@ -548,7 +540,7 @@ table.data td { padding: 9px 6px; border-top: 0.5px solid var(--sep); }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .pills span { padding: 6px 12px; border-radius: 999px; background: var(--bg-2); font-size: 0.875rem; text-transform: capitalize; }
 @media (min-width: 900px) {
-  .detail { padding-top: 96px !important; }
+  .detail { padding-top: 0 !important; }
   .detail-hero { margin: 0; border-radius: var(--r-xl); height: 540px; padding: 0 48px 40px; }
   .detail-hero .figure-live { top: 20px; bottom: 6%; left: 34%; }
   .detail-hero::after { background: linear-gradient(90deg, rgba(0, 0, 0, 0.7), transparent 55%), linear-gradient(180deg, transparent 60%, rgba(0, 0, 0, 0.5)); }

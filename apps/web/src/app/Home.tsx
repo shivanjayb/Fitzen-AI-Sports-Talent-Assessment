@@ -7,7 +7,6 @@ import { getHistory, isEligibleSession, measureOf, SYNCED } from './store';
 import { IconChevron, IconFlag, IconHistory, IconSearch, IconTrophy } from './icons';
 import { ExerciseArt } from './Figure';
 import { PageHeader } from './Shell';
-import './training-quiet.css';
 
 const MODE = { reps: 'Reps', hold: 'Hold', event: 'Power' } as const;
 export const LEVEL = ['', 'Beginner', 'Intermediate', 'Advanced'] as const;
