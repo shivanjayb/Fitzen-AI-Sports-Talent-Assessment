@@ -111,10 +111,6 @@ html[data-glass][data-theme=dark],html[data-glass] [data-theme=dark] {
 html[data-glass] .x .x-frame {
   --x-glass:linear-gradient(135deg,rgb(var(--fit-control-rgb) / var(--fit-card-alpha)),var(--lg-panel-fill));
 }
-html[data-glass] .fit-glass-nav .lg-nav {
-  --lg-item-w:0px;--lg-navigation-fill:rgb(var(--fit-panel-rgb) / var(--fit-bar-alpha))
-}
-.fit-glass-nav .lg-nav .lg-track__item {padding-inline:2px}
 .x .fit-glass-setting {flex-direction:row;flex-wrap:wrap;gap:12px;align-items:center}
 .x .fit-glass-setting .x-account-copy {flex:1 1 200px}
 .x .fit-glass-setting .lg-track {width:min(100%,286px);--lg-item-w:0px;--lg-item-h:36px;--lg-segment-selection:#ff87394a}

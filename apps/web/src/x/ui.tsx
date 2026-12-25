@@ -2,6 +2,7 @@ import { Action, RouteAction } from '../Controls';
 import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { GlassCard, GlassSheet, GlassSegmented } from '@zakisheriff/liquid-glass';
 import { Link } from 'react-router-dom';
+import { DotNumber } from './Dots';
 import { METRICS, dayStart, fmt, longDate, mean, pointsFor, shortDate, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
 
 /* ---------- icons: 24x24 line, stroke 1.5 ---------- */
@@ -55,7 +56,7 @@ export function Card({ tone = 'light', className = '', style, children, as = 'se
   tone?: Tone; className?: string; style?: React.CSSProperties; children: ReactNode; as?: 'section' | 'div' | 'article'; onClick?: () => void; label?: string;
 }) {
   const Tag = as;
-  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-theme={tone === 'dark' || tone === 'night' || tone === 'pulse' ? 'dark' : undefined}>
+  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-theme={tone === 'light' ? undefined : 'dark'}>
     {tone === 'light' && <GlassCard className="fit-pane" aria-hidden padding="0" radius="inherit" />}
     {children}
   </Tag>;
@@ -73,11 +74,13 @@ export function CardHead({ title, badge, badgeTitle, onOpen, openLabel, children
   </div>;
 }
 
-export const Stat = ({ value, unit, big }: { value: ReactNode; unit?: ReactNode; big?: number }) => (
-  <div className="x-stat"><b style={big ? { fontSize: big, lineHeight: `${big}px` } : undefined}>{value}</b>{unit && <small>{unit}</small>}</div>
+/** `dots` draws the number as a dot matrix: one hero reading per screen area, not every number. */
+export const Stat = ({ value, unit, big, dots }: { value: string | number; unit?: ReactNode; big?: number; dots?: boolean }) => (
+  <div className="x-stat"><b style={big ? { fontSize: big, lineHeight: `${big}px` } : undefined}>{dots ? <DotNumber value={value} height={big} /> : value}</b>{unit && <small>{unit}</small>}</div>
 );
 
-/** 14-day mini chart: grey bars (last one orange) or an ink line with an end dot, dashed average + "avg" chip. */
+const DOT_ROWS = 10;
+/** 14-day mini chart: dot-matrix columns (latest one lit) or a line with an end dot, dashed average + "avg" chip. */
 export function MiniChart({ points, kind, tone = 'light', digits = 0, lastLabel = 'Today', label }: {
   points: Point[]; kind: 'bars' | 'line'; tone?: Tone; digits?: number; lastLabel?: string; label: string;
 }) {
@@ -92,18 +95,17 @@ export function MiniChart({ points, kind, tone = 'light', digits = 0, lastLabel 
   const xs = vals.map((_, i) => step * (i + .5));
   const last = vals[n - 1]!;
   return <div className="x-mini">
-    <div className="x-mini-plot">
+    <div className={`x-mini-plot${kind === 'bars' ? ' is-dots' : ''}`}>
+      {kind === 'bars' && <div className="x-dotbars" aria-hidden>{vals.map((v, i) => <i key={i} style={{ '--rows': v > 0 ? Math.max(1, Math.round((100 - y(v)) / 100 * DOT_ROWS)) : 0 } as React.CSSProperties} />)}</div>}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`${label}, last ${n} days`}>
-        {kind === 'bars' ? vals.map((v, i) => <rect key={i} rx="1.8" x={xs[i]! - 2} width={4} y={y(v)} height={100 - y(v)}
-          fill={i === n - 1 ? 'var(--x-accent)' : darkish ? '#ffffff2e' : 'var(--x-line-strong)'} />)
-          : <polyline points={vals.map((v, i) => `${xs[i]},${y(v)}`).join(' ')} fill="none" stroke={tone === 'pulse' ? '#fff' : darkish ? 'var(--x-on-dark)' : 'var(--x-ink)'}
-            strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />}
-        <line x1={0} x2={100} y1={avgY} y2={avgY} stroke={darkish ? '#bdbdb7' : '#686862'} strokeWidth={1} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+        {kind === 'line' && <polyline points={vals.map((v, i) => `${xs[i]},${y(v)}`).join(' ')} fill="none" stroke={darkish ? '#fff' : 'var(--x-ink)'}
+            strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />}
+        <line x1={0} x2={100} y1={avgY} y2={avgY} stroke={darkish ? '#ffffff8c' : 'var(--x-ink-3)'} strokeWidth={1} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
       </svg>
-      <span className={`x-mini-avg${avgY < 22 ? ' below' : ''}`} style={{ top: `${avgY}%` }}>avg {fmt(avg, digits)}</span>
+      {kind === 'line' && <span className={`x-mini-avg${avgY < 22 ? ' below' : ''}`} style={{ top: `${avgY}%` }}>avg {fmt(avg, digits)}</span>}
       {kind === 'line' && <i className="x-mini-now" style={{ left: `${xs[n - 1]}%`, top: `${y(last)}%` }} />}
     </div>
-    <div className="x-mini-dates"><span>{shortDate(points[0]!.date)}</span><span>{lastLabel}</span></div>
+    <div className="x-mini-dates"><span>{shortDate(points[0]!.date)}</span>{kind === 'bars' && <span>avg {fmt(avg, digits)}</span>}<span>{lastLabel}</span></div>
   </div>;
 }
 
@@ -201,11 +203,11 @@ function MetricExplorer({ id, group, onMove, onClose }: { id: string; group: str
       onKeyDown={(e) => { if (e.key === 'ArrowLeft') setSel(Math.max(0, i - 1)); if (e.key === 'ArrowRight') setSel(Math.min(pts.length - 1, i + 1)); }}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
         <defs><linearGradient id="x-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#ff6a1a" stopOpacity=".28" /><stop offset="1" stopColor="#ff6a1a" stopOpacity="0" /></linearGradient></defs>
-        {[20, 45, 70, 95].map((g) => <line key={g} x1={3} x2={97} y1={g} y2={g} stroke="#e6e6e3" strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
+        {[20, 45, 70, 95].map((g) => <line key={g} x1={3} x2={97} y1={g} y2={g} stroke="var(--x-line)" strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
         <path d={`M${X(0)},96 L${line.replace(/ /g, ' L')} L${X(pts.length - 1)},96 Z`} fill="url(#x-fill)" />
         <polyline points={line} fill="none" stroke="#ff6a1a" strokeWidth={1.75} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-        <line x1={3} x2={97} y1={Y(avg)} y2={Y(avg)} stroke="#686862" strokeDasharray="3 3" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-        <line x1={X(i)} x2={X(i)} y1={4} y2={96} stroke="#16161655" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        <line x1={3} x2={97} y1={Y(avg)} y2={Y(avg)} stroke="var(--x-ink-3)" strokeDasharray="3 3" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        <line x1={X(i)} x2={X(i)} y1={4} y2={96} stroke="var(--x-ink-3)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
       </svg>
       <i className="x-mini-now" style={{ left: `${X(i)}%`, top: `${Y(pts[i]!.value)}%` }} />
     </div>
@@ -222,8 +224,8 @@ function MetricExplorer({ id, group, onMove, onClose }: { id: string; group: str
 }
 
 /** A standard metric tile: title, badge vs 30-day average, big number, 14-day mini chart, opens the explorer. */
-export function MetricTile({ id, tone = 'light', group, lastLabel, className, style, children }: {
-  id: string; tone?: Tone; group?: string[]; lastLabel?: string; className?: string; style?: React.CSSProperties; children?: ReactNode;
+export function MetricTile({ id, tone = 'light', dots, group, lastLabel, className, style, children }: {
+  id: string; tone?: Tone; dots?: boolean; group?: string[]; lastLabel?: string; className?: string; style?: React.CSSProperties; children?: ReactNode;
 }) {
   const m = METRICS[id]!;
   const { open } = useExplore();
@@ -239,9 +241,9 @@ export function MetricTile({ id, tone = 'light', group, lastLabel, className, st
   const recent = month.slice(-14);
   const latest = month[month.length - 1]!.date;
   const caption = sample || +latest === +dayStart() ? last : `Last recorded ${shortDate(latest)}`;
-  return <Card tone={tone} className={className} style={style}>
+  return <Card tone={tone} className={`x-signal ${className ?? ''}`} style={style}>
     <CardHead title={m.label} badge={month.length > 1 ? vs.text : undefined} badgeTitle={vs.title} onOpen={() => open(id, group)} />
-    <Stat value={fmt(vs.last, m.digits)} unit={m.unit} />
+    <Stat value={fmt(vs.last, m.digits)} unit={m.unit} dots={dots} big={dots ? 76 : undefined} />
     <span className="x-caption">{caption}</span>
     {children}
     {recent.length > 1 && <MiniChart points={recent} kind={m.chart} tone={tone} digits={m.digits} lastLabel={sample ? last : shortDate(latest)} label={m.label} />}

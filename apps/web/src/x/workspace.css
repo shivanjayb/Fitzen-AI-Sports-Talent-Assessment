@@ -24,10 +24,6 @@
     background:radial-gradient(ellipse at 90% 120%,#4a261a,transparent 48%),linear-gradient(115deg,#0b0c0e,#1b1c20);
     border-radius:var(--x-radius-card);color:white;box-shadow:0 10px 24px -18px #0008;
   }
-  .pf-contour {
-    pointer-events:none;position:absolute;right:0;top:0;height:100%;width:62%;z-index:-1;
-    color:var(--pf-orange);mask-image:linear-gradient(90deg,transparent,#000 60%);
-  }
   .x .fz-view :is(.x-page-head,.page-head) h1 {
     color:white;font:620 clamp(30px,3.1vw,48px)/1.14 var(--pf-font);
     letter-spacing:-.05em;overflow-wrap:anywhere;margin:0;
@@ -93,15 +89,12 @@
 @media screen and (max-width:760px) {
   .x .fz-view :is(.x-page-head,.page-head) {padding:20px;gap:14px;margin-bottom:14px}
   .x .fz-view :is(.x-page-head,.page-head) p {font-size:13px;max-width:32ch}
-  .x .pf-contour {width:54%;opacity:.56}
   .x .x-page-head .x-page-actions {gap:8px}
   .x .x-page-head .x-btn {padding:0 14px;font-size:13px}
   .x .x-dialog {border-radius:24px 24px 0 0}
 }
-@keyframes contour-arrive {from{opacity:0;transform:translateX(7%)}}
 @keyframes panel-arrive {from{opacity:0;transform:translateY(10px)}}
 @media screen and (prefers-reduced-motion:no-preference) {
-  html:not([data-lite]) .pf-contour {animation:contour-arrive .84s var(--x-ease)}
   html:not([data-lite]) .fz-view :is(.x-vitals-grid,.x-sleep-grid,.x-reports-grid,.x-body-grid,.x-labs-grid,.tiles,.x-journal-grid) > :nth-child(-n+4) {
     animation:panel-arrive .44s var(--x-ease) backwards;
     animation-delay:calc(var(--pf-index,1)*45ms);

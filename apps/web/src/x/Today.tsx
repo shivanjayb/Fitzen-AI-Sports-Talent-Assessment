@@ -52,7 +52,7 @@ function TrainingWeek({ sessions, now }: { sessions: SavedSession[]; now: Date }
       <div className="week-dial">
         <svg viewBox="0 0 120 120" fill="none" strokeWidth="9" aria-hidden>
           <defs><linearGradient id="week-glow" x2="1" y2="1"><stop stopColor="#ff722f"/><stop offset="1" stopColor="#ffc373"/></linearGradient></defs>
-          <circle cx="60" cy="60" r="52" stroke="#e4e7ea" pathLength="90" strokeDasharray="2.4 .6"/>
+          <circle cx="60" cy="60" r="52" stroke="var(--x-line-strong)" pathLength="90" strokeDasharray="2.4 .6"/>
           <circle className="week-arc" cx="60" cy="60" r="52" stroke="url(#week-glow)" pathLength="3" strokeDasharray={`${Math.min(count,3)} 3`} transform="rotate(-90 60 60)" />
         </svg>
         <span>{count}<small>/3</small></span>

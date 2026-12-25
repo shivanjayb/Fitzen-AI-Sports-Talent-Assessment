@@ -1,21 +1,23 @@
-import { GlassRow, RouteAction } from '../Controls';
-import { GlassButton, GlassCard, GlassSegmented } from '@zakisheriff/liquid-glass';
+import { RouteAction } from '../Controls';
+import { GlassButton, GlassSegmented } from '@zakisheriff/liquid-glass';
 import { Appearance } from './Appearance';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EXERCISES } from '@fitzen/engines';
 import { useIdentity } from '../lib/supabase';
 import { Icon } from './ui';
+import { DotNumber } from './Dots';
 import { setSampleMode } from './sample';
+import run from './art/run.webp';
 import './xeyo.css';
 import './auth.css';
 import './fitzen.css';
 import './performance.css';
 
 const steps = [
-  ['camera', 'Live coaching', 'See your form as you move.', 'Place your phone so your full body is visible. Fitzen counts reps and gives you feedback on joint angles as you train.'],
-  ['upload', 'Video analysis', 'Review a recording offline.', 'Choose a saved clip from your device. Fitzen analyses it locally, so the video stays with you.'],
-  ['reports', 'Performance reports', 'Track changes over time.', 'Check your range of motion, tempo and rep quality. Compare sessions of the same exercise to see what changed.'],
+  ['camera', 'Live coaching', 'Place your phone so your full body is visible. Fitzen counts reps and gives you feedback on joint angles as you train.'],
+  ['upload', 'Video analysis', 'Choose a saved clip from your device. Fitzen analyses it locally, so the video stays with you.'],
+  ['reports', 'Performance reports', 'Check your range of motion, tempo and rep quality. Compare sessions of the same exercise to see what changed.'],
 ] as const;
 
 const release = 'https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/download/v6.1.0';
@@ -65,46 +67,70 @@ function Platforms() {
     </div>
   </>;
 }
+/** The product itself, rising out of the hero. Figures are the built-in demo's own report, and say so. */
+function ProductWindow() {
+  return <section className="pf-window" aria-label="Inside Fitzen">
+    <div className="pf-camera" data-theme="dark"><h2>Live view</h2><MotionStudy /></div>
+    <div className="pf-report">
+      <div className="pf-panel jet" data-theme="dark">
+        <h2>Form score</h2>
+        <div className="pf-score"><DotNumber value={89} height={104} /><span>out of 100</span></div>
+        <p>From the built-in bodyweight squat demo.</p>
+      </div>
+      <div className="pf-panel">
+        <h2>Reps to standard</h2>
+        <div className="pf-reps" role="img" aria-label="5 of 6 reps to standard">{[1, 1, 1, 1, 1, 0].map((ok, i) => <i key={i} data-ok={!!ok} />)}</div>
+        <p>5 of 6 reached full depth. The report shows which one missed.</p>
+      </div>
+    </div>
+  </section>;
+}
+
 export default function XLanding() {
   const { user } = useIdentity();
-  const [open, setOpen] = useState<number | null>(null);
   useEffect(() => {
     document.documentElement.classList.add('x-root');
     return () => document.documentElement.classList.remove('x-root');
   }, []);
+  const coach = user ? '/coach' : '/auth?next=%2Fcoach';
   return <div className="x pf">
-    <header>
-      <Link className="pf-brand" to="/"><img src="/brand/performance.svg" width="36" height="36" alt="" />fitzen</Link>
-      <nav aria-label="Explore">
-        <a href="#how">How it works</a><Link to="/train">Exercises</Link>
-        <Link to={user ? '/coach' : '/auth?next=%2Fcoach'}>For coaches</Link>
-      </nav>
-      <div className="pf-actions"><Appearance />{user ? <RouteAction className="pf-button" to="/home">Dashboard <Icon name="arrow"/></RouteAction> :
-        <><RouteAction className="x-text-button" to="/auth">Sign in</RouteAction><RouteAction className="pf-button" to="/auth?mode=create">Get started <Icon name="arrow"/></RouteAction></>}</div>
-    </header>
+    <div className="pf-top" data-theme="dark">
+      <img className="pf-sky" src={run} width={1983} height={793} alt="" />
+      <header>
+        <Link className="pf-brand" to="/"><img src="/brand/performance.svg" width="36" height="36" alt="" />fitzen</Link>
+        <nav aria-label="Explore">
+          <a href="#how">How it works</a><Link to="/train">Exercises</Link><Link to={coach}>For coaches</Link>
+        </nav>
+        <div className="pf-actions"><Appearance />{user ? <RouteAction className="pf-button" to="/home">Dashboard</RouteAction> :
+          <><RouteAction className="x-text-button" to="/auth">Sign in</RouteAction><RouteAction className="pf-button" to="/auth?mode=create">Get started</RouteAction></>}</div>
+      </header>
+      <div className="pf-copy">
+        <h1>Every move, measured.</h1>
+        <p>Your camera counts the reps, checks your form and tracks your progress across {EXERCISES.length} exercises.</p>
+        <div className="pf-actions">
+          <RouteAction className="pf-button primary" to="/home" onClick={() => setSampleMode(false)}>Continue on web</RouteAction>
+          <RouteAction className="pf-button demo" to="/home" onClick={() => setSampleMode(true)}>Explore demo</RouteAction>
+        </div>
+      </div>
+    </div>
     <main>
-      <section className="pf-hero" data-theme="dark">
-        <MotionStudy />
-        <div className="pf-copy">
-          <div className="pf-label">On-device motion analysis</div>
-          <h1>Every move,<br/><span>measured.</span></h1>
-          <p>Use your camera to count reps, check your form and track progress across {EXERCISES.length} exercises.</p>
-          <div className="pf-actions">
-            <RouteAction className="pf-button primary" to="/home" onClick={()=>setSampleMode(false)}>Continue on web <Icon name="arrow"/></RouteAction>
-            <RouteAction className="pf-button demo" to="/home" onClick={() => setSampleMode(true)}><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden><path fill="currentColor" d="M2 1L13 8 2 15Z"/></svg>Explore demo</RouteAction>
-          </div>
+      <ProductWindow />
+      <section id="how" aria-labelledby="how-title">
+        <h2 id="how-title">Train in front of a camera. Leave with a report.</h2>
+        <div className="pf-steps">
+          {steps.map(([icon, title, body]) => <article key={icon}><Icon name={icon} size={26} /><h3>{title}</h3><p>{body}</p></article>)}
+        </div>
+      </section>
+      <section className="pf-close" data-theme="dark" aria-labelledby="close-title">
+        <img src="/brand/sprint.webp" width={1536} height={1024} alt="" loading="lazy" />
+        <div>
+          <h2 id="close-title">Start with four tests.</h2>
+          <p>Jump, squat, push-up and plank. No account needed, and your video never leaves your device.</p>
+          <div className="pf-actions"><RouteAction className="pf-button primary" to="/guided">Start assessment</RouteAction></div>
           <Platforms />
         </div>
       </section>
-      <section id="how" aria-label="How it works">
-        {steps.map(([icon,title,summary,body],i) => <article key={icon}><GlassCard radius="24px" padding="20px">
-          <GlassRow type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
-            <Icon name={icon}/><span><strong>{title}</strong>{summary}</span><b aria-hidden>{open === i ? '−' : '+'}</b>
-          </GlassRow>
-          {open === i && <p>{body}</p>}
-        </GlassCard></article>)}
-      </section>
     </main>
-    <footer><span>© Fitzen</span><Link to="/train">Exercises</Link><Link to={user ? '/coach' : '/auth?next=%2Fcoach'}>For coaches</Link><Link to="/privacy">Privacy &amp; data</Link></footer>
+    <footer><span>© Fitzen</span><Link to="/train">Exercises</Link><Link to={coach}>For coaches</Link><Link to="/privacy">Privacy &amp; data</Link></footer>
   </div>;
 }

@@ -16,8 +16,8 @@ import './home.css';
 
 const HOME = ['recovery', 'hrv', 'rhr', 'sleep', 'strain', 'hr'];
 const NEWS_GROUP = [...HOME, 'deep', 'steps'];
-// Colour belongs to the slot, not the metric (Xeyo edit mode).
-const SLOT_TONES: Tone[] = ['dark', 'light', 'light', 'night', 'light', 'pulse'];
+// Colour belongs to the signal, so a reading looks the same wherever it is moved.
+const SIGNAL_TONE: Record<string, Tone> = { recovery: 'dark', sleep: 'night', strain: 'orange', hr: 'pulse' };
 const LAYOUT_KEY = 'fitzen-home-layout';
 const HEART = 'M12 20.5s-7.6-4.5-9.7-9.1C.8 8 2.9 4 6.8 4c2.2 0 3.7 1.2 5.2 3.1C13.5 5.2 15 4 17.2 4c3.9 0 6 4 4.5 7.4-2.1 4.6-9.7 9.1-9.7 9.1z';
 const MOODS = ['', 'Rough', 'Low', 'Okay', 'Good', 'Great']; // same words as Journal
@@ -69,7 +69,7 @@ export default function Home() {
   };
 
   const tiles = visible.map((id, slot) => {
-    const tone = SLOT_TONES[slot] ?? 'light', label = METRICS[id]!.label;
+    const tone = SIGNAL_TONE[id] ?? 'light', label = METRICS[id]!.label;
     const tools = draft && <span className="x-home-tools">
       <Action className="x-icon-btn small" aria-label={`Move ${label} earlier`} disabled={slot === 0} onClick={() => move(id, -1)}>←</Action>
       <Action className="x-icon-btn small" aria-label={`Move ${label} later`} disabled={slot === visible.length - 1} onClick={() => move(id, 1)}>→</Action>
@@ -79,7 +79,7 @@ export default function Home() {
     if (id === 'recovery' && !realSeries('recovery', 30).length && !sample) return week.some((r) => r)
       ? <EstimateTile key={id} week={week} tone={tone} className={cls}>{tools}</EstimateTile>
       : <GetStarted key={id} className={cls}>{tools}</GetStarted>;
-    return <MetricTile key={id} id={id} tone={tone} group={HOME} lastLabel={id === 'sleep' ? 'Last night' : undefined} className={cls}>
+    return <MetricTile key={id} id={id} tone={tone} dots={id === 'recovery'} group={HOME} lastLabel={id === 'sleep' ? 'Last night' : undefined} className={cls}>
       {id === 'sleep' && <Stages sample={sample} />}
       {id === 'hr' && <span className="x-home-beat" aria-hidden><svg viewBox="0 0 24 24"><path d={HEART} fill="#fff" /></svg></span>}
       {tools}
@@ -100,7 +100,7 @@ export default function Home() {
     </>}
     {draft && <div className="x-home-editbar" role="region" aria-label="Customize your dashboard">
       <h1 className="sr-only">Edit Home</h1>
-      <span>Move or remove tiles. Colours stay with each position.</span>
+      <span>Move or remove tiles. Each signal keeps its own colour.</span>
       {draft.removed.length > 0 && <Action className="x-text-button" onClick={() => setDraft({ ...draft, removed: [] })}>Restore {draft.removed.length} removed</Action>}
       <Action className="x-chip" onClick={() => setDraft(null)}>Cancel</Action>
       <Action className="x-chip x-home-done" onClick={done}>Done</Action>
@@ -406,12 +406,12 @@ function ProgressCard({ sessions }: { sessions: SavedSession[] }) {
   const navigate = useNavigate();
   const pts: Point[] = daysBack(14).map((d) => ({ date: d, value: sessions.filter((s) => isoDay(new Date(s.report.startedAt)) === isoDay(d)).length }));
   const week = pts.slice(-7).reduce((a, p) => a + p.value, 0);
-  return <Card tone="night" className="x-home-progress">
+  return <Card className="x-home-progress">
     <CardHead title="Progress" onOpen={() => navigate('/progress')} openLabel="Open Progress" />
     <Stat value={week} unit={week === 1 ? 'session' : 'sessions'} />
     <span className="x-caption">This week</span>
     {pts.some((p) => p.value > 0)
-      ? <MiniChart points={pts} kind="bars" tone="night" label="Assessment sessions per day" />
+      ? <MiniChart points={pts} kind="bars" label="Assessment sessions per day" />
       : <p className="x-empty x-home-grow">Each session you record adds a bar here, day by day.</p>}
   </Card>;
 }

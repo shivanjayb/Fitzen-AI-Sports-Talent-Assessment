@@ -49,8 +49,6 @@ html[data-glass=off] .x .x-frame .x-popover {background:var(--lg-panel-fill)}
 html[data-glass=off] .x .x-frame .x-home-steps a {background:var(--lg-fill);box-shadow:none}
 html[data-glass=off] .x.pf {background:var(--solid-base)}
 html[data-glass=off] .pf header nav {background:var(--lg-panel-fill)}
-html[data-glass=off] .x .x-frame .fit-glass-nav .lg-track__glass {background:var(--lg-panel-fill)}
-html[data-glass=off] .x .x-frame .fit-glass-nav .lg-track {--lg-tab-selection:var(--solid-active)}
 
 
 /* Common sizing for the toolbar, settings, and paired icon / label actions. */

@@ -38,7 +38,7 @@ function RecoveryHero({ month, estimated }: { month: Point[]; estimated: boolean
   return <Card tone="dark" className="x-vitals-hero">
     <CardHead title={<>Recovery <span className="x-vitals-muted">· 14 days</span></>} badge={month.length > 1 ? vs.text : undefined} badgeTitle={vs.title}
       onOpen={estimated ? undefined : () => open('recovery', GROUP)} openLabel={`Open Recovery details (${vs.title})`} />
-    <Stat value={fmt(vs.last)} unit="%" big={72} />
+    <Stat value={fmt(vs.last)} unit="%" big={96} dots />
     <span className="x-caption">{today ? 'Today' : dayLabel(lastDate)} · {month.length > 1 ? vs.title : 'First reading'}</span>
     {estimated && <p className="x-vitals-estimate"><b>Fitzen estimate</b> {RECOVERY_FORMULA.replace('Fitzen estimate: ', '')}</p>}
     <div className="x-vitals-trend">

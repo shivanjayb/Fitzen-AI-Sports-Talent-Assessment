@@ -78,7 +78,7 @@ function LastNight({ nights, avg30, sample }: { nights: Night[]; avg30: number; 
       onOpen={() => open('sleep', GROUP)} openLabel="Open sleep details" />
     <div className="x-sleep-hero-body">
       <div className="x-sleep-hero-main">
-        <Stat value={fmt(hours, 1)} unit="hours asleep" big={64} />
+        <Stat value={fmt(hours, 1)} unit="hours asleep" big={84} dots />
         <span className="x-caption">{caption}</span>
         {last.stages.length === 3 && <>
           <div className="x-sleep-stage-bar" role="img" aria-label={STAGES.map(([name], s) => `${name} ${fmt(last.stages[s]!, 1)} hours`).join(', ')}>

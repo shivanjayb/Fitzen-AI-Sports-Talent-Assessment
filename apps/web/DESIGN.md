@@ -1,31 +1,27 @@
 ---
-name: Fitzen Quiet Performance
-description: Calm, accessible performance and personal records, adapted from the approved HTML concept.
+name: Fitzen
+description: Silver ground, white and jet panels, one saturated light per signal, dot-matrix readouts.
 colors:
-  ground: "#f4f4f1"
-  surface: "#ffffff"
-  ink: "#252521"
-  secondary: "#62635b"
-  accent: "#a5442b"
-  divider: "#dedfd7"
-  action: "#252521 / #ffffff"
+  ground: "#ececeb light / #09090a dark"
+  surface: "#ffffff light / near-black panel dark"
+  jet: "contrast panels, navigation, selected controls"
+  ember: "#f2540c brand accent and today marker"
+  signals: "recovery jet, sleep indigo, strain ember, heart crimson"
 typography:
-  font: "platform system stack, no bundled fonts"
-  title: "clamp(1.8rem,3vw,2.4rem), weight650, tracking -0.035em"
-  body: "1rem / 1.5"
+  text: "Manrope Variable, bundled"
+  display: "Libre Caslon Display (Google Fonts), falls back to Didot, Bodoni 72, Georgia"
 ---
 
-# Fitzen Quiet Performance
+# Fitzen visual system
 
-The app shell (`src/x/`, Xeyo-style tokens in `xeyo.css` and `fitzen.css`) sits on top of the earlier Quiet Performance layer, with real application behavior and clear empty states. Source: `src/app/quiet.css` after legacy `glass.css`; route styles in `dashboard.css`, and `training-quiet.css`. The existing landing page retains its scoped broadcast-demo treatment.
+`src/x/lux.css` is the last stylesheet and the source of truth for the app. `src/x/performance.css` owns the landing page. Older layers (`app/glass.css`, `app/quiet.css`, `x/studio.css`, `x/refinements.css`, `x/surfaces.css`) still supply layout, so change appearance in `lux.css` first.
 
-- Warm light canvas, white content surfaces, graphite text and restrained ember actions. Profile retains a dark preference with warm charcoal surfaces. Form judgement colors remain green/amber/red. No decorative data or synthetic user statistics.
-- System typography, tabular measurements, 44px controls, readable input text, explicit focus, reduced-motion/transparency handling, safe-area padding. Existing Fitzen athlete mark and exercise media; incorrect or missing media uses the equipment-correct drawn athlete.
-- Desktop header and sticky navigation. Phones: Home, Train, History, More. More groups health, training and account tools. No ten-destination phone tab strip.
-- Home at `/home` uses actual eligible reports, weekly activity, compatible comparisons, latest manual signals, local coach and useful next actions. Missing signals are missing, never inferred zero. Detailed Progress/goals remain at `/progress`.
-- Train searches and filters all 90 exercises. Guided four-test assessment is primary. Detail, camera, local video, demo, lesson and per-exercise history remain connected. History filters real/demo/review attempts and keeps them distinguishable.
-- Compatible trends require exercise, metric, unit, recorded protocol and engine version. Repetition comparisons use standard-depth targets. Session charts stay with their original reports.
-- Wellness data is dated manual entry with validation, history, edit/remove/undo and optional account sync. Nutrition shows logged totals; lab trends separate test/unit. Recovery uses actual post-session check-ins. Camera does not measure HRV, sleep or resting heart rate.
-- Existing authentication, account sync, local coach and coach/admin controls retain service boundaries. Unsupported wearable/hosted-AI/file-import actions are described honestly in Connections.
+- **Ground and panels.** Silver ground, white panels, jet panels for contrast. Radii run from 16px controls to 28-40px panels. Dark mode uses the same tokens; never hard-code white or black on a surface that changes with the theme.
+- **Dot matrix is the signature.** `Dots.tsx` draws headline readouts (recovery, sleep, form score) and bar charts use columns of dots. Use it for one number per view; everything else is Manrope.
+- **Signal colour.** Sleep, strain and heart rate each keep one mesh-gradient tile. These colours identify a signal and never mean good or bad. Form judgement stays green, amber and red.
+- **Display serif.** Only on photographic headlines (landing, Home hero, exercise hero, guided start). Not for data, labels or controls.
+- **Navigation.** Jet pill with a white active item on desktop; a floating jet dock with a white circle on phones.
+- **Glass.** Solid by default. The Liquid Glass setting in Profile and its three levels stay supported.
+- **Floor.** 44px controls, visible focus, text contrast of at least 4.5:1 (3:1 at 24px and above), reduced motion honoured, no horizontal scroll from 390px up.
 
-Wellness cloud sync needs migrations 007–009 (applied live 2026-11-13). Motion engine accuracy and live-provider readiness are separate release gates.
+Data rules are unchanged: missing signals are shown as missing and never as zero, sample data is always labelled, only eligible attempts are compared, and the landing score (89, 5 of 6 reps) is the real output of the built-in bodyweight squat demo. Re-check it if the engine changes.

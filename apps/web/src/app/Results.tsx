@@ -1,3 +1,4 @@
+import { DotNumber } from '../x/Dots';
 import { ConfirmAction, Action, RouteAction } from '../Controls';
 import { t } from './language';
 import { useState } from 'react';
@@ -317,7 +318,7 @@ export default function Results() {
         </div>
         <div className="rx-hero-side">
           <div className="rx-score" aria-label={t('Form score')}>
-            <b className="num">{assessed ? r.formScore : '—'}</b><small>{t('form score / 100')}</small>
+            <b className="num"><DotNumber value={assessed ? r.formScore : '—'} height={84} /></b><small>{t('form score / 100')}</small>
             <div className="rx-meter" aria-hidden><i style={{ width: `${assessed ? r.formScore : 0}%`, background: !assessed ? 'transparent' : r.formScore >= 85 ? Z.good : r.formScore >= 65 ? Z.ok : Z.bad }} /></div>
           </div>
           <a href="#evidence" className={`rx-badge ev-${evidence.level}`}>{evidence.level === 'strong' ? <IconCheck /> : <IconAlert />}{t(evidence.level === 'strong' ? 'Strong evidence' : evidence.level === 'limited' ? 'Limited evidence' : 'Not enough evidence')}</a>

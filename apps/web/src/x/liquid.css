@@ -1,4 +1,3 @@
-.fit-glass-nav {display:none}
 .fit-modes,.fit-password {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .fit-search {width:min(100%,390px)}
 .fit-field {display:grid;gap:6px;font-weight:600}
@@ -22,8 +21,6 @@ html[data-theme=dark] .pf :is(article button,article strong,article p,footer,nav
 html[data-theme=dark] .x .x-frame :is(.x-topbar,.x-ask,.x-nav) {background:var(--x-glass)}
 html[data-theme=dark] .pf header .pf-button {background:#f6eee7;color:#191b20}
 @media (max-width:760px) {
-  .fit-glass-nav {position:fixed;z-index:40;display:flex;justify-content:center;bottom:calc(10px + env(safe-area-inset-bottom));left:8px;right:8px}
-  .fit-glass-nav > * {width:min(100%,450px);min-width:0}
   .fit-modes > :first-child {max-width:100%}
   .x .x-frame .x-topbar-end,.pf header .pf-actions {gap:5px}
   .fit-coach .chips {flex-wrap:nowrap;overflow-x:auto;flex-shrink:0}

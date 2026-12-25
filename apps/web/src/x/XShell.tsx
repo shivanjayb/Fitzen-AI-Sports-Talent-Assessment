@@ -1,5 +1,5 @@
 import { Action, RouteAction } from '../Controls';
-import { GlassButton, GlassNav, GlassInput } from '@zakisheriff/liquid-glass';
+import { GlassButton, GlassInput } from '@zakisheriff/liquid-glass';
 import { Appearance } from './Appearance';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -138,10 +138,11 @@ export default function XShell() {
         {!online && <div className="fz-offline" role="status"><i aria-hidden />Offline. Assessments and reports still work on this device; syncing resumes when you reconnect.</div>}
         <ExploreProvider><div key={loc.pathname} className="fz-view" data-screen={loc.pathname.split('/')[1]}><Outlet /></div></ExploreProvider>
       </main>
-      <div className="fit-glass-nav">
-        <GlassNav aria-label="Main" items={TABS.map(x => ({ label: x.label, icon: <Icon name={x.icon} /> }))}
-          activeIndex={TABS.findIndex(x => x.match.test(loc.pathname))} onChange={i => nav(TABS[i]!.to)} />
-      </div>
+      <nav className="x-dock" aria-label="Main">
+        {TABS.map(x => <Link key={x.to} to={x.to} aria-current={x.match.test(loc.pathname) ? 'page' : undefined}>
+          <i><Icon name={x.icon} /></i><span>{x.label}</span>
+        </Link>)}
+      </nav>
     </div>
     <Toast />
     <Assistant />
