@@ -81,7 +81,7 @@ export default function Nutrition() {
         <p className="x-nutrition-lead">Snap a photo or type what you ate. Numbers come from a food table, and you check the portion before saving.</p>
         <div className="x-nutrition-conversation">
           <div className="x-nutrition-welcome">
-            <GlassRow className="x-nutrition-talk" aria-label="Voice notes are coming soon" onClick={soon}><span className="x-orb" /></GlassRow>
+            <GlassRow className="x-nutrition-talk" aria-label="Voice notes are coming soon" onClick={soon}><Icon name="microphone" size={20} /></GlassRow>
             <h3>Good food. One simple conversation.</h3>
             <p>“2 roti, dal and a bowl of curd.”</p>
           </div>
@@ -95,7 +95,7 @@ export default function Nutrition() {
           }} />
           <textarea aria-label="What you ate" placeholder="I ate…" rows={1} value={text} maxLength={500} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
-          <GlassRow type="button" className="x-nutrition-talk is-small" aria-label="Voice notes are coming soon" onClick={soon}><span className="x-orb" /></GlassRow>
+          <GlassRow type="button" className="x-nutrition-talk is-small" aria-label="Voice notes are coming soon" onClick={soon}><Icon name="microphone" size={20} /></GlassRow>
           <Action type="submit" className="x-nutrition-send" aria-label="Send meal"><Icon name="arrow" /></Action>
         </form>
         <div className="x-nutrition-connect">

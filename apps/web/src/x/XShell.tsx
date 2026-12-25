@@ -55,7 +55,6 @@ export default function XShell() {
   const identity = useIdentity();
   const sample = useSampleMode();
   const menu = useRef<HTMLDetailsElement>(null);
-  const navRef = useRef<HTMLElement>(null);
   const [syncing, setSyncing] = useState(false);
   const [updated, setUpdated] = useState(stamp);
   const [ask, setAsk] = useState('');
@@ -75,7 +74,6 @@ export default function XShell() {
   }, []);
   useEffect(() => {
     if (menu.current) menu.current.open = false;
-    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [loc.pathname]);
   useEffect(() => {
     const close = (e: PointerEvent) => { if (menu.current && !menu.current.contains(e.target as Node)) menu.current.open = false; };
@@ -131,7 +129,7 @@ export default function XShell() {
           </details>
         </div>
       </header>
-      {HEALTH.test(loc.pathname) && <nav className="fit-sections" ref={navRef} aria-label="Health sections">
+      {HEALTH.test(loc.pathname) && <nav className="fit-sections" aria-label="Health sections">
         {healthLinks.map(n => <RouteAction className={loc.pathname === n.to ? "x-btn small" : "x-btn ghost small"} key={n.to} to={n.to} aria-current={loc.pathname === n.to ? 'page' : undefined}>
           <Icon name={n.icon} size={17}/>{n.label}
         </RouteAction>)}

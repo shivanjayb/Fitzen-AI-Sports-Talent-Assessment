@@ -49,7 +49,13 @@ export default function Train() {
   const search = useRef<HTMLInputElement>(null);
   const [clipFor, setClipFor] = useState(EXERCISES[0]!.id);
   const upload = params.get('upload') === '1';
-  useEffect(() => { if (upload) uploadCard.current?.scrollIntoView({ block: 'center' }); }, [upload]);
+  const [sessionMode, setSessionMode] = useState(upload ? 1 : 0);
+  useEffect(() => {
+    if (!upload) return;
+    setSessionMode(1);
+    const frame = requestAnimationFrame(() => uploadCard.current?.scrollIntoView({ block: 'center' }));
+    return () => cancelAnimationFrame(frame);
+  }, [upload]);
 
   const query = params.get('q') ?? '';
   const mode = params.get('mode') ?? 'all';
@@ -77,7 +83,11 @@ export default function Train() {
       <RouteAction to="/reports" className="x-btn ghost small"><Icon name="reports" />Reports</RouteAction>
     </PageHead>
 
-    <div className="x-train-hero">
+    <div className="fit-session-mode">
+      <GlassSegmented aria-label="Session type" options={['Live', 'Video', 'Guided']}
+        value={sessionMode} onChange={setSessionMode} size="sm" />
+    </div>
+    <div className="x-train-hero" data-session={sessionMode}>
       <Card tone="dark">
         <CardHead title="Live session" />
         <span className="x-train-glyph" aria-hidden><Icon name="camera" size={22} /></span>
@@ -131,7 +141,7 @@ export default function Train() {
         <div className="x-card-head"><span className="x-marker" aria-hidden /><h2 id="x-train-lib-title">Movement library</h2>
           <span className="x-caption" role="status">· {list.length} {list.length === 1 ? 'movement' : 'movements'}</span></div>
         <div className="fit-search">
-          <GlassInput ref={search} aria-label="Search movements" type="search" onClear={() => set('q', '')} value={query} onChange={(e) => set('q', e.target.value)} placeholder="Search movements, muscles or equipment" />
+          <GlassInput ref={search} aria-label="Search movements" type="search" onClear={() => set('q', '')} value={query} onChange={(e) => set('q', e.target.value)} placeholder="Search movements" title="Search movements, muscles or equipment" />
         </div>
       </div>
       <div className="x-train-chips" role="group" aria-label="Categories">

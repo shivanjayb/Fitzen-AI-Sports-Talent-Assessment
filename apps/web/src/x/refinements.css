@@ -9,7 +9,6 @@ html[data-theme=dark], html[data-theme=dark] .x .x-frame {
   --x-line-strong:#626b79;
   --x-glass:linear-gradient(132deg,#303540ed,#1c212bf5);
 }
-html[data-theme=dark] .x .x-frame .x-card > .fit-pane {--lg-fill:#202632c9}
 html[data-theme=dark] .x .x-frame .fit-sections [aria-current] {--fit-solid:#ad400f}
 html[data-theme=dark] .x :is(.x-train-select,.x-journal-text:focus,.x-journal-date,.x-account-state,.x-onboard-option:has(input:checked),.x-onboard-steps li[aria-current=step]) {
   background:var(--x-well);color:var(--x-ink)
@@ -92,3 +91,78 @@ html[data-theme=dark] .x .fit-dialog :is(input[type=number],input[type=date],sel
   .x .fz-settings .x-account-full {padding:14px 10px}
   .x .fz-settings .x-account-form {gap:14px}
 }
+
+/* Change the fill only. Text, controls and the moving lens stay opaque. */
+html[data-glass] {--fit-control-alpha:.88;--fit-card-alpha:.93;--fit-bar-alpha:.9}
+html[data-glass=balanced] {--fit-control-alpha:.65;--fit-card-alpha:.77;--fit-bar-alpha:.7}
+html[data-glass=clear] {--fit-control-alpha:.4;--fit-card-alpha:.54;--fit-bar-alpha:.51}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-glass][data-theme] {--fit-control-alpha:1;--fit-card-alpha:1;--fit-bar-alpha:1}
+}
+html[data-glass][data-theme],html[data-glass] [data-theme] {
+  --fit-control-rgb:255 255 255;--fit-panel-rgb:255 255 255;
+  --lg-fill:rgb(var(--fit-control-rgb) / var(--fit-control-alpha));
+  --lg-panel-fill:rgb(var(--fit-panel-rgb) / var(--fit-card-alpha));
+  --lg-navigation-fill:rgb(var(--fit-panel-rgb) / var(--fit-bar-alpha));
+}
+html[data-glass][data-theme=dark],html[data-glass] [data-theme=dark] {
+  --fit-control-rgb:54 60 72;--fit-panel-rgb:32 38 50;
+}
+html[data-glass] .x .x-frame {
+  --x-glass:linear-gradient(135deg,rgb(var(--fit-control-rgb) / var(--fit-card-alpha)),var(--lg-panel-fill));
+}
+html[data-glass] .fit-glass-nav .lg-nav {
+  --lg-item-w:0px;--lg-navigation-fill:rgb(var(--fit-panel-rgb) / var(--fit-bar-alpha))
+}
+.fit-glass-nav .lg-nav .lg-track__item {padding-inline:2px}
+.x .fit-glass-setting {flex-direction:row;flex-wrap:wrap;gap:12px;align-items:center}
+.x .fit-glass-setting .x-account-copy {flex:1 1 200px}
+.x .fit-glass-setting .lg-track {width:min(100%,286px);--lg-item-w:0px;--lg-item-h:36px;--lg-segment-selection:#ff87394a}
+.x .fit-glass-setting .lg-track__item {padding-inline:3px;font-size:12px}
+.x .fz-settings .x-account-full {padding:0;min-width:0}
+.x .fz-settings .x-account-form details {background:none;box-shadow:none;padding:0;border-radius:0;border-top:1px solid var(--x-line)}
+.x .fz-settings .x-account-form {gap:12px}
+.x .fz-settings .x-account-form summary {font-size:15px;padding:12px 0}
+
+html[data-theme=dark] .x .x-frame :is(.x-sleep-goal-list li,.x-nutrition-day,.x-reports-row:hover,.x-home-readout input:focus) {
+  color:var(--x-ink);background:var(--x-well)
+}
+html[data-theme=dark] .x .x-home-week-table .is-today {background:#64351f;color:#ffe1cb;--x-ink-3:#ffdcc4}
+html[data-theme=dark] .x .x-reports-grid .x-reports-link {background:linear-gradient(135deg,#29303d,#392e2b);color:var(--x-ink)}
+html[data-theme=dark] .x .x-reports .x-reports-grid > :nth-child(2) {background:linear-gradient(135deg,#66371f,#302520)}
+html[data-theme=dark] .x .x-reports .x-reports-grid > :nth-child(3) {background:linear-gradient(135deg,#2a4361,#202837)}
+.x .fit-sections {flex-wrap:wrap;overflow:visible}
+.fit-session-mode {display:none}
+@media(max-width:900px) {
+  .x .fit-sections {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px}
+  .x .fit-sections .fit-action {grid-column:span 3;padding-inline:2px}
+  .x .fit-sections .fit-action:nth-child(n+5) {grid-column:span 4}
+  .x .fit-sections .fit-action svg {display:none}
+  .fit-session-mode {display:grid;grid-template-columns:minmax(0,1fr)}
+  .x .fit-session-mode .lg-track {width:100%;--lg-item-h:36px}
+  .x .x-train-hero {grid-template-columns:minmax(0,1fr)}
+  .x-train-hero[data-session="0"] > :not(:first-child),
+  .x-train-hero[data-session="1"] > :not(:nth-child(2)),
+  .x-train-hero[data-session="2"] > :not(:last-child) {display:none}
+  .x .x-train .x-train-hero > .x-card {min-height:0;padding:18px;grid-column:auto}
+  .x .x-train-hero .x-stat {display:none}
+  .x .x-train-hero .x-caption {margin-top:12px;max-width:90%}
+  .x .x-train-hero .x-train-glyph {top:12px;right:14px}
+  .x .x-train-hero .x-train-actions {padding-top:12px}
+  .x .x-train-library {margin-top:0}
+  .x .x-train-chips {gap:6px}
+  .x .x-train-chips .fit-action {padding-inline:10px}
+}
+@media(max-width:410px) {
+  .x .fit-sections .fit-action {font-size:11px}
+  .x .x-train-hero .x-train-upload .x-train-select {flex-basis:100%;width:100%}
+  .x .x-train-upload .fit-action {width:100%}
+  .x .fit-modes .lg-track__item,.x .fz-vitals .lg-track__item {padding-inline:4px}
+  .x .fit-modes .lg-track,.x .fz-vitals .lg-track {width:100%;--lg-item-w:0px}
+}
+
+/* The liquid lens canvas extends past its track. Keep the overscan inside
+   the viewport without clipping the track or its moving lens. */
+html.x-root {overflow-x:clip}
+.x .x-frame .fit-glass-setting .lg-track__item[aria-selected=true] {font-weight:700}
+.x .x-frame .fit-glass-setting .lg-track__item:focus-visible {outline-offset:-3px}

@@ -159,7 +159,7 @@
   .x .x-frame .fz-view .x-card-head :is(h2,h3) {font-size:16px;font-weight:540}
   .x .x-frame .x-card-head .x-marker {width:15px;height:15px;transform:none;border-radius:5px;box-shadow:inset 0 1px 3px #ffffff82,0 2px 7px #dc52182b}
   .x-frame[data-section] .fz-view .x-stat b {font-weight:500!important}
-  .x-frame[data-section] .x-home-grid .x-tile.pulse {background:linear-gradient(150deg,#ed8582,#bb3e3e)}
+  .x-frame[data-section] .x-home-grid .x-tile.pulse {background:linear-gradient(150deg,#ba4345,#8e2937)}
 }
 @media screen and (max-width:580px) {
   .x-frame[data-section] .x-home-month {order:0}

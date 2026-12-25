@@ -23,8 +23,7 @@
 .x-nutrition-welcome h3 { font-size: 16px; line-height: 20px; letter-spacing: -.32px; align-self: end; }
 .x-nutrition-welcome p { font-size: 13px; line-height: 20.8px; color: var(--x-ink-3); align-self: start; }
 .x-nutrition-talk { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
-.x-nutrition-talk .x-orb { width: 34px; height: 34px; }
-.x-nutrition-talk.is-small { opacity: .5; }
+.x-nutrition-welcome .x-nutrition-talk { --lg-glass-fill: #49291ed9; color: white; }
 
 .x-nutrition-composer { display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: 30px; background: var(--x-well); margin-top: 8px;
   transition: box-shadow .15s ease, background .15s ease; }

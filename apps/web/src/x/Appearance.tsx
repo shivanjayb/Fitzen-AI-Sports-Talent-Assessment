@@ -1,5 +1,5 @@
 import { applyTheme as setDocumentTheme } from '../app/theme';
-import { GlassMenu } from '@zakisheriff/liquid-glass';
+import { GlassMenu, GlassSegmented } from '@zakisheriff/liquid-glass';
 import { useState } from 'react';
 
 const system = window.matchMedia('(prefers-color-scheme: dark)');
@@ -25,4 +25,35 @@ export function Appearance() {
       try { localStorage.setItem('fitzen.appearance', label); } catch { /* session only */ }
     },
   }))}/>;
+}
+
+const glassLevels = ['Low', 'Balanced', 'Clear'];
+const glassKey = 'fitzen.glassTransparency';
+let level = 0;
+try { level = Math.max(0, glassLevels.indexOf(localStorage.getItem(glassKey) ?? '')); } catch { /* device storage unavailable */ }
+
+function applyGlass(index: number) {
+  level = index;
+  document.documentElement.dataset.glass = glassLevels[index]!.toLowerCase();
+}
+applyGlass(level);
+
+export function GlassSettings() {
+  const [selected, setSelected] = useState(level);
+  return <div className="x-account-row fit-glass-setting">
+    <div className="x-account-copy">
+      <h3>Liquid Glass transparency</h3>
+      <p aria-live="polite">{[
+        'More solid surfaces for easier reading.',
+        'A soft tint with some background colour.',
+        'More background shows through the glass.',
+      ][selected]}</p>
+    </div>
+    <GlassSegmented aria-label="Liquid Glass transparency" size="sm" options={glassLevels}
+      value={selected} onChange={index => {
+        applyGlass(index);
+        setSelected(index);
+        try { localStorage.setItem(glassKey, glassLevels[index]!); } catch { /* session only */ }
+      }} />
+  </div>;
 }

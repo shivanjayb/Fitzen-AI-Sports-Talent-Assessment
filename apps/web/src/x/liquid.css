@@ -57,7 +57,7 @@ html[data-theme=dark] .x .x-frame .x-topbar .x-icon-btn {background:var(--x-well
 
 /* One palette for the dashboard, account flows and assessment tools. */
 :root {
-  --fit-selected:#a03508;
+  --fit-selected:#812b08;
   --lg-font:'Manrope Variable',system-ui,sans-serif;
   --lg-accent:#b8430d;
   --lg-tab-selection:#ff7a3029;
@@ -79,8 +79,7 @@ html[data-theme=dark],.x [data-theme=dark] {
 .fit-search,.lg-input {min-width:0}
 .fit-password {align-items:flex-end}
 .x .x-card:has(> .fit-pane) {isolation:isolate;background-color:transparent;background-image:var(--fit-wash,linear-gradient(150deg,#ffffff24,transparent));box-shadow:none}
-.x .x-card > .fit-pane {position:absolute;inset:0;pointer-events:none;z-index:-1;--lg-fill:#ffffff96}
-html[data-theme=dark] .x .x-card > .fit-pane {--lg-fill:#252932ac}
+.x .x-card > .fit-pane {position:absolute;inset:0;pointer-events:none;z-index:-1}
 .x .fit-panel {--lg-glass-fill:var(--lg-fill)}
 .fit-dialog {position:relative;min-width:0;color:var(--x-ink)}
 .fit-dialog h2 {margin:4px 46px 16px 0;font-size:24px;font-weight:650;letter-spacing:-.03em}

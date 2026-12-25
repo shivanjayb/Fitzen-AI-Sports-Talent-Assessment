@@ -6,6 +6,7 @@ import { METRICS, dayStart, fmt, longDate, mean, pointsFor, shortDate, useDataVe
 
 /* ---------- icons: 24x24 line, stroke 1.5 ---------- */
 const PATHS = {
+  microphone: 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3 M9 22h6',
   home: 'M3 10 12 3l9 7v11H3z M9 21v-8h6v8',
   vitals: 'M2 12h4l3-8 4 16 3-8h6',
   body: 'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4 M7 11l5-2 5 2 M12 9v7 M7 21l5-5 5 5 M7 11l-2 5 M17 11l2 5',
@@ -54,7 +55,7 @@ export function Card({ tone = 'light', className = '', style, children, as = 'se
   tone?: Tone; className?: string; style?: React.CSSProperties; children: ReactNode; as?: 'section' | 'div' | 'article'; onClick?: () => void; label?: string;
 }) {
   const Tag = as;
-  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-theme={tone === 'dark' || tone === 'night' ? 'dark' : undefined}>
+  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-theme={tone === 'dark' || tone === 'night' || tone === 'pulse' ? 'dark' : undefined}>
     {tone === 'light' && <GlassCard className="fit-pane" aria-hidden padding="0" radius="inherit" />}
     {children}
   </Tag>;

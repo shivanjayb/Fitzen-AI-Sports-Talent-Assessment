@@ -1,3 +1,4 @@
+import { GlassSettings } from './Appearance';
 import { Action, Field, RouteAction } from '../Controls';
 import { GlassAlert, GlassSwitch } from '@zakisheriff/liquid-glass';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -195,8 +196,7 @@ function AthleteProfile() {
     if (saveProfile(d)) { setDirty(false); setMsg('Saved.'); toast('Athlete profile saved.'); }
     else setMsg('Device storage is unavailable. Changes last only until this tab closes.');
   };
-  return <section className="x-card x-account-full" aria-labelledby="x-athlete">
-    <h2 id="x-athlete"><Marker />Athlete profile</h2>
+  return <section className="x-account-full" aria-labelledby="x-athlete">
     <p className="x-account-note" style={{ marginTop: 0 }}>Used for your BMI, diet targets, norms, depth ranges and growth estimates.</p>
     <form className="x-account-form" onSubmit={(e) => { e.preventDefault(); save(); }}>
       <fieldset><legend><Icon name="user" size={16} />Basics</legend>
@@ -299,8 +299,8 @@ function AccountCard() {
     return 'Saved.';
   });
 
-  return <section className="x-card x-account-full" aria-labelledby="x-acct">
-    <h2 id="x-acct"><Marker />{acct ? 'Account & leaderboards' : 'Finish your account'}</h2>
+  return <section className="x-account-full" aria-labelledby="x-acct">
+    {!acct && <h2><Marker />Finish your account</h2>}
     {!acct && <p className="x-account-note" style={{ marginTop: 0 }}>You’re signed in. Add the name others see and your birth year (it keeps under-18s protected), then choose <b>Finish my account</b>. This unlocks leaderboards, groups and coaches.</p>}
     <form className="x-account-form" onSubmit={(e) => { e.preventDefault(); void save(); }}>
       <div className="x-form-grid">
@@ -401,6 +401,7 @@ export default function Profile() {
     <div className="x-account-grid fz-profile">
       <section className="x-card x-account-settings" aria-labelledby="x-settings">
         <h2 id="x-settings"><Marker />Settings</h2>
+        <GlassSettings />
         <Row title="Account" actions={!supabase ? <span className="x-account-state off"><i />Device only</span>
           : user ? <span className="x-account-state"><i />Signed in</span>
           : <RouteAction className="x-btn ghost" to="/auth?next=%2Fprofile">Sign in</RouteAction>}>
@@ -426,11 +427,11 @@ export default function Profile() {
 
       <div className="fz-settings">
         <details id="athlete" open={hash === '#athlete'}>
-          <summary>Athlete profile</summary>
+          <summary id="x-athlete">Athlete profile</summary>
           <AthleteProfile key={rev} />
         </details>
         {user && <details id="account" open={hash === '#account'}>
-          <summary>Account &amp; leaderboards</summary>
+          <summary id="x-acct">Account &amp; leaderboards</summary>
           <AccountCard key={user.id} />
         </details>}
         <details>
