@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { assessEvidence, exerciseById, standardReps, summarizeReport } from '@fitzen/engines';
 import { getProfile, isEligibleSession, measureOf, type SavedSession } from '../app/store';
+import { transition } from '../app/motion';
 import { Icon } from './ui';
 import run from './art/run.webp';
 import strength from './art/strength.webp';
@@ -19,7 +20,7 @@ const features = [
 function Spotlight() {
   const [index, setIndex] = useState(0);
   const item = features[index]!;
-  const move = (by: number) => setIndex((i) => (i + by + features.length) % features.length);
+  const move = (by: number) => transition(() => setIndex((i) => (i + by + features.length) % features.length));
   return <section className="spotlight" data-feature={index} data-theme="dark" aria-label="Featured assessments" aria-roledescription="carousel">
     <img key={item.image} src={item.image} alt="" />
     <span className="spot-tag">{item.label}</span>
@@ -59,7 +60,7 @@ function TrainingWeek({ sessions, now }: { sessions: SavedSession[]; now: Date }
       <div><dt>Streak</dt><dd>{streak} <small>{streak === 1 ? 'day' : 'days'}</small></dd></div>
       <div><dt>Last form score</dt><dd>{sessions[0] ? <>{sessions[0].report.formScore} <small>/ 100</small></> : <small>No session yet</small>}</dd></div>
     </dl>
-    <div className="day-picker">{days.map((d,i) => <button type="button" key={dayKey(d)} aria-pressed={selection === i} onClick={() => select(i)}
+    <div className="day-picker">{days.map((d,i) => <button type="button" key={dayKey(d)} aria-pressed={selection === i} onClick={() => transition(() => select(i))}
       aria-label={d.toLocaleDateString(undefined,{dateStyle:'full'}) + (trained.has(dayKey(d)) ? ', trained' : '')} data-trained={trained.has(dayKey(d))}>
       {d.toLocaleDateString(undefined, { weekday: 'narrow' })}<b>{d.getDate()}</b><i aria-hidden />
     </button>)}</div>

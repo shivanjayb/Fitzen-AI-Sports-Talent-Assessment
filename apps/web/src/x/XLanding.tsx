@@ -1,12 +1,15 @@
-import { GlassButton, GlassSegmented } from '@zakisheriff/liquid-glass';
+import { GlassButton } from '@zakisheriff/liquid-glass';
 import { Appearance } from './Appearance';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { EXERCISES } from '@fitzen/engines';
 import { useIdentity } from '../lib/supabase';
-import { Icon } from './ui';
+import { transition, useNearViewport } from '../app/motion';
+import { Icon } from './Icon';
 import { setSampleMode } from './sample';
 import dusk from './art/dusk.webp';
+import duskS from './art/dusk-s.webp';
+import meadowS from './art/meadow-s.webp';
+import appHomeS from './art/app-home-s.webp';
 import meadow from './art/meadow.webp';
 import appHome from './art/app-home.webp';
 
@@ -18,28 +21,10 @@ const steps = [
 
 const release = 'https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/download/v6.1.0';
 
-function MotionStudy() {
-  const [balance, setBalance] = useState(false);
-  const points = balance
-    ? [[358,268],[610,266],[726,552],[1130,560],[1147,912]]
-    : [[368,386],[377,586],[533,430],[575,745],[454,785],[436,1045]];
-  return <div className="ld-demo">
-    <div className="ld-study" key={String(balance)}>
-      <img src={balance ? '/brand/warrior.webp' : '/brand/squat.webp'}
-        width={balance ? 1536 : 1280} height={balance ? 1024 : 1280}
-        alt={balance ? 'Athlete holding Warrior II' : 'Athlete performing a barbell back squat'} />
-      <svg aria-hidden="true" viewBox={balance ? '0 0 1536 1024' : '0 0 1280 1280'} fill="none">
-        <polyline className="ld-track" pathLength="1" points={points.map(p => p.join(',')).join(' ')} />
-        {points.map(([cx,cy]) => <g key={cx}>
-          <circle cx={cx} cy={cy} r="19" stroke="#fff" fill="#ff5a1f" strokeWidth="3"/>
-          <circle cx={cx} cy={cy} r="7" fill="white"/>
-        </g>)}
-      </svg>
-    </div>
-    <GlassSegmented options={['Back squat', 'Warrior II']} aria-label="Illustrated exercises"
-      value={Number(balance)} onChange={i => setBalance(Boolean(i))} />
-  </div>;
-}
+const MotionStudy = lazy(() => import('./MotionStudy'));
+/** Written out so this page doesn't load the exercise engine; tests/landing.test.mjs checks it. */
+const COUNT = 90;
+const PHONE = '(max-width: 760px)';
 
 function Platforms() {
   const [ios, setIos] = useState(false);
@@ -49,7 +34,7 @@ function Platforms() {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M4 4l1-.6 2.6 4.1a12 12 0 0 1 8.8 0L19 3.4l1 .6-2.5 4.1A11 11 0 0 1 23 17H1a11 11 0 0 1 5.5-8.9ZM7 12a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 1 0 7 12Zm10 0a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 1 0 17 12Z"/></svg>
         Download Android APK
       </GlassButton>
-      <GlassButton size="sm" type="button" aria-expanded={ios} aria-controls="ios-options" onClick={()=>setIos(!ios)}>
+      <GlassButton size="sm" type="button" aria-expanded={ios} aria-controls="ios-options" onClick={() => transition(() => setIos(!ios))}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4M10 5h4"/></svg>
         iOS options <span aria-hidden="true">{ios?'−':'+'}</span>
       </GlassButton>
@@ -65,6 +50,7 @@ function Platforms() {
 }
 export default function XLanding() {
   const { user } = useIdentity();
+  const [study, near] = useNearViewport<HTMLElement>('500px');
   const coach = user ? '/coach' : '/auth?next=%2Fcoach';
   useEffect(() => {
     document.documentElement.classList.add('x-root');
@@ -76,7 +62,7 @@ export default function XLanding() {
   </>;
   return <div className="x ld">
     <section className="ld-hero" data-theme="dark">
-      <img className="ld-sky" src={dusk} alt="" />
+      <picture><source media={PHONE} srcSet={duskS} /><img className="ld-sky" src={dusk} alt="" {...{ fetchpriority: 'high' }} /></picture>
       <header>
         <Link className="ld-brand" to="/" aria-label="Fitzen"><img src="/brand/performance.svg" width="30" height="30" alt="" /><span translate="no">fitzen</span></Link>
         <nav aria-label="Explore">
@@ -88,12 +74,12 @@ export default function XLanding() {
       <div className="ld-copy">
         <span className="ld-tag">On-device motion analysis</span>
         <h1>Every move,<br />measured.</h1>
-        <p>Use your camera to count reps, check your form and track progress across {EXERCISES.length} exercises.</p>
+        <p>Use your camera to count reps, check your form and track progress across {COUNT} exercises.</p>
         <div className="ld-actions">{start}</div>
       </div>
-      <div className="ld-window"><img src={appHome} width="1440" height="900" alt="The Fitzen home screen, shown with sample data: a featured assessment, the training week and health signals" /></div>
-      <img className="ld-meadow" src={meadow} alt="" />
-      <p className="ld-fact">{EXERCISES.length} exercises</p>
+      <div className="ld-window"><picture><source media={PHONE} srcSet={appHomeS} /><img src={appHome} width="1440" height="900" alt="The Fitzen home screen, shown with sample data: a featured assessment, the training week and health signals" /></picture></div>
+      <picture><source media={PHONE} srcSet={meadowS} /><img className="ld-meadow" src={meadow} alt="" /></picture>
+      <p className="ld-fact">{COUNT} exercises</p>
       <p className="ld-fact end">Video never leaves your device</p>
     </section>
     <main>
@@ -101,11 +87,11 @@ export default function XLanding() {
         <h2 id="how-title">How it works</h2>
         <ol>{steps.map(([icon, title, body]) => <li key={icon}><Icon name={icon} size={26} /><h3>{title}</h3><p>{body}</p></li>)}</ol>
       </section>
-      <section className="ld-motion" data-theme="dark" aria-labelledby="motion-title">
+      <section ref={study} className="ld-motion" data-theme="dark" aria-labelledby="motion-title">
         <div><h2 id="motion-title">See your form as you move.</h2>
           <p>Fitzen follows your joints through each rep and shows green, amber or red while you train. The report afterwards tells you what to work on.</p>
           <Link className="ld-pill solid" to="/train">Browse exercises</Link></div>
-        <MotionStudy />
+        {near ? <Suspense fallback={<div className="ld-demo" />}><MotionStudy /></Suspense> : <div className="ld-demo" />}
       </section>
       <section className="ld-get" aria-labelledby="get-title">
         <div><h2 id="get-title">On the web, or on your phone.</h2>

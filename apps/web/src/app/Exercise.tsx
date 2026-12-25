@@ -5,7 +5,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { EXERCISES, exerciseById, type Check, type ExerciseDef } from '@fitzen/engines';
 import { IconBack, IconCamera, IconCheck, IconPlay, IconSearch, IconShare, IconUpload } from './icons';
 import { setPendingVideo } from './pendingVideo';
-import Figure, { ExerciseArt, FigureArt } from './Figure';
+import Figure, { Athlete, ExerciseArt, FigureArt } from './Figure';
 import { photoOf } from './photos';
 import { ExerciseCard, LEVEL, catLabel } from './Home';
 import { LESSONS, lessonSearchUrl } from './lessons';
@@ -96,7 +96,7 @@ export default function Exercise() {
       </div>
 
       <section className="detail-hero">
-        <ExerciseArt def={ex} play w={960} h={720} />
+        <Athlete def={ex} />
         <div className="detail-title">
           <span className="feat-kicker">{catLabel(ex.category)}</span>
           <h1>{t(ex.name)}</h1>

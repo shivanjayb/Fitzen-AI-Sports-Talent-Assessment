@@ -9,8 +9,14 @@ export default defineConfig(({ mode }) => ({
     react(),
     {
       name: 'fitzen-offline',
+      // The text face is on every page: ask for it with the HTML instead of after the stylesheet.
+      transformIndexHtml(_html, ctx) {
+        const font = Object.keys(ctx.bundle ?? {}).find((x) => x.includes('hanken-grotesk-latin-wght'));
+        return font ? [{ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${font}`, crossorigin: '' }, injectTo: 'head-prepend' as const }] : [];
+      },
       generateBundle(_options, bundle) {
-        const assets = ['/index.html', '/manifest.webmanifest', '/icon.svg', ...Object.keys(bundle).filter((x) => !x.endsWith('.map') && x !== 'index.html').map((x) => `/${x}`)];
+        // The 3D athlete is left out: offline, the photo demonstration stands in.
+        const assets = ['/index.html', '/manifest.webmanifest', '/icon.svg', ...Object.keys(bundle).filter((x) => !x.endsWith('.map') && x !== 'index.html' && !x.includes('Athlete3D')).map((x) => `/${x}`)];
         const id = createHash('sha256').update(JSON.stringify(assets)).digest('hex').slice(0, 12);
         const template = readFileSync(new URL('./src/offline-sw.js', import.meta.url), 'utf8');
         this.emitFile({ type: 'asset', fileName: 'sw.js', source: template.replace('__BUILD_ID__', id).replace('__OFFLINE_ASSETS__', JSON.stringify(assets)) });

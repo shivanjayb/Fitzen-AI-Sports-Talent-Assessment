@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { puppetProps, simulateExercise, type ExerciseDef, type Prop } from '@fitzen/engines';
 import { photoOf } from './photos';
+import { calm, useNearViewport } from './motion';
 
 /**
  * The exercise demonstrator: the engine's synthetic athlete (the same one the demo mode measures),
@@ -11,21 +12,23 @@ type P = { x: number; y: number };
 type Pose = P[];
 const FPS = 30, ASPECT = 16 / 9;
 
-interface Clip { frames: Pose[]; key: number; box: { x0: number; x1: number; y0: number; floor: number }; props: Prop[]; front: boolean; backRack: boolean }
+interface Clip { frames: Pose[]; world: Pose3[]; key: number; box: { x0: number; x1: number; y0: number; floor: number }; props: Prop[]; front: boolean; backRack: boolean }
+type Pose3 = ReadonlyArray<{ x: number; y: number; z: number }>;
 const clips = new Map<string, Clip>();
 
 /** One seamless cycle of the puppet's routine (frame counts mirror puppet.ts' schedule). */
-function clipOf(def: ExerciseDef): Clip {
+export function clipOf(def: ExerciseDef): Clip {
   const hit = clips.get(def.id);
   if (hit) return hit;
   const all = simulateExercise(def, { reps: def.mode === 'reps' ? 2 : 1, seed: 1, fps: FPS, aspect: ASPECT })
-    .map((f) => f.landmarks.map((p) => ({ x: p.x * ASPECT, y: p.y })));
+    .map((f) => ({ image: f.landmarks.map((p) => ({ x: p.x * ASPECT, y: p.y })), world: f.world as Pose3 }));
   const mv = (s: number) => Math.max(1, Math.round(s * FPS)), hd = (s: number) => Math.ceil(s * FPS - 1e-9);
   // ponytail: slices assume puppet.ts' timings; if those change the loop seam may jump slightly.
-  let frames = all;
-  if (def.mode === 'reps') { const s = hd(1.2), rs = 2.4; frames = all.slice(s, s + mv(rs * 0.55) + hd(0.15) + mv(rs * 0.4) + hd(0.35)); }
-  else if (def.mode === 'hold') { const s = hd(1.2) + mv(1.2); frames = [...all.slice(hd(0.5), s + 75), ...all.slice(all.length - mv(1) - hd(0.8))]; }
-  else frames = all.slice(hd(0.6));
+  let cycle = all;
+  if (def.mode === 'reps') { const s = hd(1.2), rs = 2.4; cycle = all.slice(s, s + mv(rs * 0.55) + hd(0.15) + mv(rs * 0.4) + hd(0.35)); }
+  else if (def.mode === 'hold') { const s = hd(1.2) + mv(1.2); cycle = [...all.slice(hd(0.5), s + 75), ...all.slice(all.length - mv(1) - hd(0.8))]; }
+  else cycle = all.slice(hd(0.6));
+  const frames = cycle.map((f) => f.image);
   const f0 = frames[0]!, throwing = def.event?.trigger === 'wristPeak';
   let key = 0, best = -1;
   frames.forEach((f, i) => {
@@ -38,7 +41,7 @@ function clipOf(def: ExerciseDef): Clip {
   const used = [0, 11, 12, 13, 14, 15, 16, 19, 20, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, floor = -Infinity;
   for (const f of frames) for (const j of used) { const p = f[j]!; x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); floor = Math.max(floor, p.y); }
-  const c = { frames, key, box: { x0, x1, y0, floor }, props: puppetProps(def), backRack: def.id === 'back-squat', front: def.camera === 'front' };
+  const c = { frames, world: cycle.map((f) => f.world), key, box: { x0, x1, y0, floor }, props: puppetProps(def), backRack: def.id === 'back-squat', front: def.camera === 'front' };
   clips.set(def.id, c);
   return c;
 }
@@ -258,21 +261,6 @@ export function figureArt(def: ExerciseDef, frame: 'key' | 'start' | 'mid' = 'ke
   return url;
 }
 
-/** Renders `onVisible` children only once the element nears the viewport. */
-export function useNearViewport<T extends Element>(margin = '300px') {
-  const ref = useRef<T>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || near) return;
-    if (!('IntersectionObserver' in window)) { setNear(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: margin });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [near, margin]);
-  return [ref, near] as const;
-}
-
 /** Card artwork: one pose as a lazily rendered image. */
 export function FigureArt({ def, frame = 'key', w, h }: { def: ExerciseDef; frame?: 'key' | 'start' | 'mid'; w?: number; h?: number }) {
   const [ref, near] = useNearViewport<HTMLDivElement>();
@@ -300,8 +288,6 @@ export const Thumb = ({ def, size = 50 }: { def: ExerciseDef; size?: number }) =
   <div className="ex-glyph art" data-cat={def.category} style={{ width: size, height: size }} aria-hidden><ExerciseArt def={def} w={240} h={240} /></div>
 );
 
-const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
 /** Live demonstrator: loops one rep, pauses off-screen and under Reduce Motion. */
 export default function Figure({ def, playing = true }: { def: ExerciseDef; playing?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -320,7 +306,7 @@ export default function Figure({ def, playing = true }: { def: ExerciseDef; play
       draw(Math.max(0, Math.floor(((now - t0) / 1000) * FPS)) % clip.frames.length); // rAF time can precede t0
       raf = requestAnimationFrame(tick);
     };
-    const run = () => { cancelAnimationFrame(raf); if (playing && visible && !reduced() && !document.hidden) { t0 = performance.now(); raf = requestAnimationFrame(tick); } else still(); };
+    const run = () => { cancelAnimationFrame(raf); if (playing && visible && !calm() && !document.hidden) { t0 = performance.now(); raf = requestAnimationFrame(tick); } else still(); };
     size(); run();
     const ro = new ResizeObserver(() => { size(); run(); });
     ro.observe(el);
@@ -331,4 +317,34 @@ export default function Figure({ def, playing = true }: { def: ExerciseDef; play
   }, [def.id, playing]);
   // The wrapper takes the layout box; a canvas sized by insets alone would grow with its own pixel buffer.
   return <div className="figure-live"><canvas ref={canvas} role="img" aria-label={`Animated demonstration of ${def.name}`} /></div>;
+}
+
+const Athlete3D = lazy(() => import('./Athlete3D'));
+/** Very weak or data-saving devices keep the photo; everything else gets the 3D athlete once it is on screen. */
+const can3D = () => {
+  const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  return !n.connection?.saveData && (n.deviceMemory ?? 8) > 2 && (n.hardwareConcurrency ?? 8) > 2;
+};
+
+/** The 3D athlete, or the photo demonstration (or `children`) where 3D can't run. */
+export function Athlete({ def, children }: { def: ExerciseDef; children?: ReactNode }) {
+  const [ref, near] = useNearViewport<HTMLDivElement>('400px');
+  const [idle, setIdle] = useState(false); // after the page itself has settled
+  const [ok, setOk] = useState<boolean>();
+  useEffect(() => {
+    if (!near || !can3D()) return;
+    const id = window.setTimeout(() => setIdle(true), 250);
+    return () => clearTimeout(id);
+  }, [near]);
+  return <div ref={ref} className="athlete" data-ready={ok || undefined}>
+    {(!can3D() || ok === false) && (children ?? <ExerciseArt def={def} play />)}
+    {idle && ok !== false && <Lost onLost={() => setOk(false)}><Suspense fallback={null}><Athlete3D def={def} onReady={setOk} /></Suspense></Lost>}
+  </div>;
+}
+/** Offline before the 3D code was cached: keep the photo. */
+class Lost extends Component<{ children: ReactNode; onLost: () => void }, { lost: boolean }> {
+  override state = { lost: false };
+  static getDerivedStateFromError() { return { lost: true }; }
+  override componentDidCatch() { this.props.onLost(); }
+  override render() { return this.state.lost ? null : this.props.children; }
 }

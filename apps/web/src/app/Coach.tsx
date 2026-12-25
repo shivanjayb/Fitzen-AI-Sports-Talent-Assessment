@@ -1,3 +1,4 @@
+import { transition } from './motion';
 import { GlassSwitch, GlassSegmented } from '@zakisheriff/liquid-glass';
 import { GlassRow, ConfirmAction, RouteAction, Action, Field } from '../Controls';
 import { t } from './language';
@@ -101,7 +102,7 @@ function Talent() {
     <section className="lg-glass fit-panel panel" style={{ marginTop: 12, display: 'grid', gap: 12 }}>
       <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <label className="field" style={{ flex: '1 1 220px' }}><span>{t('Exercise')}</span><select value={ex} onChange={(e) => setEx(e.target.value)}>{EXERCISES.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-        <GlassSegmented aria-label={t('Rank by')} options={['Performance','Accuracy']} value={sort === 'value' ? 0 : 1} onChange={i => setSort(i === 0 ? 'value' : 'form')} />
+        <GlassSegmented aria-label={t('Rank by')} options={['Performance','Accuracy']} value={sort === 'value' ? 0 : 1} onChange={i => transition(() => setSort(i === 0 ? 'value' : 'form'))} />
       </div>
       {rows === null ? <div className="spinner" aria-label={t('Loading')} /> : rows.length === 0 ? <p className="muted" style={{ margin: 0 }}>{t('No public results for this exercise yet.')}</p> : (
         <div className="rows">{rows.map((r) => <div key={r.athlete} className="session-row" style={{ alignItems: 'center' }}>

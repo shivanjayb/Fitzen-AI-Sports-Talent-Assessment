@@ -131,12 +131,8 @@ html[data-theme=dark] .x .x-home-week-table .is-today {background:#64351f;color:
 html[data-theme=dark] .x .x-reports-grid .x-reports-link {background:linear-gradient(135deg,#29303d,#392e2b);color:var(--x-ink)}
 html[data-theme=dark] .x .x-reports .x-reports-grid > :nth-child(2) {background:linear-gradient(135deg,#66371f,#302520)}
 html[data-theme=dark] .x .x-reports .x-reports-grid > :nth-child(3) {background:linear-gradient(135deg,#2a4361,#202837)}
-.x .fit-sections {flex-wrap:wrap;overflow:visible}
 .fit-session-mode {display:none}
 @media(max-width:900px) {
-  .x .fit-sections {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px}
-  .x .fit-sections .fit-action {grid-column:span 3;padding-inline:2px}
-  .x .fit-sections .fit-action:nth-child(n+5) {grid-column:span 4}
   .x .fit-sections .fit-action svg {display:none}
 }
 @media(max-width:1180px) {
@@ -156,7 +152,6 @@ html[data-theme=dark] .x .x-reports .x-reports-grid > :nth-child(3) {background:
   .x .x-train-chips .fit-action {padding-inline:10px}
 }
 @media(max-width:410px) {
-  .x .fit-sections .fit-action {font-size:11px}
   .x .x-train-hero .x-train-upload .x-train-select {flex-basis:100%;width:100%}
   .x .x-train-upload .fit-action {width:100%}
   .x .fit-modes .lg-track__item,.x .fz-vitals .lg-track__item {padding-inline:4px}

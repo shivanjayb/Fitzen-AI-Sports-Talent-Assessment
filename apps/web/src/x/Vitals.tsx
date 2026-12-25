@@ -1,3 +1,4 @@
+import { transition } from '../app/motion';
 import { RouteAction } from '../Controls';
 import { GlassSegmented } from '@zakisheriff/liquid-glass';
 import { useId, useState } from 'react';
@@ -86,7 +87,7 @@ export default function Vitals() {
     <PageHead title="Vitals" subtitle={sample ? 'Sample data · Last 30 days' : 'Your readings over the last 30 days.'}>
       <ManageSources />
     </PageHead>
-    <GlassSegmented aria-label="Vital signs" options={sections.map(s => s.title)} size="sm" value={section} onChange={setSection} />
+    <GlassSegmented aria-label="Vital signs" options={sections.map(s => s.title)} size="sm" value={section} onChange={(i) => transition(() => setSection(i))} />
     <div className="fz-signal-grid" key={section}>
       {recovery && <RecoveryHero month={pts} estimated={estimated} />}
       {section === 0 && !recovery && <Card tone="dark" className="fz-rest">

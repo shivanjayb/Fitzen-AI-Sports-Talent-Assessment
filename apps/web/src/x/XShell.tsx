@@ -9,6 +9,7 @@ import { getProfile, syncHistory } from '../app/store';
 import { syncWellness } from '../app/wellnessStore';
 import { supabase, useIdentity } from '../lib/supabase';
 import { signOut } from '../lib/auth';
+import { useSlider } from '../app/motion';
 import { ExploreProvider, Icon, Toast, toast, type IconName } from './ui';
 import { setSampleMode, useSampleMode } from './sample';
 import { pendingRequests } from '../app/Messages';
@@ -49,6 +50,12 @@ export default function XShell() {
   const identity = useIdentity();
   const sample = useSampleMode();
   const menu = useRef<HTMLDetailsElement>(null);
+  const top = useSlider<HTMLElement>(loc.pathname), dock = useSlider<HTMLElement>(loc.pathname);
+  const sections = useRef<HTMLElement>(null);
+  useEffect(() => { // on phones the health sections scroll sideways: keep the current one in view
+    const el = sections.current, on = el?.querySelector<HTMLElement>('[aria-current]');
+    if (el && on) el.scrollLeft += on.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - on.offsetWidth) / 2;
+  }, [loc.pathname]);
   const [syncing, setSyncing] = useState(false);
   const [updated, setUpdated] = useState(stamp);
   const [ask, setAsk] = useState('');
@@ -90,7 +97,7 @@ export default function XShell() {
         <Link to="/home" className="x-brand" aria-label="Fitzen — home">
           <img className="x-logo" src="/brand/performance.svg" alt="" width="30" height="30" /><span className="x-brand-name" translate="no">fit<b>zen</b></span>
         </Link>
-        <nav className="x-nav" aria-label="Sections">
+        <nav ref={top} className="x-nav" aria-label="Sections">
           {NAV.map(n => <Link key={n.to} to={n.to} aria-current={loc.pathname === n.to || n.also?.test(loc.pathname) ? 'page' : undefined}>
             <Icon name={n.icon} /><span>{n.label}</span>
           </Link>)}
@@ -123,7 +130,7 @@ export default function XShell() {
           </details>
         </div>
       </header>
-      {HEALTH.test(loc.pathname) && <nav className="fit-sections" aria-label="Health sections">
+      {HEALTH.test(loc.pathname) && <nav ref={sections} className="fit-sections" aria-label="Health sections">
         {healthLinks.map(n => <RouteAction className={loc.pathname === n.to ? "x-btn small" : "x-btn ghost small"} key={n.to} to={n.to} aria-current={loc.pathname === n.to ? 'page' : undefined}>
           <Icon name={n.icon} size={17}/>{n.label}
         </RouteAction>)}
@@ -132,7 +139,7 @@ export default function XShell() {
         {!online && <div className="fz-offline" role="status"><i aria-hidden />Offline. Assessments and reports still work on this device; syncing resumes when you reconnect.</div>}
         <ExploreProvider><div key={loc.pathname} className="fz-view" data-screen={loc.pathname.split('/')[1]}><Outlet /></div></ExploreProvider>
       </main>
-      <nav className="dock" aria-label="Main">
+      <nav ref={dock} className="dock" aria-label="Main">
         {TABS.map(x => <Link key={x.to} to={x.to} aria-current={x.match.test(loc.pathname) ? 'page' : undefined}><Icon name={x.icon} /><span>{x.label}</span></Link>)}
       </nav>
     </div>
