@@ -1,3 +1,4 @@
+import { GlassSegmented, GlassInput } from '@zakisheriff/liquid-glass';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CATEGORIES, EXERCISES, standardReps, type ExerciseDef } from '@fitzen/engines';
@@ -119,17 +120,18 @@ export default function Train() {
       <div className="x-train-lib-head">
         <div className="x-card-head"><span className="x-marker" aria-hidden /><h2 id="x-train-lib-title">Movement library</h2>
           <span className="x-caption" role="status">· {list.length} {list.length === 1 ? 'movement' : 'movements'}</span></div>
-        <label className="x-train-search">
-          <Icon name="search" size={16} /><span className="sr-only">Search movements</span>
-          <input ref={search} className="x-input" type="search" value={query} onChange={(e) => set('q', e.target.value)} placeholder="Search movements, muscles or equipment" />
-        </label>
+        <div className="fit-search">
+          <GlassInput ref={search} aria-label="Search movements" type="search" onClear={() => set('q', '')} value={query} onChange={(e) => set('q', e.target.value)} placeholder="Search movements, muscles or equipment" />
+        </div>
       </div>
       <div className="x-train-chips" role="group" aria-label="Categories">
         <button className="x-chip" aria-pressed={category === 'all'} onClick={() => set('type', 'all')}>All</button>
         {CATEGORIES.map((c) => <button key={c.id} className="x-chip" aria-pressed={category === c.id} onClick={() => set('type', c.id)}>{c.label}</button>)}
       </div>
-      <div className="x-train-chips" role="group" aria-label="Measured by">
-        {(['all', 'reps', 'hold', 'event'] as const).map((m) => <button key={m} className="x-chip" aria-pressed={mode === m} onClick={() => set('mode', m)}>{m === 'all' ? 'All types' : MODE[m]}</button>)}
+      <div className="fit-modes">
+        <GlassSegmented aria-label="Measured by" size="sm" options={['All types', MODE.reps, MODE.hold, MODE.event]}
+          value={Math.max(0, ['all','reps','hold','event'].indexOf(mode))}
+          onChange={i => set('mode', ['all','reps','hold','event'][i]!)} />
         {filtered && <button className="x-text-button" onClick={() => setParams({}, { replace: true })}>Clear filters</button>}
       </div>
       {list.length ? <div className="x-train-grid">{list.map((e) => <ExCard key={e.id} ex={e} latest={latest.get(e.id)} />)}</div>

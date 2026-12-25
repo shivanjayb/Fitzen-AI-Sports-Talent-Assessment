@@ -1,0 +1,56 @@
+.fit-glass-nav {display:none}
+.fit-modes,.fit-password {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.fit-search {width:min(100%,390px)}
+.fit-field {display:grid;gap:6px;font-weight:600}
+.fit-password > :first-child {flex:1;min-width:0}
+.fit-coach {display:flex;flex-direction:column;gap:12px;height:min(78dvh,680px);color:#20232a}
+.fit-coach .faint {font-size:13px;color:inherit}
+.fit-coach .chips {display:flex;flex-wrap:wrap;gap:6px}
+.fit-coach .ai-log {flex:1;min-height:110px}
+.pf .pf-platforms {gap:10px}
+.pf .pf-demo {min-width:0}
+html .x .fz-view:has(.fit-modes, .x-food-portion) {animation:none!important}
+html[data-theme=dark],html[data-theme=dark] .x .x-frame {
+  --x-frame:#151619;--x-canvas:#101114;--x-surface:#22252b;--x-well:#303339;
+  --x-ink:#faf8f4;--x-ink-2:#dadce1;--x-ink-3:#b1b7c2;--x-line:#383c44;--x-line-strong:#585d64;
+  --x-glass:linear-gradient(135deg,#292c32ee,#1b1d22f2);
+  --x-glass-edge:inset 0 1px #ffffff19,0 12px 35px #0002;
+  --x-ambient:radial-gradient(ellipse at top left,#422a21,transparent 50%),linear-gradient(135deg,#101114,#1c2029);
+}
+html[data-theme=dark] .x.pf,html[data-theme=dark] .x .x-frame {background:var(--x-ambient);color:var(--x-ink)}
+html[data-theme=dark] .pf :is(article button,article strong,article p,footer,nav),html[data-theme=dark] .fit-coach {color:var(--x-ink)}
+html[data-theme=dark] .x .x-frame :is(.x-topbar,.x-ask,.x-nav) {background:var(--x-glass)}
+html[data-theme=dark] .pf header .pf-button {background:#f6eee7;color:#191b20}
+@media (max-width:760px) {
+  .fit-glass-nav {position:fixed;z-index:40;display:flex;justify-content:center;bottom:calc(10px + env(safe-area-inset-bottom));left:8px;right:8px}
+  .fit-glass-nav > * {width:min(100%,450px);min-width:0}
+  .fit-modes > :first-child {max-width:100%}
+  .x .x-frame .x-topbar-end,.pf header .pf-actions {gap:5px}
+  .fit-coach .chips {flex-wrap:nowrap;overflow-x:auto;flex-shrink:0}
+  .fit-coach .chips button {flex:none}
+}
+@media (max-width:370px) {
+  .pf header .pf-button {padding-inline:9px}
+  .pf header .pf-brand {font-size:19px}
+  .x .x-frame .x-topbar .x-brand-name {display:none}
+}
+html[data-theme=dark] .pf nav,
+html[data-theme=dark] .x :is(.x-auth-card,.x-popover,.x-dialog,.x-icon-btn,.x-field input,.x-field select,.x-field textarea,.x-input) {
+  background:var(--x-surface);color:var(--x-ink)
+}
+html[data-theme=dark] .x .x-demo-pill .x-text-button {color:#6b270b}
+html[data-theme=dark] .x .x-btn:not(.ghost,.accent) {background:#191b22;color:white!important}
+html[data-theme=dark] .x .x-btn.ghost {background:#f4f4f2;color:#1b2026!important}
+html[data-theme=dark] .x .x-chip:not(.is-cta) {background:#32353b;color:#f7f7fa}
+html[data-theme=dark] .x .x-chip[aria-pressed=true] {background:#ffc4a2;color:#311808}
+html .x .x-card:has(.x-food-portion) {animation:none!important}
+@media (max-width:480px) {
+  .x .x-frame .x-topbar:has(.x-demo-pill) {margin-bottom:52px}
+  .x .x-frame .x-topbar-end .x-demo-pill {position:absolute;top:100%;right:var(--gutter)}
+}
+html.x-root[data-theme=dark] body:has(.x-auth) {background:var(--x-ambient)}
+html[data-theme=dark] .x .x-frame .x-topbar .x-icon-btn {background:var(--x-well);color:var(--x-ink)}
+.fit-coach > .row {display:grid;grid-template-columns:1fr auto;align-items:start;gap:12px}
+.fit-coach p {margin:0;line-height:1.45}
+.fit-coach h2 {font-size:21px}
+.fit-coach .ai-log p + p {margin-top:8px}

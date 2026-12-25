@@ -72,9 +72,8 @@ html.x-root body:has(.x-auth) {
   background:linear-gradient(145deg,#ffad63,#ef6727 65%,#da5019);
 }
 .x-auth-hero::before {
-  content:'';position:absolute;inset:0;z-index:-1;
-  background:url('/brand/sprint.webp') 16% center/cover;mix-blend-mode:multiply;
-  mask-image:linear-gradient(90deg,#000 12%,transparent 65%);
+  content:'';position:absolute;inset:4% 54% 4% 2%;z-index:-1;
+  background:url('/brand/warrior.webp') center/contain no-repeat;
 }
 .x-auth .x-auth-panel {
   width:54%;margin:14px;padding:clamp(16px,2vw,26px);gap:24px;
@@ -95,4 +94,10 @@ html.x-root body:has(.x-auth) {
   html:not([data-lite]) .x-auth-panel li {animation:pf-in .45s var(--x-ease) backwards}
   .x-auth-panel li:nth-child(2){animation-delay:80ms}
   .x-auth-panel li:nth-child(3){animation-delay:160ms}
+}
+
+@media(min-width:900px), (max-width:590px) {
+  .x .x-auth-hero.x-tile {flex-direction:column;padding-top:clamp(195px,29vw,455px)}
+  .x-auth-hero::before {inset:0 3% auto;height:clamp(195px,29vw,455px)}
+  .x-auth .x-auth-panel {width:auto;align-self:stretch}
 }

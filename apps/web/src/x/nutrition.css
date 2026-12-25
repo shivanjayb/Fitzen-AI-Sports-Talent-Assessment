@@ -102,7 +102,6 @@
 .x-food-portion { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--x-ink-2); }
 .x-food-portion > label:first-child { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 160px; }
 .x-food-portion small { color: var(--x-ink-3); }
-.x-food-portion input[type='range'] { accent-color: var(--x-accent); width: 100%; }
 .x-food-portion output { font-variant-numeric: tabular-nums; min-width: 40px; padding-bottom: 4px; }
 .x-food-grams { width: 110px; }
 .x-food-total { font-size: 14px; color: var(--x-ink-2); font-variant-numeric: tabular-nums; }

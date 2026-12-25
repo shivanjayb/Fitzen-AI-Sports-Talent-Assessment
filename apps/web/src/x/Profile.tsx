@@ -1,3 +1,4 @@
+import { GlassAlert, GlassSwitch } from '@zakisheriff/liquid-glass';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { EXERCISES, exerciseById, type DietPattern } from '@fitzen/engines';
@@ -244,6 +245,7 @@ function AthleteProfile() {
 /* ---------- account linking: copied from app/Profile.tsx (leaderboards, guardian, password, sync, delete) ---------- */
 type Draft = Omit<Acct, 'id' | 'parent_consent_at' | 'birth_year'> & { birth_year: string };
 function AccountCard() {
+  const [confirmAction, setConfirmAction] = useState<{ title: string; message: string; destructive: boolean; run: () => void } | null>(null);
   const { user } = useIdentity();
   const [acct, setAcct] = useState<Acct | null | undefined>(undefined);
   const [d, setD] = useState<Draft | null>(null);
@@ -306,7 +308,7 @@ function AccountCard() {
         <label className="x-field">State<select value={d.state ?? ''} onChange={(e) => set('state', e.target.value)}><option value="">Choose…</option>{INDIAN_STATES.map((x) => <option key={x}>{x}</option>)}</select></label>
       </div>
       <label className="x-choice"><span>Show me on public leaderboards<small>{minor ? 'Off: only your groups see your scores. On: people in your city, state, country and the world can see your name (as initials, because you are under 18) and your best scores.' : 'Off: only your groups see your scores. On: people in your city, state, country and the world can see your name and your best scores.'}</small></span>
-        <input type="checkbox" role="switch" checked={d.public_boards} onChange={(e) => set('public_boards', e.target.checked)} style={{ width: 22, height: 22, accentColor: 'var(--x-accent)' }} /></label>
+        <GlassSwitch aria-label="Show me on public leaderboards" checked={d.public_boards} onChange={value => set('public_boards', value)} /></label>
       {minor && <div className="x-dialog-form">
         <label className="x-field">Parent or guardian email (required under 18)<input type="email" required value={d.parent_email ?? ''} onChange={(e) => set('parent_email', e.target.value)} /></label>
         <p className="x-mini-note">{acct?.parent_consent_at ? `Guardian mailbox confirmed on ${new Date(acct.parent_consent_at).toLocaleDateString()}. Public boards use initials for year-only ages up to 18.`
@@ -337,23 +339,38 @@ function AccountCard() {
         return `Synced ${res.uploaded} session(s). ${res.pending} change(s) waiting for retry. Demo, unassessed and flagged sessions are excluded.`;
       })}>Sync pending sessions</button>}
       {acct && <button type="button" className="x-btn ghost" disabled={busy} onClick={() => {
-        if (!confirm('Copy this device’s guest sessions into your account? Only continue if these assessments belong to you. Guest copies remain on this device.')) return;
-        setMsg(importGuestHistory() ? 'Guest sessions copied. Use Sync to upload eligible results.' : 'Could not save the import. Free device storage and retry.');
+        setConfirmAction({
+          title: 'Import my guest sessions', destructive: false,
+          message: 'Copy this device’s guest sessions into your account? Only continue if these assessments belong to you. Guest copies remain on this device.',
+          run: () => {
+            setMsg(importGuestHistory() ? 'Guest sessions copied. Use Sync to upload eligible results.' : 'Could not save the import. Free device storage and retry.');
+          },
+        });
       }}>Import my guest sessions</button>}
       <Link className="x-btn ghost" to="/coach">{acct?.role === 'coach' || acct?.role === 'admin' ? 'Open coach portal' : 'Coach portal'}</Link>
       {acct?.role === 'admin' && <Link className="x-btn ghost" to="/admin">Admin portal</Link>}
       {/* Wellness, sessions and the profile copy sync before "Finish my account", so deletion never waits for a public profile. */}
       <button type="button" className="x-btn ghost x-account-danger" disabled={busy} onClick={() => {
-        if (!confirm('Delete your account data? Your wellness records, uploaded scores, synced reports, groups you own and memberships are removed. Assessment sessions on this phone stay.')) return;
-        void run(async () => {
-          await purgeWellnessRecords();
-          for (const t of ['sessions', 'athlete_data'] as const) { const { error } = await supabase!.from(t).delete().eq('user_id', user.id); if (error && !isMissingSchema(error)) throw error; }
-          const { error } = await supabase!.from('profiles').delete().eq('id', user.id);
-          if (error) throw error;
-          setAcct(null);
-          return 'Account data deleted.';
+        setConfirmAction({
+          title: 'Delete account data', destructive: true,
+          message: 'Delete your account data? Your wellness records, uploaded scores, synced reports, groups you own and memberships are removed. Assessment sessions on this phone stay.',
+          run: () => {
+            void run(async () => {
+              await purgeWellnessRecords();
+              for (const t of ['sessions', 'athlete_data'] as const) { const { error } = await supabase!.from(t).delete().eq('user_id', user.id); if (error && !isMissingSchema(error)) throw error; }
+              const { error } = await supabase!.from('profiles').delete().eq('id', user.id);
+              if (error) throw error;
+              setAcct(null);
+              return 'Account data deleted.';
+            });
+          },
         });
       }}>Delete account data</button>
+      <GlassAlert open={!!confirmAction} onClose={() => setConfirmAction(null)}
+        title={confirmAction?.title ?? ''} message={confirmAction?.message ?? ''}
+        actions={[{ label: 'Cancel', role: 'cancel', onSelect: () => setConfirmAction(null) },
+          { label: confirmAction?.title ?? '', role: confirmAction?.destructive ? 'destructive' : 'default',
+            onSelect: () => { if (!busy) confirmAction?.run(); setConfirmAction(null); } }]} />
     </div>
   </section>;
 }
@@ -427,7 +444,7 @@ export default function Profile() {
       </section>
 
       <AthleteProfile key={rev} />
-      <AccountCard />
+      <AccountCard key={user?.id} />
     </div>
     <AiSettings open={ai} onClose={() => setAi(false)} />
     {onboard && <Onboarding onClose={closeOnboard} />}

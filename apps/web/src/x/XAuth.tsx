@@ -1,3 +1,4 @@
+import { GlassButton, GlassInput } from '@zakisheriff/liquid-glass';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase, useIdentity } from '../lib/supabase';
@@ -79,24 +80,24 @@ export default function XAuth() {
         <p className="x-auth-sub">{create ? 'Your sessions, reports and records, private to your account.' : 'Your training, measured clearly, starts here.'}</p>
         {!supabase ? <p className="x-empty" role="status">Online accounts are not configured in this build. You can still use every assessment on this device.</p>
           : <form onSubmit={submit} className="x-auth-fields">
-            <button className="x-btn ghost" type="button" disabled={busy} onClick={() => {
+            <GlassButton type="button" disabled={busy} onClick={() => {
               setBusy(true); setError(null); setNotice('');
               void googleAuth(supabase, location.origin, next).catch(() => {
                 setError('Google sign-in is unavailable. Use email or try again later.');
                 setBusy(false);
               });
-            }}>Continue with Google</button>
-            <label className="x-field"><span>Email address</span>
-              <input type="email" required maxLength={254} autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} /></label>
-            <label className="x-field"><span>Password</span>
-              <span className="x-auth-pw">
-                <input type={show ? 'text' : 'password'} required minLength={8} maxLength={72} autoComplete={create ? 'new-password' : 'current-password'} placeholder={create ? 'At least 8 characters' : 'Your password'} value={password} onChange={(e) => setPassword(e.target.value)} disabled={busy} />
+            }}>Continue with Google</GlassButton>
+            <label className="fit-field"><span>Email address</span>
+              <GlassInput type="email" required maxLength={254} autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} /></label>
+            <label className="fit-field"><span>Password</span>
+              <span className="fit-password">
+                <GlassInput type={show ? 'text' : 'password'} required minLength={8} maxLength={72} autoComplete={create ? 'new-password' : 'current-password'} placeholder={create ? 'At least 8 characters' : 'Your password'} value={password} onChange={(e) => setPassword(e.target.value)} disabled={busy} />
                 <button type="button" className="x-text-button" aria-pressed={show} onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}<span className="sr-only"> password</span></button>
               </span></label>
             {error && <p className="x-auth-error" role="alert">{error}</p>}
             {notice && <p className="x-auth-notice" role="status">{notice}</p>}
             {resend && email.trim() && <button type="button" className="x-text-button x-auth-resend" onClick={resendConfirmation} disabled={busy}>Resend confirmation email</button>}
-            <button className="x-btn x-auth-submit" disabled={busy}>{busy ? 'Please wait…' : create ? 'Create account' : 'Sign in'}<Icon name="arrow" /></button>
+            <GlassButton type="submit" variant="tinted-filled" tint="#b93d0b" disabled={busy}>{busy ? 'Please wait…' : create ? 'Create account' : 'Sign in'}<Icon name="arrow" /></GlassButton>
           </form>}
         <div className="x-auth-links">
           <button className="x-text-button" onClick={() => { setCreate(!create); setError(null); setNotice(''); setResend(false); }}>{create ? 'I already have an account' : 'Create an account'}</button>

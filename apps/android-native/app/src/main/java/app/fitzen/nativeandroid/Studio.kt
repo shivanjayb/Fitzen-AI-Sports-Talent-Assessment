@@ -81,7 +81,7 @@ fun ActivityDeck(moves:List<Move>,open:(String)->Unit) {
                     .semantics {contentDescription=pass.title+" assessment"}) {
                     if(back && movement!=null) {
                         movement.photo?.let { photo ->
-                            Image(painterResource(photo),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
+                            Image(painterResource(photo),null,Modifier.matchParentSize().background(white),contentScale=ContentScale.Fit)
                         }
                         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(
                             ink.copy(.48f),ink.copy(.04f),ink.copy(.96f)))))

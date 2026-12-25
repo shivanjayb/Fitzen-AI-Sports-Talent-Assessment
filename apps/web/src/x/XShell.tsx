@@ -1,3 +1,5 @@
+import { GlassButton, GlassNav } from '@zakisheriff/liquid-glass';
+import { Appearance } from './Appearance';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Assistant from '../app/Assistant';
@@ -109,7 +111,8 @@ export default function XShell() {
             <Icon name="search" />
             <input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask Fitzen about any metric…" aria-label="Ask Fitzen about your training and health" autoComplete="off" maxLength={4000} />
           </form>
-          <button className={`x-icon-btn${syncing ? ' is-syncing' : ''}`} aria-label="Refresh data" title={`Records updated ${updated}`} disabled={syncing} onClick={refresh}><Icon name="refresh" /></button>
+          <Appearance />
+          <GlassButton size="sm" icon={<Icon name="refresh" />} aria-label="Refresh data" title={`Records updated ${updated}`} disabled={syncing} onClick={refresh} />
           <span className="sr-only" role="status">{syncing ? 'Updating your data…' : `Records updated ${updated}`}</span>
           <details ref={menu} className="x-menu">
             <summary className="x-icon-btn" aria-label={requests > 0 ? `Account menu, ${requests} new requests` : 'Account menu'} style={{ position: 'relative' }}><Icon name="menu" />{requests > 0 && <span className="fz-dot" style={{ position: 'absolute', top: -4, right: -4 }} aria-hidden>{requests}</span>}</summary>
@@ -137,9 +140,10 @@ export default function XShell() {
         {!online && <div className="fz-offline" role="status"><i aria-hidden />Offline. Assessments and reports still work on this device; syncing resumes when you reconnect.</div>}
         <ExploreProvider><div key={loc.pathname} className="fz-view" data-screen={loc.pathname.split('/')[1]}><Outlet /></div></ExploreProvider>
       </main>
-      <nav className="fz-tabs" aria-label="Main">
-        {TABS.map((x) => <Link key={x.to} to={x.to} aria-current={x.match.test(loc.pathname) ? 'page' : undefined}><Icon name={x.icon} /><span>{x.label}</span></Link>)}
-      </nav>
+      <div className="fit-glass-nav">
+        <GlassNav aria-label="Main" items={TABS.map(x => ({ label: x.label, icon: <Icon name={x.icon} /> }))}
+          activeIndex={TABS.findIndex(x => x.match.test(loc.pathname))} onChange={i => nav(TABS[i]!.to)} />
+      </div>
     </div>
     <Toast />
     <Assistant />

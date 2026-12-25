@@ -1,0 +1,27 @@
+import { GlassMenu } from '@zakisheriff/liquid-glass';
+import { useState } from 'react';
+
+const system = window.matchMedia('(prefers-color-scheme: dark)');
+let preference = 'System';
+try { preference = localStorage.getItem('fitzen.appearance') || preference; } catch { /* private storage */ }
+function applyTheme() {
+  const dark = preference === 'Dark' || (preference === 'System' && system.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+}
+applyTheme();
+system.addEventListener('change', applyTheme);
+
+export function Appearance() {
+  const [choice, setChoice] = useState(preference);
+  return <GlassMenu aria-label="Appearance" icon={<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
+    <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" strokeWidth="1.6"/>
+    <path d="M10 2a8 8 0 0 0 0 16Z" fill="currentColor"/>
+  </svg>} items={['System','Light','Dark'].map(label => ({
+    label, checked: choice === label, onSelect: () => {
+      preference = label;
+      setChoice(label);
+      applyTheme();
+      try { localStorage.setItem('fitzen.appearance', label); } catch { /* session only */ }
+    },
+  }))}/>;
+}

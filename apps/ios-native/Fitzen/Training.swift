@@ -9,9 +9,11 @@ struct Artwork: View {
         forResource: file, withExtension: nil, subdirectory: "drawable-nodpi"),
         let image = UIImage(contentsOfFile: url.path)
       {
-        Image(uiImage: image).resizable().scaledToFill().frame(
-          width: proxy.size.width, height: proxy.size.height, alignment: .trailing
-        ).clipped()
+        let exercise = file.hasPrefix("m_")
+        Image(uiImage: image).resizable().aspectRatio(contentMode: exercise ? .fit : .fill)
+          .frame(width: proxy.size.width, height: proxy.size.height,
+                 alignment: exercise ? .center : .trailing)
+          .background(exercise ? Color.white : Color.clear).clipped()
       } else {
         midnight
       }

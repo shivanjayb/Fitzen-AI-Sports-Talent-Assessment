@@ -4,6 +4,16 @@ Fitzen turns a phone or laptop camera into a training and movement-assessment to
 
 **[Open the website](https://fitzen-ai.vercel.app)**
 
+## Fitzen 6.0
+
+[Continue on web](https://fitzen-ai.vercel.app/home) · [Download the Android APK](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/download/v6.0.0/Fitzen-6.0.0-Android.apk) · [All downloads](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/tag/v6.0.0)
+
+Android requires Android 7 or later. The release APK uses a dedicated signing key. If you previously installed a debug build, back up your local records before removing it. Uninstalling removes guest data and device-only replays.
+
+On iPhone, open the website in Safari and use Share → Add to Home Screen. The native iOS download is for the iOS Simulator on an Apple silicon Mac. To build for a device, open the [iOS project](apps/ios-native/README.md) in Xcode and configure signing and HealthKit. No App Store or TestFlight build is included.
+
+See the [Android guide](apps/android-native/README.md) and [sync limits and privacy notes](docs/native-accounts.md). The landing page poses are illustrations, not live measurements.
+
 ## Features
 
 - **Live camera coaching** — angle chips, rep/hold/attempt counter, running form score, spoken cues,

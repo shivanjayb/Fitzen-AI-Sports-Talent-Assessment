@@ -1,3 +1,5 @@
+import { GlassButton, GlassCard, GlassSegmented } from '@zakisheriff/liquid-glass';
+import { Appearance } from './Appearance';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EXERCISES } from '@fitzen/engines';
@@ -15,19 +17,53 @@ const steps = [
   ['reports', 'Performance reports', 'Track changes over time.', 'Check your range of motion, tempo and rep quality. Compare sessions of the same exercise to see what changed.'],
 ] as const;
 
+const release = 'https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/download/v6.0.0';
+
 function MotionStudy() {
-  return <div className="pf-study" aria-hidden="true">
-    <img src="/brand/sprint.webp" width="1536" height="1024" alt="" />
-    <svg viewBox="0 0 1536 1024" fill="none">
-      <path className="pf-track" pathLength="1" d="M1400 485 1180 200 895 244 1080 720 555 820 622 1040" />
-      <path d="M1090 214 A91 91 0 0 0 1236 272" stroke="#ff641e" strokeWidth="3"/>
-      <text x="1125" y="346" fill="white" fontSize="26" fontFamily="monospace">119°</text>
-      {[[1400,485],[1180,200],[895,244],[1080,720],[555,820]].map(([cx,cy]) =>
-        <g key={cx}><circle cx={cx} cy={cy} r="20" stroke="#ff671f" fill="#ff591733" strokeWidth="2"/><circle cx={cx} cy={cy} r="7" fill="white"/></g>)}
-    </svg>
+  const [balance, setBalance] = useState(false);
+  const points = balance
+    ? [[358,268],[610,266],[726,552],[1130,560],[1147,912]]
+    : [[368,386],[377,586],[533,430],[575,745],[454,785],[436,1045]];
+  return <div className="pf-demo">
+    <div className="pf-study" key={String(balance)}>
+      <img src={balance ? '/brand/warrior.webp' : '/brand/squat.webp'}
+        width={balance ? 1536 : 1280} height={balance ? 1024 : 1280}
+        alt={balance ? 'Athlete holding Warrior II' : 'Athlete performing a barbell back squat'} />
+      <svg aria-hidden="true" viewBox={balance ? '0 0 1536 1024' : '0 0 1280 1280'} fill="none">
+        <polyline className="pf-track" pathLength="1" points={points.map(p => p.join(',')).join(' ')} />
+        {points.map(([cx,cy]) => <g key={cx}>
+          <circle cx={cx} cy={cy} r="19" stroke="#fff" fill="#ff661dcc" strokeWidth="3"/>
+          <circle cx={cx} cy={cy} r="7" fill="white"/>
+        </g>)}
+      </svg>
+    </div>
+    <GlassSegmented options={['Back squat', 'Warrior II']} aria-label="Illustrated exercises"
+      value={Number(balance)} onChange={i => setBalance(Boolean(i))} />
   </div>;
 }
 
+function Platforms() {
+  const [ios, setIos] = useState(false);
+  return <>
+    <div className="pf-platforms">
+      <GlassButton size="sm" href={release+'/Fitzen-6.0.0-Android.apk'}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M4 4l1-.6 2.6 4.1a12 12 0 0 1 8.8 0L19 3.4l1 .6-2.5 4.1A11 11 0 0 1 23 17H1a11 11 0 0 1 5.5-8.9ZM7 12a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 1 0 7 12Zm10 0a1.1 1.1 0 1 0 0 2.2A1.1 1.1 0 1 0 17 12Z"/></svg>
+        Download Android APK
+      </GlassButton>
+      <GlassButton size="sm" type="button" aria-expanded={ios} aria-controls="ios-options" onClick={()=>setIos(!ios)}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4M10 5h4"/></svg>
+        iOS options <span aria-hidden="true">{ios?'−':'+'}</span>
+      </GlassButton>
+    </div>
+    <div id="ios-options" hidden={!ios} className="pf-ios">
+      <strong>On iPhone</strong>
+      <p>Open Fitzen in Safari and choose Share → Add to Home Screen. The native app isn’t on the App Store yet.</p>
+      <Link to="/home">Open web app</Link>
+      <a href={release+'/Fitzen-6.0.0-iOS-Simulator-arm64.zip'}>iOS Simulator for Mac</a>
+      <a href={release+'/Fitzen-6.0.0-iOS-Source.zip'}>Xcode source</a>
+    </div>
+  </>;
+}
 export default function XLanding() {
   const { user } = useIdentity();
   const [open, setOpen] = useState<number | null>(null);
@@ -42,30 +78,30 @@ export default function XLanding() {
         <a href="#how">How it works</a><Link to="/train">Exercises</Link>
         <Link to={user ? '/coach' : '/auth?next=%2Fcoach'}>For coaches</Link>
       </nav>
-      <div className="pf-actions">{user ? <Link className="pf-button" to="/home">Dashboard <Icon name="arrow"/></Link> :
+      <div className="pf-actions"><Appearance />{user ? <Link className="pf-button" to="/home">Dashboard <Icon name="arrow"/></Link> :
         <><Link to="/auth">Sign in</Link><Link className="pf-button" to="/auth?mode=create">Get started <Icon name="arrow"/></Link></>}</div>
     </header>
     <main>
-      <section className="pf-hero">
+      <section className="pf-hero" data-theme="dark">
         <MotionStudy />
         <div className="pf-copy">
-          <div className="pf-label">Camera-based sports assessment</div>
+          <div className="pf-label">On-device motion analysis</div>
           <h1>Every move,<br/><span>measured.</span></h1>
           <p>Use your camera to count reps, check your form and track progress across {EXERCISES.length} exercises.</p>
           <div className="pf-actions">
-            <Link className="pf-button primary" to={user ? '/train' : '/auth?mode=create'}>{user ? 'Start training' : 'Get started free'} <Icon name="arrow"/></Link>
+            <Link className="pf-button primary" to="/home" onClick={()=>setSampleMode(false)}>Continue on web <Icon name="arrow"/></Link>
             <Link className="pf-button demo" to="/home" onClick={() => setSampleMode(true)}><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden><path fill="currentColor" d="M2 1L13 8 2 15Z"/></svg>Explore demo</Link>
           </div>
+          <Platforms />
         </div>
-        <small>Motion analysis · Illustration</small>
       </section>
       <section id="how" aria-label="How it works">
-        {steps.map(([icon,title,summary,body],i) => <article key={icon}>
+        {steps.map(([icon,title,summary,body],i) => <article key={icon}><GlassCard radius="24px" padding="20px">
           <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
             <Icon name={icon}/><span><strong>{title}</strong>{summary}</span><b aria-hidden>{open === i ? '−' : '+'}</b>
           </button>
           {open === i && <p>{body}</p>}
-        </article>)}
+        </GlassCard></article>)}
       </section>
     </main>
     <footer><span>© Fitzen</span><Link to="/train">Exercises</Link><Link to={user ? '/coach' : '/auth?next=%2Fcoach'}>For coaches</Link><Link to="/privacy">Privacy &amp; data</Link></footer>

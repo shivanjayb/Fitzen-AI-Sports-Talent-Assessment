@@ -1,3 +1,4 @@
+import { GlassSlider } from '@zakisheriff/liquid-glass';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { saveWellnessRecord, validateWellness, wellnessToday } from '../../app/wellnessStore';
 import { Dialog, Icon, toast } from '../ui';
@@ -96,8 +97,8 @@ export function MealEstimate({ day, photo, start = [], unmatched = [], onClose, 
             <button type="button" className="x-text-button" aria-label={`Remove ${i.food.name}`} onClick={() => remove(i.key)}><Icon name="close" size={14} /></button></div>
           <div className="x-food-portion">
             <label>Servings <small>(1 = {i.food.serving})</small>
-              <input type="range" min={0.25} max={3} step={0.25} value={Math.min(3, Math.max(0.25, i.servings))} aria-valuetext={`${i.servings} servings`}
-                onChange={(e) => update(i.key, Number(e.target.value))} />
+              <GlassSlider aria-label="Servings" min={0.25} max={3} step={0.25} value={Math.min(3, Math.max(0.25, i.servings))} aria-valuetext={`${i.servings} servings`}
+                onChange={value => update(i.key, value)} />
             </label>
             <output>{fmt(Math.round(i.servings * 100) / 100)}×</output>
             <label className="x-field x-food-grams">Grams

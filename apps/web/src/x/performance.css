@@ -18,7 +18,7 @@
 .pf-actions {gap:24px}
 .pf .pf-button {justify-content:center;gap:14px;background:white;color:#111;border-radius:99px;padding:0 23px;height:45px;font-weight:800;transition:transform .24s,background .24s,box-shadow .24s}
 .pf-button svg {max-width:19px;transition:transform .24s}
-.pf-hero {position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;margin:0 var(--edge);background:#08090a;border-radius:34px;color:white;min-height:clamp(520px,43vw,750px);padding:5vw min(4vw,64px)}
+.pf-hero {position:relative;isolation:isolate;display:flex;align-items:center;margin:0 var(--edge);background:#08090a;border-radius:34px;color:white;min-height:clamp(520px,43vw,750px);padding:5vw min(4vw,64px)}
 .pf-study {position:absolute;z-index:-1;width:min(70%,1260px);right:-6%;top:50%;transform:translateY(-48%);mask-image:linear-gradient(90deg,transparent,#000 23%)}
 .pf-study img,.pf-study svg {display:block;width:100%;height:auto}
 .pf-study svg,.pf-study::after {position:absolute;inset:0}
@@ -35,7 +35,6 @@
 .pf .primary {background:var(--fire);box-shadow:0 7px 40px #ff541425}
 .pf .demo {background:#ffffff09;border:1px solid #ffffff45;color:white}
 .pf #how {display:grid;grid-template-columns:repeat(3,1fr);margin:18px var(--edge);gap:16px;align-items:start}
-.pf article {padding:26px 22px;background:#ffffffdf;border-radius:24px;box-shadow:0 10px 36px -20px #21324828}
 .pf article button {display:flex;align-items:center;gap:18px;width:100%;text-align:left;color:#555e69;font:500 14px/1.55 'Manrope Variable',sans-serif}
 .pf article strong {display:block;font-size:19px;letter-spacing:-.03em;color:#151b20;margin-bottom:3px}
 .pf article svg {width:46px;height:46px;padding:11px;color:#bd4310;background:#ffe6d7;border-radius:16px;flex:none}
@@ -61,7 +60,6 @@
 @media(max-width:1000px){
   .pf nav {display:none}
   .pf #how {gap:10px}
-  .pf article {padding-inline:2vw}
   .pf article button {gap:10px;font-size:12px}
   .pf article strong {font-size:15px}
   .pf-study {width:78%;right:-18%}
@@ -84,7 +82,6 @@
   .pf-copy .pf-button {padding:0 3vw;height:49px;gap:8px;font-size:13px}
   .pf-copy .pf-actions {gap:9px;flex-wrap:wrap}
   .pf #how {grid-template-columns:1fr;margin-top:12px}
-  .pf #how article {padding:19px 16px}
 
   .pf article button {gap:18px;font-size:14px}
   .pf footer {gap:14px;font-size:12px}
@@ -118,4 +115,36 @@
 }
 @media(prefers-reduced-motion:reduce){
   .pf *, .x .fz-view,.x .x-card {transition:none!important;animation:none!important}
+}
+
+/* Keep the athlete, joint overlay and controls in separate layout tracks. */
+.pf-hero {
+  display:grid;grid-template-columns:1fr 1.03fr;gap:1.4vw;
+  background:radial-gradient(ellipse 52% 96% at 80% 40%,#70361f 0%,#2e201d 44%,transparent 82%),#0b0d10;
+  padding:clamp(32px,3.5vw,66px) min(4vw,64px);
+}
+.pf-copy {grid-row:1;min-width:0}
+.pf-copy .pf-actions,.pf-platforms {flex-wrap:wrap}
+.pf-demo {grid-column:2;position:relative;display:grid;justify-items:center;gap:10px}
+.pf-demo::before {content:'';position:absolute;bottom:15%;width:65%;height:6%;background:radial-gradient(ellipse,#0009,transparent 70%)}
+.pf .pf-study {position:relative;inset:auto;transform:none;mask-image:none;z-index:0;width:100%;max-width:610px;aspect-ratio:1}
+.pf .pf-study::after {display:none}
+.pf .pf-study img,.pf .pf-study svg {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:none}
+.pf .pf-track {stroke:white;stroke-width:5;stroke-linejoin:round;filter:drop-shadow(0 1px 4px #0007)}
+.pf-platforms {display:flex;gap:4px 22px;margin-top:16px;font-size:13px;color:#f4f2ef}
+.pf-platforms svg {width:20px;height:20px}
+.pf-ios {padding:18px 20px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff25}
+.pf-ios p {font-size:14px;margin:6px 0}
+.pf-ios a {display:inline-block;margin:8px 18px 4px 0;text-decoration:underline;text-underline-offset:4px}
+.pf :focus-visible {outline:3px solid #ff9e5e;outline-offset:4px}
+@media(max-width:760px){
+  .pf-hero {grid-template-columns:1fr;padding:22px 6vw 26px;gap:26px;background:radial-gradient(ellipse 76% 43% at 55% 17%,#67341e,transparent 95%),#0b0d10}
+  .pf-demo {grid-column:1;gap:0}
+  .pf-copy {grid-row:2}
+  .pf .pf-study {width:min(100%,36svh);min-width:220px}
+  .pf-platforms {gap:2px 14px;margin-top:10px;font-size:12px}
+  .pf-copy .pf-button {padding:0 3vw}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-lite]) .pf-demo .pf-study {animation:pf-in .45s var(--x-ease)}
 }

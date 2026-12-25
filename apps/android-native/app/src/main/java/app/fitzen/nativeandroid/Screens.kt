@@ -46,7 +46,7 @@ fun LazyListScope.library(j:Journal,query:String,category:String,search:(String)
         Row(Modifier.animateItem().fillMaxWidth().glass().clickable {open(move.id)}.padding(10.dp),
             verticalAlignment=Alignment.CenterVertically) {
             Image(painterResource(move.photo?:R.drawable.strength),null,
-                Modifier.size(74.dp).clip(RoundedCornerShape(16.dp)),contentScale=ContentScale.Crop)
+                Modifier.size(74.dp).clip(RoundedCornerShape(16.dp)).background(white),contentScale=ContentScale.Fit)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Label(move.name,16,bold=true)

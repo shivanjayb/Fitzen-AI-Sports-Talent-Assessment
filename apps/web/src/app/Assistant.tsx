@@ -1,7 +1,8 @@
 import { t } from './language';
 /** Local deterministic coaching; athlete data never leaves the device. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { GlassAgentTabBar, GlassButton, GlassSheet } from '@zakisheriff/liquid-glass';
+import { Icon } from '../x/ui';
 import { localAdvice } from './assistantContext';
 import { IconClose } from './icons';
 import { ASSISTANT_EVENT, type AssistantContext, type AssistantOpen } from './openAssistant';
@@ -43,7 +44,7 @@ export default function Assistant() {
   const ask = (c: AssistantContext, q: string) => { setQuestion(q); setAnswer(localAdvice(c, q)); };
   const sheet = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const close = () => { setOpen(false); opener.current?.focus(); };
+  const close = () => { setOpen(false); };
   useEffect(() => {
     const on = (e: Event) => {
       const d = (e as CustomEvent<AssistantOpen>).detail;
@@ -58,30 +59,35 @@ export default function Assistant() {
     const root = document.getElementById('root');
     const wasInert = root?.inert;
     if (root) root.inert = true;
-    sheet.current?.querySelector<HTMLElement>('button')?.focus();
+    const frame = requestAnimationFrame(() => sheet.current?.querySelector<HTMLElement>('button')?.focus());
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();
       if (e.key !== 'Tab') return;
-      const f = [...(sheet.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]') ?? [])];
+      const f = [...(sheet.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled])') ?? [])];
       const first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
     };
     document.addEventListener('keydown', k);
-    return () => { document.removeEventListener('keydown', k); if (root) root.inert = wasInert ?? false; };
+    return () => { document.removeEventListener('keydown', k); cancelAnimationFrame(frame); if (root) root.inert = wasInert ?? false; opener.current?.focus(); };
   }, [open]);
-  return (<>
-    {open && createPortal(<>
-      <div className="scrim" onClick={close} />
-      <div ref={sheet} className="sheet glass ai-sheet" role="dialog" aria-modal="true" aria-labelledby="coach-title">
+  const starters = STARTERS[ctx.kind];
+  return <GlassSheet open={open} onClose={close} aria-label={t('Fitzen local coach')}>
+      <div ref={sheet} className="fit-coach">
         <div className="row between">
           <div><h2 id="coach-title" style={{ margin: 0 }}>{t('Fitzen local coach')}</h2><p className="faint">{t("Guidance from your measurements. No account or internet needed.")}</p></div>
-          <button className="btn icon glass" onClick={close} aria-label={t("Close")}><IconClose /></button>
+          <GlassButton icon={<IconClose />} onClick={close} aria-label={t("Close")} />
         </div>
-        <div className="chips">{STARTERS[ctx.kind].map((s) => <button key={s} className="chip" onClick={() => ask(ctx, s)}>{t(s)}</button>)}</div>
+        <div className="chips">{STARTERS[ctx.kind].map((s) => <GlassButton size="sm" key={s} onClick={() => ask(ctx, s)}>{t(s)}</GlassButton>)}</div>
         <div className="ai-log" role="status" aria-live="polite">{question && <p className="faint"><b>{t("You asked")}:</b> {t(question)}</p>}<Md text={answer} /></div>
         <p className="faint">{t("Rule-based guidance stays on this device. Screening estimates, not medical advice or a selection decision.")}</p>
+        <GlassAgentTabBar aria-label={t('Fitzen local coach')} fade={false}
+          items={starters.map((prompt, i) => {
+            const name = (['reports', 'train', 'heart'] as const)[i]!;
+            return { label: t(prompt), placeholder: t(prompt), icon: <Icon name={name} />, activeIcon: <Icon name={name} size={24} /> };
+          })}
+          activeIndex={Math.max(0, starters.indexOf(question))}
+          onChange={i => ask(ctx, starters[i]!)} onSubmit={value => ask(ctx, value)} />
       </div>
-    </>, document.body)}
-  </>);
+    </GlassSheet>;
 }

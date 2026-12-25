@@ -1,7 +1,7 @@
 {
   "name": "@fitzen/web",
   "version": "1.0.0",
-  "description": "Fitzen web client \u2014 camera assessments, offline-first sync, dashboards",
+  "description": "Fitzen web client — camera assessments, offline-first sync, dashboards",
   "private": true,
   "type": "module",
   "scripts": {
@@ -29,6 +29,7 @@
     "@types/react-dom": "^18.3.2",
     "@vercel/analytics": "^2.0.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "@zakisheriff/liquid-glass": "^4.3.2",
     "fflate": "^0.8.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

@@ -11,7 +11,7 @@ type P = { x: number; y: number };
 type Pose = P[];
 const FPS = 30, ASPECT = 16 / 9;
 
-interface Clip { frames: Pose[]; key: number; box: { x0: number; x1: number; y0: number; floor: number }; props: Prop[]; front: boolean }
+interface Clip { frames: Pose[]; key: number; box: { x0: number; x1: number; y0: number; floor: number }; props: Prop[]; front: boolean; backRack: boolean }
 const clips = new Map<string, Clip>();
 
 /** One seamless cycle of the puppet's routine (frame counts mirror puppet.ts' schedule). */
@@ -38,34 +38,16 @@ function clipOf(def: ExerciseDef): Clip {
   const used = [0, 11, 12, 13, 14, 15, 16, 19, 20, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, floor = -Infinity;
   for (const f of frames) for (const j of used) { const p = f[j]!; x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); floor = Math.max(floor, p.y); }
-  const c = { frames, key, box: { x0, x1, y0, floor }, props: puppetProps(def), front: def.camera === 'front' };
+  const c = { frames, key, box: { x0, x1, y0, floor }, props: puppetProps(def), backRack: def.id === 'back-squat', front: def.camera === 'front' };
   clips.set(def.id, c);
   return c;
 }
 
 // ── Drawing ──────────────────────────────────────────────────────────────
 type RGB = [number, number, number];
-const SKIN: RGB = [176, 116, 82], HAIR: RGB = [28, 20, 16], TOP: RGB = [242, 242, 244], SHORTS: RGB = [40, 40, 46], SHOE: RGB = [166, 255, 0];
+const SKIN: RGB = [176, 116, 82], HAIR: RGB = [28, 20, 16], TOP: RGB = [242, 242, 244], SHORTS: RGB = [40, 40, 46], SHOE: RGB = [37, 43, 53];
 const rgb = ([r, g, b]: RGB, k = 1) => `rgb(${Math.min(255, r * k) | 0},${Math.min(255, g * k) | 0},${Math.min(255, b * k) | 0})`;
 const LIGHT = { x: -0.55, y: -0.83 };
-
-/** Tapered capsule between two circles, shaded across its width like a cylinder lit from the top left. */
-function limb(ctx: CanvasRenderingContext2D, a: P, ra: number, b: P, rb: number, c: RGB, dim: number) {
-  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-  if (d < Math.abs(ra - rb) + 0.5) { ctx.beginPath(); ctx.arc(a.x, a.y, Math.max(ra, rb), 0, 7); ctx.fillStyle = rgb(c, dim); ctx.fill(); return; }
-  const th = Math.atan2(dy, dx), ph = Math.acos((ra - rb) / d);
-  ctx.beginPath();
-  ctx.arc(a.x, a.y, ra, th + ph, th - ph + 2 * Math.PI);
-  ctx.arc(b.x, b.y, rb, th - ph, th + ph);
-  ctx.closePath();
-  let nx = -dy / d, ny = dx / d;
-  if (nx * LIGHT.x + ny * LIGHT.y < 0) { nx = -nx; ny = -ny; }
-  const r = Math.max(ra, rb), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-  const g = ctx.createLinearGradient(mx + nx * r, my + ny * r, mx - nx * r, my - ny * r);
-  g.addColorStop(0, rgb(c, dim * 1.22)); g.addColorStop(0.35, rgb(c, dim)); g.addColorStop(0.8, rgb(c, dim * 0.78)); g.addColorStop(1, rgb(c, dim * 0.6));
-  ctx.fillStyle = g;
-  ctx.fill();
-}
 
 /** Sphere shaded from the top left (head, hands). */
 function ball(ctx: CanvasRenderingContext2D, c: P, r: number, col: RGB, dim: number) {
@@ -78,22 +60,22 @@ const lerpP = (a: P, b: P, t: number): P => ({ x: a.x + (b.x - a.x) * t, y: a.y 
 
 function drawPose(ctx: CanvasRenderingContext2D, w: number, h: number, pose: Pose, clip: Clip) {
   const { x0, x1, y0, floor } = clip.box;
-  const s = Math.min((w * 0.74) / Math.max(x1 - x0, 1e-3), (h * 0.74) / Math.max(floor - y0, 1e-3));
+  const s = (clip.props.includes('javelin') ? .72 : 1) * Math.min((w * 0.74) / Math.max(x1 - x0, 1e-3), (h * 0.74) / Math.max(floor - y0, 1e-3));
   const ox = w / 2 - ((x0 + x1) / 2) * s, oy = h * 0.88 - floor * s;
-  body(ctx, (i) => ({ x: pose[i]!.x * s + ox, y: pose[i]!.y * s + oy }), floor * s + oy, clip.front, clip.props);
+  body(ctx, (i) => ({ x: pose[i]!.x * s + ox, y: pose[i]!.y * s + oy }), floor * s + oy, clip.front, clip.props, clip.backRack);
 }
 
 /** Draws the athlete in place over a demo session (landmarks in normalised image coordinates). */
 export function drawAthlete(ctx: CanvasRenderingContext2D, lm: ReadonlyArray<{ x: number; y: number }>, ground: number, def?: ExerciseDef) {
   const W = ctx.canvas.width, H = ctx.canvas.height;
-  body(ctx, (i) => ({ x: lm[i]!.x * W, y: lm[i]!.y * H }), ground * H, def?.camera === 'front', def ? puppetProps(def) : []);
+  body(ctx, (i) => ({ x: lm[i]!.x * W, y: lm[i]!.y * H }), ground * H, def?.camera === 'front', def ? puppetProps(def) : [], def?.id === 'back-squat');
 }
 
 // ── Equipment ─────────────────────────────────────────────────────────────
 const IRON: RGB = [58, 62, 72], PAD: RGB = [44, 48, 58], WOOD: RGB = [156, 116, 76], STEEL: RGB = [196, 200, 208];
 const BACK: Prop[] = ['bench', 'incline-bench', 'bench-shoulders', 'bench-rear-foot', 'bench-hands', 'box', 'bar', 'parallel-bars', 'wall', 'wall-front', 'mat', 'blocks', 'reach-box'];
 
-function equipment(ctx: CanvasRenderingContext2D, T: (i: number) => P, U: number, fy: number, props: Prop[], front: boolean, layer: 'back' | 'hands') {
+function equipment(ctx: CanvasRenderingContext2D, T: (i: number) => P, U: number, fy: number, props: Prop[], front: boolean, layer: 'back' | 'hands', backRack=false) {
   const box = (x: number, y: number, w: number, h: number, c: RGB, r = U * 0.012) => {
     const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, rgb(c, 1.25)); g.addColorStop(1, rgb(c, 0.8));
     ctx.beginPath(); ctx.roundRect(x, y, w, Math.max(1, h), r); ctx.fillStyle = g; ctx.fill();
@@ -120,7 +102,15 @@ function equipment(ctx: CanvasRenderingContext2D, T: (i: number) => P, U: number
       case 'reach-box': { const x = Math.max(T(31).x, T(32).x); box(x, fy - U * 0.17, U * 0.2, U * 0.17, WOOD); break; }
       case 'barbell': case 'barbell-hips':
         if (front) { const y = hands.y, a = Math.min(T(15).x, T(16).x) - U * 0.25, b = Math.max(T(15).x, T(16).x) + U * 0.25; line({ x: a, y }, { x: b, y }, U * 0.02, STEEL); box(a - U * 0.03, y - U * 0.12, U * 0.05, U * 0.24, IRON); box(b - U * 0.02, y - U * 0.12, U * 0.05, U * 0.24, IRON); }
-        else { ball(ctx, hands, U * 0.11, IRON, 0.9); ctx.beginPath(); ctx.arc(hands.x, hands.y, U * 0.02, 0, 7); ctx.fillStyle = rgb(STEEL); ctx.fill(); }
+        else {
+          // Slight perspective offset keeps the grip and face visible.
+          const grip = p === 'barbell-hips' ? hip : hands;
+          const plate = {x:grip.x + (backRack ? -1 : 1)*U*.11,y:grip.y};
+          line(grip,plate,U*.016,STEEL);
+          for (const [radius,color] of [[.073,SHORTS],[.064,IRON],[.052,SHORTS],[.019,STEEL],[.009,IRON]] as const) {
+            ctx.beginPath();ctx.arc(plate.x,plate.y,U*radius,0,Math.PI*2);ctx.fillStyle=rgb(color);ctx.fill();
+          }
+        }
         break;
       case 'dumbbell': case 'dumbbells': for (const i of p === 'dumbbell' ? [19] : [20, 19]) ball(ctx, T(i), U * 0.045, IRON, i === 20 && !front ? 0.62 : 1); break;
       case 'kettlebell': { const h = T(19); ball(ctx, { x: h.x, y: h.y + U * 0.06 }, U * 0.055, IRON, 1); break; }
@@ -140,9 +130,10 @@ function equipment(ctx: CanvasRenderingContext2D, T: (i: number) => P, U: number
   }
 }
 
-function body(ctx: CanvasRenderingContext2D, T: (i: number) => P, fy: number, front = false, props: Prop[] = []) {
+function body(ctx: CanvasRenderingContext2D, T: (i: number) => P, fy: number, front = false, props: Prop[] = [], backRack=false) {
   const sh = lerpP(T(11), T(12), 0.5), hip = lerpP(T(23), T(24), 0.5), nose = T(0);
   const L = Math.hypot(nose.x - sh.x, nose.y - sh.y) || 1, U = L / 0.11; // puppet's head offset is 0.11 body units
+  if (!Number.isFinite(U) || U < .001) return;
   const ux = (nose.x - sh.x) / L, uy = (nose.y - sh.y) / L;
 
   // Floor shadow, shrinking as the athlete leaves the ground.
@@ -155,39 +146,92 @@ function body(ctx: CanvasRenderingContext2D, T: (i: number) => P, fy: number, fr
 
   equipment(ctx, T, U, fy, props, front, 'back');
 
-  const arm = (o: number, dim: number) => {
-    const S = T(11 + o), E = T(13 + o), W = T(15 + o), H = T(19 + o);
-    limb(ctx, E, U * 0.026, W, U * 0.019, SKIN, dim);
-    ball(ctx, H, U * 0.024, SKIN, dim * 0.95);
-    limb(ctx, S, U * 0.036, E, U * 0.027, SKIN, dim);
-    limb(ctx, S, U * 0.044, lerpP(S, E, 0.42), U * 0.038, TOP, dim); // sleeve
+  const far = front ? .95 : .68;
+  // Draw in segment-local coordinates so contours rotate with each joint.
+  function segment(a:P,b:P,draw:(length:number)=>void) {
+    ctx.save();
+    ctx.translate(a.x,a.y);
+    ctx.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+    ctx.scale(U,U);
+    draw(Math.hypot(b.x-a.x,b.y-a.y)/U);
+    ctx.restore();
+  }
+  function contour(a:P,b:P,widths:number[],color:RGB,light:number,cap=true) {
+    segment(a,b,d=>{
+      const radius=Math.max(...widths);
+      const g=ctx.createLinearGradient(0,-radius,0,radius);
+      g.addColorStop(0,rgb(color,light*.69));g.addColorStop(.6,rgb(color,light*1.08));g.addColorStop(1,rgb(color,light*.87));
+      ctx.fillStyle=g;
+      const end=widths.length-1;
+      ctx.beginPath();ctx.moveTo(0,-widths[0]!);
+      for(let i=1;i<=end;i++){
+        const x=(i-.5)*d/end;
+        ctx.bezierCurveTo(x,-widths[i-1]!,x,-widths[i]!,i*d/end,-widths[i]!);
+      }
+      if(cap)ctx.arc(d,0,widths[end]!,-Math.PI/2,Math.PI/2);
+      else ctx.lineTo(d,widths[end]!);
+      for(let i=end;i>0;i--){
+        const x=(i-.5)*d/end;
+        ctx.bezierCurveTo(x,widths[i]!,x,widths[i-1]!, (i-1)*d/end,widths[i-1]!);
+      }
+      ctx.arc(0,0,widths[0]!,Math.PI/2,Math.PI*1.5);ctx.fill();
+    });
+  }
+  const arm=(o:number,dim:number)=>{
+    const S=T(11+o),E=T(13+o),W=T(15+o),H=T(19+o);
+    contour(S,E,[.033,.038,.032,.03,.022],SKIN,dim);
+    contour(E,W,[.022,.026,.023,.017,.014],SKIN,dim);
+    const palm = W.y > fy-U*.04 && E.y < W.y
+      ? {x:W.x+U*.057,y:W.y+.009*U} : H;
+    contour(W,palm,[.014,.019,.016,.01],SKIN,dim);
+    contour(S,lerpP(S,E,.34),[.041,.043,.038],TOP,dim,false);
+    contour(lerpP(W,E,.15),lerpP(W,E,.04),[.017,.016],SHORTS,dim,false);
   };
-  const leg = (o: number, dim: number) => {
-    const Hp = T(23 + o), K = T(25 + o), A = T(27 + o), He = T(29 + o), Ft = T(31 + o);
-    limb(ctx, K, U * 0.036, A, U * 0.023, SKIN, dim);
-    limb(ctx, Hp, U * 0.056, K, U * 0.038, SKIN, dim);
-    limb(ctx, Hp, U * 0.064, lerpP(Hp, K, 0.55), U * 0.05, SHORTS, dim); // shorts
-    limb(ctx, lerpP(He, A, 0.3), U * 0.026, Ft, U * 0.018, SHOE, dim);
+  function leg(o:number,dim:number){
+    const H=T(23+o), K=T(25+o), A=T(27+o), heel=T(29+o),toe=T(31+o);
+    contour(H,K,[.055,.06,.052,.044,.032],SKIN,dim);
+    contour(K,A,[.031,.033,.036,.031,.024,.018,.017],SKIN,dim);
+    contour(H,lerpP(H,K,.56),[.061,.064,.062,.056],SHORTS,dim,false);
+    contour(lerpP(A,K,.24),A,[.025,.021,.02],TOP,dim,false);
+    contour(A,lerpP(heel,toe,.32),[.023,.024],SHOE,dim);
+    const tip=front?{x:A.x+(o===0?1:-1)*U*.05,y:heel.y+U*.02}:toe;
+    segment(heel,tip,d=>{
+      const side=tip.x>=heel.x?1:-1;
+      ctx.scale(d,side);
+      ctx.beginPath();ctx.moveTo(-.1,.013);ctx.lineTo(-.08,-.027);
+      ctx.quadraticCurveTo(.1,-.042,.42,-.035);ctx.lineTo(.78,-.014);
+      ctx.quadraticCurveTo(1.18,-.012,1.08,.011);ctx.closePath();ctx.fillStyle=rgb(SHOE,dim);ctx.fill();
+      ctx.fillStyle=rgb(TOP,dim);ctx.fillRect(-.10,.006,1.18,.009);
+      ctx.fillStyle=rgb([255,99,35],dim);ctx.fillRect(.11,-.021,.24,.009);
+    });
+  }
+  const hc={x:sh.x+ux*U*.122,y:sh.y+uy*U*.122};
+  arm(1,far);leg(1,far);
+  if(front)leg(0,1);
+  contour(sh,hc,[.034,.028,.03],SKIN,.88);
+  const w=front?1.49:1;
+  contour(sh,hip,[.069,.078,.071,.059,.057,.068].map(v=>v*w),TOP,1);
+  contour(hip,lerpP(hip,sh,.18),[.069*w,.063*w],SHORTS,1,false);
+  if(!front)leg(0,1);
+  // Face, jaw and hair follow the neck even in inverted poses.
+  ctx.save();ctx.translate(hc.x,hc.y);ctx.rotate(Math.atan2(ux,-uy));ctx.scale(U,U);
+  const dot=(x:number,y:number,rx:number,ry:number,color:RGB)=>{
+    ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=rgb(color);ctx.fill();
   };
-
-  // Side-on: the far (right) limbs sit in shade behind the body. Facing: both sides lit, wider torso, hair on top.
-  const far = front ? 0.94 : 0.62, w = front ? 1.45 : 1;
-  arm(1, far); leg(1, far);
-  if (front) leg(0, 1);
-  const top = { x: sh.x - ux * U * 0.02, y: sh.y - uy * U * 0.02 };
-  limb(ctx, top, U * 0.071 * w, hip, U * 0.064 * w, TOP, 1);
-  limb(ctx, lerpP(top, hip, 0.82), U * 0.068 * w, hip, U * 0.066 * w, SHORTS, 1); // waistband
-  const hc = { x: sh.x + ux * U * 0.13, y: sh.y + uy * U * 0.13 }, hr = U * 0.064;
-  limb(ctx, sh, U * 0.03, hc, U * 0.028, SKIN, 0.9);
-  if (!front) leg(0, 1);
-  // Hair towards the back of the head (side-on, facing +x) or across the top (facing the camera).
-  const fx = front ? 0 : -uy, fy2 = front ? 0 : ux;
-  ball(ctx, hc, hr, SKIN, 1);
-  ctx.save(); ctx.beginPath(); ctx.arc(hc.x, hc.y, hr, 0, 7); ctx.clip();
-  ctx.beginPath(); ctx.arc(hc.x - fx * hr * 0.42 + ux * hr * (front ? 0.55 : 0.3), hc.y - fy2 * hr * 0.42 + uy * hr * (front ? 0.55 : 0.3), hr * 1.02, 0, 7); ctx.fillStyle = rgb(HAIR); ctx.fill();
+  dot(0,-.005,.053,.06,SKIN);
+  dot(front?0:.013,.021,.041,.047,SKIN);
+  if(!front){
+    ctx.fillStyle=rgb(SKIN);ctx.beginPath();ctx.moveTo(.045,-.012);ctx.lineTo(.064,.018);ctx.lineTo(.043,.021);ctx.fill();
+    dot(.04,.002,.004,.003,HAIR);
+    dot(.042,.035,.009,.002,[121,69,52]);
+  }else for(const sign of [-1,1])dot(sign*.022,.005,.005,.003,HAIR);
+  dot(-.006,-.041,.057,.034,HAIR);
+  dot(front?-.046:-.032,-.012,front?.012:.029,.042,HAIR);
+  if(front)dot(.046,-.012,.012,.039,HAIR);
+  dot(front?-.049:-.01,.008,.011,.015,SKIN);
   ctx.restore();
-  arm(0, 1);
-  equipment(ctx, T, U, fy, props, front, 'hands');
+  arm(0,1);
+  equipment(ctx,T,U,fy,props,front,'hands',backRack);
 }
 
 function paint(canvas: HTMLCanvasElement, pose: Pose, clip: Clip) {

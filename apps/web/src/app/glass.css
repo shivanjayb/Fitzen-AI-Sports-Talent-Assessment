@@ -255,7 +255,7 @@ html { caret-color: var(--accent); scrollbar-color: var(--glass-strong) transpar
 .figure img { width: 100%; height: 100%; object-fit: contain; display: block; animation: fade 0.5s var(--ease) both; }
 /* Real photos: start and end positions stacked; the end shows, and they crossfade in heroes and on card hover. */
 .photo { position: absolute; inset: 0; z-index: 1; background: #fff; }
-.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; display: block; animation: fade 0.5s var(--ease) both; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; animation: fade 0.5s var(--ease) both; }
 .photo.tall img { object-fit: contain; }
 .photo.cycle img + img { animation: swap 4.4s var(--ease) infinite; }
 @media (hover: hover) { .ex-card:hover .photo.two img + img { animation: swap 2.6s var(--ease) infinite; } }
