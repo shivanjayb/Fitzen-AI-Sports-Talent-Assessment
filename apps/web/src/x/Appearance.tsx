@@ -1,6 +1,7 @@
 import { applyTheme as setDocumentTheme } from '../app/theme';
 import { GlassMenu, GlassSegmented, GlassSwitch } from '@zakisheriff/liquid-glass';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { transition } from '../app/motion';
 
 const system = window.matchMedia('(prefers-color-scheme: dark)');
 let preference = 'System';
@@ -14,17 +15,20 @@ system.addEventListener('change', applyTheme);
 
 export function Appearance() {
   const [choice, setChoice] = useState(preference);
-  return <GlassMenu aria-label="Appearance" icon={<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
+  const at = useRef<HTMLSpanElement>(null);
+  return <span ref={at} className="fit-appearance"><GlassMenu aria-label="Appearance" icon={<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
     <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" strokeWidth="1.6"/>
     <path d="M10 2a8 8 0 0 0 0 16Z" fill="currentColor"/>
   </svg>} items={['System','Light','Dark'].map(label => ({
     label, checked: choice === label, onSelect: () => {
       preference = label;
-      setChoice(label);
-      applyTheme();
+      // The new theme opens as a circle from this button.
+      const r = at.current!.getBoundingClientRect(), root = document.documentElement.style;
+      root.setProperty('--tx', `${r.x + r.width / 2}px`); root.setProperty('--ty', `${r.y + r.height / 2}px`);
+      transition(() => { setChoice(label); applyTheme(); }, 'theme');
       try { localStorage.setItem('fitzen.appearance', label); } catch { /* session only */ }
     },
-  }))}/>;
+  }))}/></span>;
 }
 
 const glassLevels = ['Low', 'Balanced', 'Clear'];

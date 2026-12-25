@@ -1,3 +1,4 @@
+import { transition } from './motion';
 import { GlassSwitch, GlassSegmented } from '@zakisheriff/liquid-glass';
 import { ConfirmAction, RouteAction, Action, Field } from '../Controls';
 import { useEffect, useState } from 'react';
@@ -96,7 +97,7 @@ export default function Compete() {
         <label className="row" style={{ gap: 10, cursor: 'pointer' }}><GlassSwitch checked={sameClass} onChange={setSameClass} />
           <span><b style={{ fontSize: '.92rem' }}>{t("Only my size class")}</b><br /><span className="muted" style={{ fontSize: '.82rem' }}>{t("People within the same 10 kg weight band and 10 cm height band as you")}</span></span></label>
         {board === 'exercise' && <div className="row between"><b style={{ fontSize: '.92rem' }}>{t("Rank by")}</b>
-          <GlassSegmented aria-label={t('Rank by')} options={['Performance','Accuracy']} value={sort === 'value' ? 0 : 1} onChange={i => setSort(i === 0 ? 'value' : 'form')} />
+          <GlassSegmented aria-label={t('Rank by')} options={['Performance','Accuracy']} value={sort === 'value' ? 0 : 1} onChange={i => transition(() => setSort(i === 0 ? 'value' : 'form'))} />
         </div>}
       </section>
 

@@ -6,6 +6,7 @@ import { CATEGORIES, EXERCISES, exerciseById, standardReps, type Category, type 
 import { getHistory, isEligibleSession, measureOf, SYNCED } from './store';
 import { IconChevron, IconFlag, IconHistory, IconSearch, IconTrophy } from './icons';
 import { ExerciseArt } from './Figure';
+import { transition } from './motion';
 import { PageHeader } from './Shell';
 
 const MODE = { reps: 'Reps', hold: 'Hold', event: 'Power' } as const;
@@ -51,7 +52,7 @@ export default function Home({ search = false }: { search?: boolean }) {
   const updateFilter = (key: string, value: string) => {
     const next = new URLSearchParams(params);
     if (!value || value === 'all') next.delete(key); else next.set(key, value);
-    setParams(next, { replace: true });
+    if (key === 'q') setParams(next, { replace: true }); else transition(() => setParams(next, { replace: true }));
   };
   const allHistory = getHistory().filter(isEligibleSession);
   const recent = [...new Set(allHistory.map((s) => s.report.exerciseId))].map(exerciseById).filter((e): e is ExerciseDef => !!e).slice(0, 3);

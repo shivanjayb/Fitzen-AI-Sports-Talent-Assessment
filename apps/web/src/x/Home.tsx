@@ -2,7 +2,7 @@ import { GlassRow, Action, Field, RouteAction } from '../Controls';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { EXERCISES, exerciseById } from '@fitzen/engines';
-import { ExerciseArt } from '../app/Figure';
+import { Athlete } from '../app/Figure';
 import { getHistory, measureOf, type SavedSession } from '../app/store';
 import { deleteWellnessRecord, getWellnessRecords, saveWellnessRecord, subscribeWellness, validateWellness, wellnessToday, type WellnessInput, type WellnessRecord } from '../app/wellnessStore';
 import { Card, CardHead, Dialog, Icon, MetricTile, MiniChart, Stat, toast, useExplore, type Tone } from './ui';
@@ -416,7 +416,7 @@ function Demo() {
   const ex = EXERCISES[Math.floor(dayStart().getTime() / 864e5) % EXERCISES.length]!;
   return <Card className="x-home-demo">
     <CardHead title="Demo of the day" />
-    <div className="x-home-stage"><ExerciseArt def={ex} play /></div>
+    <div className="x-home-stage"><Athlete def={ex} /></div>
     <div className="x-home-demo-foot"><b title={ex.name}>{ex.name}</b><RouteAction className="x-btn small" to={`/exercise/${ex.id}`}>Try it</RouteAction></div>
   </Card>;
 }
