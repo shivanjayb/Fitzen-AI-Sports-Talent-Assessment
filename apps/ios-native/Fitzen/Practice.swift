@@ -371,7 +371,7 @@ struct CameraView: View {
             }
           }
           Button("Close", action: close)
-        }.padding().background(.black.opacity(0.65), in: Capsule()).foregroundStyle(.white)
+        }.padding(12).lens(34, tint: midnight.opacity(0.85)).foregroundStyle(.white)
         Spacer()
         VStack(alignment: .leading, spacing: 10) {
           switch state.stage {
@@ -397,7 +397,7 @@ struct CameraView: View {
               .subheadline.bold()
             ).padding(.vertical, 8)
           }
-          if state.stage == .active { Button("Finish set", action: tracker.finish).primaryAction() }
+          if state.stage == .active { Button("Finish set", action: tracker.finish).buttonStyle(FitPrimary()) }
         }.panel()
       }.padding()
     }.task { await tracker.prepare(move, front: front) }

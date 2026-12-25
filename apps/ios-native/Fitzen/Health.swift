@@ -42,7 +42,7 @@ struct EntryForm: View {
       && (unit != "kcal" || !meal.trimmingCharacters(in: .whitespaces).isEmpty)
     VStack(alignment: .leading, spacing: 14) {
       Text(source == "Health" ? title : "Log a manual set").font(.title2.bold())
-      if unit == "kcal" { TextField("Meal name", text: $meal).textFieldStyle(.roundedBorder) }
+      if unit == "kcal" { TextField("Meal name", text: $meal).textFieldStyle(FitField()) }
       if unit == "kcal" {
         MealPhoto(meal: $meal)
         Button("Estimate from description") {
@@ -58,13 +58,13 @@ struct EntryForm: View {
           fat = String(result.num("fat"))
           info = result.str("portions") + " · " + result.str("note")
           estimateError = ""
-        }.disabled(meal.isEmpty)
+        }.buttonStyle(FitButton()).disabled(meal.isEmpty)
         if !info.isEmpty { Text(info).font(.subheadline) }
         if !estimateError.isEmpty { Text(estimateError).font(.caption) }
         HStack {
           TextField("Carbs g", text: $carbs)
           TextField("Fat g", text: $fat)
-        }.textFieldStyle(.roundedBorder).keyboardType(.decimalPad)
+        }.textFieldStyle(FitField()).keyboardType(.decimalPad)
           .onChange(of: meal) { _, _ in
             if !info.isEmpty {
               info = ""
@@ -75,7 +75,7 @@ struct EntryForm: View {
             }
           }
         TextField("Protein in grams (optional)", text: $protein).keyboardType(.decimalPad)
-          .textFieldStyle(.roundedBorder)
+          .textFieldStyle(FitField())
       }
       if unit == "ml" {
         WaterGlass(ml: n.isFinite && n >= 0 && n <= cap ? n : 0)
@@ -86,12 +86,11 @@ struct EntryForm: View {
         ).tint(.blue)
         HStack {
           ForEach([150, 250, 500], id: \.self) { amount in
-            Button("\(amount) ml") { input = String(amount) }.buttonStyle(.bordered)
+            Button("\(amount) ml") { input = String(amount) }.buttonStyle(FitButton())
           }
         }
       }
-      TextField("Enter \(unit)", text: $input).keyboardType(.decimalPad).textFieldStyle(
-        .roundedBorder)
+      TextField("Enter \(unit)", text: $input).keyboardType(.decimalPad).textFieldStyle(FitField())
       Button {
         if valid
           && data.save(
@@ -150,7 +149,7 @@ struct Health: View {
         }
         Button(expanded ? "Hide details −" : "How it works +") {
           withAnimation(.spring()) { expanded.toggle() }
-        }.bold()
+        }.buttonStyle(FitButton()).bold()
         if expanded {
           Text(
             "Your estimate starts at 50. Eligible readings are compared with your recent average. Sleep is compared with your goal."
@@ -322,7 +321,7 @@ struct WatchReadings: View {
           Record(
             id: sample.uuid, date: sample.startDate, title: name, amount: amount, unit: unit,
             source: "Health"))
-      }
+      }.buttonStyle(FitButton())
     }
   }
   var body: some View {
@@ -335,7 +334,7 @@ struct WatchReadings: View {
         Text(
           "Only readings your watch shares with Apple Health are available. Sync may be delayed."
         ).font(.subheadline)
-        Button(loading ? "Reading…" : "Read watch data") { Task { await read() } }.disabled(loading)
+        Button(loading ? "Reading…" : "Read watch data") { Task { await read() } }.buttonStyle(FitButton()).disabled(loading)
         if !status.isEmpty { Text(status).font(.caption) }
         if let sample = heart.first {
           reading(sample, "Heart rate", sample.quantity.doubleValue(for: rate), "bpm")
@@ -383,7 +382,7 @@ struct MealPhoto: View {
   @State var choices: [String] = []
   var body: some View {
     if UIImagePickerController.isSourceTypeAvailable(.camera) {
-      Button("Photograph meal", systemImage: "camera") { open = true }
+      Button("Photograph meal", systemImage: "camera") { open = true }.buttonStyle(FitButton())
         .fullScreenCover(isPresented: $open) {
           FoodCamera { image in
             open = false
@@ -425,7 +424,7 @@ struct MealPhoto: View {
           }.ignoresSafeArea()
         }
       Text(status).font(.caption)
-      ForEach(choices, id: \.self) { option in Button(option) { meal = option } }
+      ForEach(choices, id: \.self) { option in Button(option) { meal = option }.buttonStyle(FitButton()) }
     }
   }
 }

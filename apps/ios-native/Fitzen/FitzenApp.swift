@@ -84,25 +84,88 @@ final class Journal: ObservableObject {
 let midnight = Color(red: 0.075, green: 0.105, blue: 0.17)
 let ember = Color(red: 1, green: 0.38, blue: 0.14)
 
-extension View {
-  @ViewBuilder func glassPanel() -> some View {
-    if #available(iOS 26, *) {
-      self.glassEffect(.regular, in: .rect(cornerRadius: 26))
+// A single surface vocabulary for the dashboard, sheets and camera controls.
+// The camera feed stays in its existing preview layer.
+private struct Lens: ViewModifier {
+  @Environment(\.accessibilityReduceTransparency) private var solid
+  var radius: CGFloat
+  var tint: Color?
+  var interactive: Bool
+
+  @ViewBuilder func body(content: Content) -> some View {
+    let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+    if solid {
+      content.background(tint ?? Color(uiColor: .secondarySystemBackground), in: shape)
+    } else if #available(iOS 26, *) {
+      content.glassEffect(.regular.tint(tint).interactive(interactive), in: shape)
     } else {
-      self.background(.regularMaterial, in: .rect(cornerRadius: 26))
+      content.background(tint ?? .clear, in: shape)
+        .background(.thinMaterial, in: shape)
+        .overlay(shape.strokeBorder(
+          LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0.08), .white.opacity(0.5)],
+            startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.8)
+          .allowsHitTesting(false))
     }
   }
+}
+
+struct FitPress: ButtonStyle {
+  @Environment(\.accessibilityReduceMotion) private var reduced
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .scaleEffect(!reduced && configuration.isPressed ? 0.967 : 1)
+      .brightness(configuration.isPressed ? 0.055 : 0)
+      .animation(reduced ? nil : .spring(duration: 0.30, bounce: 0.29), value: configuration.isPressed)
+  }
+}
+
+struct FitPrimary: ButtonStyle {
+  @Environment(\.accessibilityReduceMotion) private var reduced
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label.primaryAction()
+      .scaleEffect(!reduced && configuration.isPressed ? 0.97 : 1)
+      .animation(reduced ? nil : .spring(duration: 0.28, bounce: 0.24), value: configuration.isPressed)
+  }
+}
+
+struct FitButton: ButtonStyle {
+  @Environment(\.isEnabled) private var enabled
+  @Environment(\.accessibilityReduceMotion) private var reduced
+  var selected = false
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label.font(.subheadline.weight(.semibold))
+      .foregroundStyle(configuration.role == .destructive ? Color.red : selected ? .white : midnight)
+      .padding(.horizontal, 14).frame(minHeight: 44)
+      .lens(24, tint: selected ? midnight : .white.opacity(0.53), interactive: true)
+      .opacity(enabled ? 1 : 0.52)
+      .scaleEffect(!reduced && configuration.isPressed ? 0.957 : 1)
+      .animation(reduced ? nil : .spring(duration: 0.32, bounce: 0.27), value: configuration.isPressed)
+  }
+}
+
+struct FitField: TextFieldStyle {
+  func _body(configuration: TextField<Self._Label>) -> some View {
+    configuration.textFieldStyle(.plain).padding(.horizontal, 14).padding(.vertical, 11)
+      .frame(minHeight: 48).lens(19, tint: .white.opacity(0.37))
+  }
+}
+
+extension View {
+  func lens(_ radius: CGFloat, tint: Color? = nil, interactive: Bool = false) -> some View {
+    modifier(Lens(radius: radius, tint: tint, interactive: interactive))
+  }
+  func glassPanel() -> some View { lens(26) }
   func panel() -> some View {
-    self.padding(17).frame(maxWidth: .infinity, alignment: .leading)
-      .glassPanel()
+    padding(17).frame(maxWidth: .infinity, alignment: .leading).glassPanel()
   }
   func primaryAction() -> some View {
-    self.font(.headline).foregroundStyle(.white).frame(maxWidth: .infinity).padding(.vertical, 16)
-      .background(midnight, in: Capsule())
+    font(.headline).foregroundStyle(.white).frame(maxWidth: .infinity).padding(.vertical, 16)
+      .lens(28, tint: midnight, interactive: true).contentShape(Capsule())
   }
 }
 struct Page<Content: View>: View {
   @ViewBuilder let content: () -> Content
+  @Environment(\.accessibilityReduceMotion) private var reduced
   var body: some View {
     ZStack {
       LinearGradient(
@@ -111,8 +174,13 @@ struct Page<Content: View>: View {
           Color(white: 0.98),
         ], startPoint: .topLeading, endPoint: .bottomTrailing
       ).ignoresSafeArea()
+      RadialGradient(colors: [ember.opacity(0.18), .clear], center: .topLeading,
+        startRadius: 12, endRadius: 335).ignoresSafeArea().allowsHitTesting(false)
       ScrollView {
-        LazyVStack(alignment: .leading, spacing: 16, content: content).padding(.horizontal, 16)
+        LazyVStack(alignment: .leading, spacing: 16, content: content)
+          .scrollTransition(.interactive, axis: .vertical) { [reduced] view, phase in
+            view.scaleEffect(reduced || phase.isIdentity ? 1 : 0.986)
+          }.padding(.horizontal, 16)
           .padding(.vertical, 12)
       }.scrollDismissesKeyboard(.interactively)
     }
@@ -124,7 +192,7 @@ struct FitzenApp: App {
   @StateObject var account = Account()
   var body: some Scene {
     WindowGroup {
-      RootView(account: account).id(account.owner).defaultAppStorage(
+      RootView(account: account).buttonStyle(FitPress()).id(account.owner).defaultAppStorage(
         account.signed
           ? (UserDefaults(suiteName: "fitzen." + account.owner) ?? .standard) : .standard)
     }
@@ -156,7 +224,7 @@ struct RootView: View {
         Page {
           Text("Reports").font(.largeTitle.bold())
           Week()
-          Button("Start assessment") { tab = 1 }.primaryAction()
+          Button("Start assessment") { tab = 1 }.buttonStyle(FitPrimary())
           if !account.remote.isEmpty {
             Text("From your account").font(.headline)
             ForEach(account.remote) { item in
@@ -192,7 +260,7 @@ struct RootView: View {
             Text(
               "\(manual.count) manual sets  ·  \(Set(manual.map(\.title)).count) movements  ·  \(manual.filter{$0.unit=="reps"}.reduce(0){$0+Int($1.amount)}) reps"
             ).panel()
-            Button("Log a workout") { tab = 1 }.primaryAction()
+            Button("Log a workout") { tab = 1 }.buttonStyle(FitPrimary())
           }
           ForEach(workouts) { EntryView(record: $0) }
         }.tabItem { Label("Reports", systemImage: "chart.bar.fill") }.tag(2)
@@ -202,7 +270,7 @@ struct RootView: View {
           AccountPanel()
           VStack(alignment: .leading) {
             Text("Display name").bold()
-            TextField("Athlete", text: $name).textFieldStyle(.roundedBorder)
+            TextField("Athlete", text: $name).textFieldStyle(FitField())
             Stepper("Sleep goal   " + goal.formatted() + " h", value: $goal, in: 1...24, step: 0.5)
           }.panel()
           Label("Offline on this iPhone", systemImage: "lock.shield").bold()

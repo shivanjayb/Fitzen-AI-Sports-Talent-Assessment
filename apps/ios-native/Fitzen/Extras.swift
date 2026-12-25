@@ -192,13 +192,13 @@ struct CheckIn: View {
           } label: {
             Text(names[i]).font(.caption.bold()).minimumScaleFactor(0.7).frame(
               maxWidth: .infinity, minHeight: 44
-            ).background(mood == i + 1 ? midnight : .white.opacity(0.55), in: Capsule())
+            ).lens(22, tint: mood == i + 1 ? midnight : .white.opacity(0.55), interactive: true)
               .foregroundStyle(mood == i + 1 ? Color.white : midnight)
           }
         }
       }
       if mood > 0 {
-        TextField("Notes (optional)", text: $note, axis: .vertical).textFieldStyle(.roundedBorder)
+        TextField("Notes (optional)", text: $note, axis: .vertical).textFieldStyle(FitField())
           .onChange(of: note) { _, n in note = String(n.prefix(350)) }
         Button("Save check-in") {
           if data.save(
@@ -209,7 +209,7 @@ struct CheckIn: View {
             mood = 0
             note = ""
           }
-        }.primaryAction()
+        }.buttonStyle(FitPrimary())
       }
     }.panel()
   }
@@ -303,10 +303,10 @@ struct FeaturedMoves: View {
                   selected = move
                 } label: {
                   Label("View exercise", systemImage: "play.fill").bold().padding(12)
-                    .foregroundStyle(midnight).background(.white, in: Capsule())
+                    .foregroundStyle(midnight).lens(24, tint: .white.opacity(0.85), interactive: true)
                 }
                 Spacer()
-                Button("\(i+1) / 3  ›") { withAnimation(.snappy) { page = (i + 1) % 3 } }.padding(
+                Button("\(i+1) / 3  ›") { withAnimation(.snappy) { page = (i + 1) % 3 } }.buttonStyle(FitButton()).padding(
                   12)
               }
             }.foregroundStyle(.white).padding(18)

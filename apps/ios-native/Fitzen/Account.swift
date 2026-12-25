@@ -274,7 +274,7 @@ struct AccountPanel: View {
         Text(
           "Signed-in sets and supported health readings sync privately. Guest records stay on this phone."
         ).font(.subheadline)
-        Button("Continue with Google") { account.google() }.primaryAction()
+        Button("Continue with Google") { account.google() }.buttonStyle(FitPrimary())
         TextField("Email", text: $email).textInputAutocapitalization(.never).keyboardType(
           .emailAddress
         ).textContentType(.emailAddress)
@@ -291,16 +291,16 @@ struct AccountPanel: View {
                   ])
                 password = ""
               }
-            }
-          }.buttonStyle(.bordered).disabled(email.isEmpty || password.count < 8)
+            }.buttonStyle(FitButton())
+          }.disabled(email.isEmpty || password.count < 8)
         }
       } else {
         Text(account.session.str("email")).bold()
         DisclosureGroup("Coach messages") { CoachPanel(item: nil) }
         HStack {
-          Button("Sync now") { account.sync(journal) }
+          Button("Sync now") { account.sync(journal) }.buttonStyle(FitButton())
           Spacer()
-          Button("Sign out") { account.signOut() }
+          Button("Sign out") { account.signOut() }.buttonStyle(FitButton())
         }
         if account.profile.isEmpty {
           Text("Leaderboard profile").font(.headline)
@@ -318,7 +318,7 @@ struct AccountPanel: View {
               account.profile = ["display_name": name, "public_boards": publish]
               account.message = "Profile saved. Tap Sync now to submit eligible results."
             }
-          }.disabled(
+          }.buttonStyle(FitButton()).disabled(
             name.isEmpty
               || !(1920...Calendar.current.component(.year, from: Date())).contains(Int(year) ?? 0))
         } else {
@@ -345,7 +345,7 @@ struct AccountPanel: View {
                 ?? []
               account.boardTitle = journal.moves.first { $0.id == exercise }?.name ?? ""
             }
-          }
+          }.buttonStyle(FitButton())
           Text(account.boardTitle).bold()
           if !account.boardTitle.isEmpty && account.ranks.isEmpty {
             Text("No eligible scores yet.")
@@ -362,7 +362,7 @@ struct AccountPanel: View {
       }
       if account.busy { ProgressView() }
       if !account.message.isEmpty { Text(account.message).font(.caption) }
-    }.textFieldStyle(.roundedBorder).disabled(account.busy).panel()
+    }.textFieldStyle(FitField()).disabled(account.busy).panel()
   }
 }
 
@@ -408,7 +408,7 @@ struct CoachPanel: View {
         HStack {
           Text("Coaching").font(.title2.bold())
           Spacer()
-          Button("Refresh") { refresh() }
+          Button("Refresh") { refresh() }.buttonStyle(FitButton())
         }
         if let item {
           if coaches.isEmpty && loaded { Text("No coaches available yet.") }
@@ -430,7 +430,7 @@ struct CoachPanel: View {
               Button("Ask about " + item.name) {
                 coach = c
                 confirm = true
-              }
+              }.buttonStyle(FitButton())
             }.panel()
           }
         }
@@ -443,7 +443,7 @@ struct CoachPanel: View {
             draft = ""
             selected = c
             account.run { try await loadMessages() }
-          }
+          }.buttonStyle(FitButton())
         }
         if !thread.isEmpty {
           Text(selected.str("other_name")).bold()
@@ -454,7 +454,7 @@ struct CoachPanel: View {
               in: .rect(cornerRadius: 14))
           }
           if selected.str("status") == "accepted" {
-            TextField("Your message", text: $draft, axis: .vertical).textFieldStyle(.roundedBorder)
+            TextField("Your message", text: $draft, axis: .vertical).textFieldStyle(FitField())
             Button("Send") {
               account.run {
                 _ = try await account.request(
@@ -462,7 +462,7 @@ struct CoachPanel: View {
                 draft = ""
                 try await loadMessages()
               }
-            }.disabled(
+            }.buttonStyle(FitButton()).disabled(
               draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draft.count > 2000)
           } else if selected.str("status") == "pending" && !selected.flag("started_by_me") {
             Text("Accepting enables chat and shares the athlete’s synced reports with the coach.")
@@ -478,7 +478,7 @@ struct CoachPanel: View {
                       try await account.request("/rest/v1/rpc/my_connections", JSON()) as? [JSON]
                       ?? []
                   }
-                }
+                }.buttonStyle(FitButton())
               }
             }
           }

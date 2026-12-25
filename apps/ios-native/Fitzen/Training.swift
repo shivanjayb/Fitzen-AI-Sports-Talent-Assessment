@@ -25,6 +25,8 @@ private struct StripWidth: PreferenceKey {
   static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 struct Week: View {
+  @Namespace private var selection
+  @Environment(\.accessibilityReduceMotion) private var reduced
   @State private var width: CGFloat = 0
   @EnvironmentObject var data: Journal
   @State var day = 6
@@ -58,11 +60,16 @@ struct Week: View {
               Text(days[i], format: .dateTime.day()).font(.subheadline.bold())
               Circle().fill(counts[i] > 0 ? ember : .gray.opacity(0.48)).frame(width: 4, height: 4)
             }.padding(.vertical, 6).frame(maxWidth: .infinity)
-              .foregroundStyle(i == day ? midnight : .white).background(
-                i == day ? Color.white : .clear, in: .rect(cornerRadius: 14))
+              .foregroundStyle(i == day ? midnight : .white).background {
+                if i == day {
+                  RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(.white.opacity(0.94))
+                    .matchedGeometryEffect(id: "activity", in: selection)
+                }
+              }.contentShape(Rectangle())
           }
         }
-      }.padding(4).background(.ultraThinMaterial, in: .rect(cornerRadius: 18)).environment(
+      }.padding(4).lens(18, tint: midnight.opacity(0.48)).environment(
         \.colorScheme, .dark
       )
       .background {
@@ -75,9 +82,9 @@ struct Week: View {
           guard width > 0, abs(v.translation.width) > abs(v.translation.height) else { return }
           day = min(6, max(0, Int(v.location.x / width * 7)))
         })
-    }.animation(.spring(duration: 0.32), value: day).padding(14).foregroundStyle(.white)
+    }.animation(reduced ? nil : .spring(duration: 0.32), value: day).padding(14).foregroundStyle(.white)
       .background {
-        Artwork("run.webp").scaleEffect(1.08).offset(x: CGFloat(day - 3) * 3)
+        Artwork("run.webp").scaleEffect(1.08).offset(x: reduced ? 0 : CGFloat(day - 3) * 3)
           .overlay(
             LinearGradient(
               colors: [midnight.opacity(0.86), .clear], startPoint: .leading, endPoint: .trailing))
@@ -105,15 +112,15 @@ struct Home: View {
         Button {
           tab = 1
         } label: {
-          Image(systemName: "magnifyingglass").frame(width: 44, height: 44).background(
-            .white.opacity(0.75), in: Circle())
+          Image(systemName: "magnifyingglass").frame(width: 44, height: 44)
+            .lens(22, interactive: true).accessibilityLabel("Search exercises")
         }
         Button {
           tab = 4
         } label: {
           Text(String(name.first ?? "A").uppercased()).bold().foregroundStyle(.white).frame(
             width: 44, height: 44
-          ).background(midnight, in: Circle())
+          ).lens(22, tint: midnight, interactive: true).accessibilityLabel("Profile")
         }
       }
       VStack(alignment: .leading) {
@@ -126,7 +133,7 @@ struct Home: View {
       HStack {
         Text("Quick start").font(.title2.bold())
         Spacer()
-        Button("All exercises ↗") { tab = 1 }.font(.subheadline.bold())
+        Button("All exercises ↗") { tab = 1 }.buttonStyle(FitButton()).font(.subheadline.bold())
       }
       ScrollView(.horizontal) {
         LazyHStack(spacing: 12) {
@@ -162,7 +169,7 @@ struct Home: View {
       HStack {
         Text("Your signals").font(.title2.bold())
         Spacer()
-        Button("All vitals ↗") { tab = 3 }
+        Button("All vitals ↗") { tab = 3 }.buttonStyle(FitButton())
       }
       SignalGrid(selection: $metric)
       FeaturedMoves(selected: $selected)
@@ -209,7 +216,7 @@ struct Pass: View {
       VStack(alignment: .leading) {
         HStack {
           Text(info ? "Setup" : move.category.capitalized).font(.caption.bold()).padding(9)
-            .background(.white.opacity(0.8), in: Capsule())
+            .lens(18, tint: .white.opacity(0.72))
           Spacer()
           Button {
             withAnimation(.spring(duration: 0.48)) { info.toggle() }
@@ -264,15 +271,13 @@ struct Library: View {
   var body: some View {
     Page {
       Text("Train").font(.largeTitle.bold())
-      TextField("Search \(data.moves.count) exercises", text: $query).panel()
+      TextField("Search \(data.moves.count) exercises", text: $query).textFieldStyle(FitField())
       ScrollView(.horizontal) {
         HStack {
           ForEach(["All"] + Set(data.moves.map(\.category)).sorted(), id: \.self) { g in
-            Button(g.capitalized) { withAnimation { group = g } }.font(.subheadline.bold()).padding(
-              12
-            )
-            .foregroundStyle(group == g ? .white : midnight).background(
-              group == g ? midnight : .white.opacity(0.7), in: Capsule())
+            Button(g.capitalized) { withAnimation { group = g } }
+              .buttonStyle(FitButton(selected: group == g))
+              .accessibilityAddTraits(group == g ? .isSelected : [])
           }
         }
       }.scrollIndicators(.hidden)
@@ -293,7 +298,7 @@ struct Library: View {
             }
             Spacer()
             Image(systemName: "arrow.up.right")
-          }.padding(10).background(.white.opacity(0.78), in: .rect(cornerRadius: 23))
+          }.padding(10).lens(23, interactive: true)
         }
       }
     }

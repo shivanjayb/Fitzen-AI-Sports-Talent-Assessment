@@ -128,7 +128,7 @@ struct FormReplay: View {
             playing.toggle()
           } label: {
             Image(systemName: playing ? "pause.fill" : "play.fill").frame(width: 44, height: 44)
-              .background(.white.opacity(0.17), in: Circle())
+              .lens(24, tint: midnight.opacity(0.56), interactive: true)
           }.accessibilityLabel(playing ? "Pause" : "Play")
           Canvas { ctx, size in
             let lo = samples.map(\.angle).min() ?? 0
@@ -207,7 +207,7 @@ struct ReportView: View {
       HStack {
         Text("Session report").font(.headline)
         Spacer()
-        Button("Done", action: close).buttonStyle(.bordered)
+        Button("Done", action: close).buttonStyle(FitButton())
       }
       if !saved {
         Text("Couldn’t save this report. Closing it will discard the results.").foregroundStyle(
@@ -291,8 +291,8 @@ struct ReportView: View {
       if item.assessed { Details(report: r) }
       if item.raw.str("source").isEmpty { WatchReadings(attempt: item) }
       DisclosureGroup("Ask a coach") { CoachPanel(item: item) }.panel()
-      Button("Ask AI · Coming soon") {}.disabled(true).primaryAction().opacity(0.6)
-      Button("Try again", action: retry).primaryAction()
+      Button("Ask AI · Coming soon") {}.disabled(true).buttonStyle(FitPrimary()).opacity(0.6)
+      Button("Try again", action: retry).buttonStyle(FitPrimary())
     }
   }
 }
