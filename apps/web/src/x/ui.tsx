@@ -40,7 +40,7 @@ const PATHS = {
   flag: 'M5 21V4 M5 4h11l-2 4 2 4H5',
 } as const;
 export type IconName = keyof typeof PATHS;
-export const Icon = ({ name, size }: { name: IconName; size?: number }) => (
+export const Icon = ({ name, size = 20 }: { name: IconName; size?: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <path d={PATHS[name]} />
   </svg>

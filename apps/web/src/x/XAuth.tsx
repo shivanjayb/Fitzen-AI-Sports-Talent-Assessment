@@ -97,7 +97,7 @@ export default function XAuth() {
             {error && <p className="x-auth-error" role="alert">{error}</p>}
             {notice && <p className="x-auth-notice" role="status">{notice}</p>}
             {resend && email.trim() && <Action type="button" className="x-text-button x-auth-resend" onClick={resendConfirmation} disabled={busy}>Resend confirmation email</Action>}
-            <GlassButton type="submit" variant="tinted-filled" tint="#b93d0b" disabled={busy}>{busy ? 'Please wait…' : create ? 'Create account' : 'Sign in'}<Icon name="arrow" /></GlassButton>
+            <GlassButton type="submit" variant="filled" tint="#b93d0b" disabled={busy}>{busy ? 'Please wait…' : create ? 'Create account' : 'Sign in'}<Icon name="arrow" /></GlassButton>
           </form>}
         <div className="x-auth-links">
           <Action className="x-text-button" onClick={() => { setCreate(!create); setError(null); setNotice(''); setResend(false); }}>{create ? 'I already have an account' : 'Create an account'}</Action>

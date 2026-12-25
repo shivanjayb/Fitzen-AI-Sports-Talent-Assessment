@@ -8,6 +8,7 @@ import '@zakisheriff/liquid-glass/styles.css';
 import './x/Appearance';
 import './x/liquid.css';
 import './x/refinements.css';
+import './x/surfaces.css';
 import { isLowEndDevice } from './pose/poseSource';
 import { languageReady } from './app/language';
 

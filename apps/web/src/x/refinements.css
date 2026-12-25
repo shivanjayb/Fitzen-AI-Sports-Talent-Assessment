@@ -138,6 +138,8 @@ html[data-theme=dark] .x .x-reports .x-reports-grid > :nth-child(3) {background:
   .x .fit-sections .fit-action {grid-column:span 3;padding-inline:2px}
   .x .fit-sections .fit-action:nth-child(n+5) {grid-column:span 4}
   .x .fit-sections .fit-action svg {display:none}
+}
+@media(max-width:1180px) {
   .fit-session-mode {display:grid;grid-template-columns:minmax(0,1fr)}
   .x .fit-session-mode .lg-track {width:100%;--lg-item-h:36px}
   .x .x-train-hero {grid-template-columns:minmax(0,1fr)}

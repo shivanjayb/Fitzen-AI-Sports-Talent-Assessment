@@ -107,16 +107,16 @@ export default function XShell() {
             <Action className="x-text-button" style={{ fontSize: 12 }} onClick={() => { setSampleMode(false); toast('Sample data hidden. Your own records are shown.'); }}>Exit</Action>
           </span>}
           <form className="fit-ask" role="search" onSubmit={(e) => { e.preventDefault(); openAssistant({ kind: 'help' }, ask.trim() || undefined); setAsk(''); }}>
-            <GlassInput type="search" onClear={() => setAsk('')} value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask Fitzen about any metric…" aria-label="Ask Fitzen about your training and health" autoComplete="off" maxLength={4000} />
+            <GlassInput type="search" onClear={() => setAsk('')} value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask Fitzen…" aria-label="Ask Fitzen about your training and health" autoComplete="off" maxLength={4000} />
           </form>
           <Appearance />
-          <GlassButton size="sm" icon={<Icon name="refresh" />} aria-label="Refresh data" title={`Records updated ${updated}`} disabled={syncing} onClick={refresh} />
+          <GlassButton size="md" icon={<Icon name="refresh" />} aria-label="Refresh data" title={`Records updated ${updated}`} disabled={syncing} onClick={refresh} />
           <span className="sr-only" role="status">{syncing ? 'Updating your data…' : `Records updated ${updated}`}</span>
           <details ref={menu} className="x-menu">
             <summary className="x-icon-btn" aria-label={requests > 0 ? `Account menu, ${requests} new requests` : 'Account menu'} style={{ position: 'relative' }}><Icon name="menu" />{requests > 0 && <span className="fz-dot" style={{ position: 'absolute', top: -4, right: -4 }} aria-hidden>{requests}</span>}</summary>
             <div className="x-popover">
               <div className="who"><span className="x-avatar">{name[0]!.toUpperCase()}</span><span style={{ minWidth: 0 }}><b>{name}</b><small>{identity.user?.email ?? 'Saved on this device'}</small></span></div>
-              <Link to="/profile"><Icon name="user" />Profile</Link>
+              <Link to="/profile"><Icon name="user" />Profile &amp; settings</Link>
               <Link to="/compete"><Icon name="trophy" />Leaderboards &amp; friends</Link>
               <Link to="/messages"><Icon name="people" />Messages{requests > 0 && <span className="fz-dot" aria-label={`${requests} new requests`}>{requests}</span>}</Link>
               <Link to="/coach"><Icon name="flag" />Coach portal</Link>

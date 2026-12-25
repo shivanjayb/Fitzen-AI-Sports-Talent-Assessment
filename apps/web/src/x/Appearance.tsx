@@ -1,5 +1,5 @@
 import { applyTheme as setDocumentTheme } from '../app/theme';
-import { GlassMenu, GlassSegmented } from '@zakisheriff/liquid-glass';
+import { GlassMenu, GlassSegmented, GlassSwitch } from '@zakisheriff/liquid-glass';
 import { useState } from 'react';
 
 const system = window.matchMedia('(prefers-color-scheme: dark)');
@@ -29,31 +29,48 @@ export function Appearance() {
 
 const glassLevels = ['Low', 'Balanced', 'Clear'];
 const glassKey = 'fitzen.glassTransparency';
+const enabledKey = 'fitzen.glassEnabled';
 let level = 0;
-try { level = Math.max(0, glassLevels.indexOf(localStorage.getItem(glassKey) ?? '')); } catch { /* device storage unavailable */ }
+let enabled = false;
+try {
+  enabled = localStorage.getItem(enabledKey) === 'true';
+  level = Math.max(0, glassLevels.indexOf(localStorage.getItem(glassKey) ?? ''));
+} catch { /* Stay solid when device storage is unavailable. */ }
 
-function applyGlass(index: number) {
-  level = index;
-  document.documentElement.dataset.glass = glassLevels[index]!.toLowerCase();
+function applyGlass() {
+  document.documentElement.dataset.glass = enabled ? glassLevels[level]!.toLowerCase() : 'off';
 }
-applyGlass(level);
+applyGlass();
 
 export function GlassSettings() {
+  const [active, setActive] = useState(enabled);
   const [selected, setSelected] = useState(level);
   return <div className="x-account-row fit-glass-setting">
-    <div className="x-account-copy">
-      <h3>Liquid Glass transparency</h3>
-      <p aria-live="polite">{[
-        'More solid surfaces for easier reading.',
-        'A soft tint with some background colour.',
-        'More background shows through the glass.',
-      ][selected]}</p>
-    </div>
-    <GlassSegmented aria-label="Liquid Glass transparency" size="sm" options={glassLevels}
-      value={selected} onChange={index => {
-        applyGlass(index);
-        setSelected(index);
-        try { localStorage.setItem(glassKey, glassLevels[index]!); } catch { /* session only */ }
+    <div className="fit-glass-title">
+      <h3>Liquid Glass</h3>
+      <GlassSwitch aria-label="Liquid Glass" checked={active} onChange={value => {
+        enabled = value;
+        setActive(value);
+        applyGlass();
+        try { localStorage.setItem(enabledKey, String(value)); } catch { /* session only */ }
       }} />
+    </div>
+    {active && <>
+      <div className="x-account-copy">
+        <h3>Transparency</h3>
+        <p aria-live="polite">{[
+          'More solid surfaces for easier reading.',
+          'A soft tint with some background colour.',
+          'More background shows through the glass.',
+        ][selected]}</p>
+      </div>
+      <GlassSegmented aria-label="Liquid Glass transparency" size="sm" options={glassLevels}
+        value={selected} onChange={index => {
+          level = index;
+          setSelected(index);
+          applyGlass();
+          try { localStorage.setItem(glassKey, glassLevels[index]!); } catch { /* session only */ }
+        }} />
+    </>}
   </div>;
 }

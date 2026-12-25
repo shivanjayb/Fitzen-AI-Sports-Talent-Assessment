@@ -1,0 +1,156 @@
+/* Solid is the initial material. Use the same component geometry for both modes. */
+html[data-glass=off][data-theme],html[data-glass=off] [data-theme] {
+  --fit-control-alpha:1; --fit-card-alpha:1; --fit-bar-alpha:1;
+  --fit-control-rgb:238 240 244; --fit-panel-rgb:255 255 255;
+  --solid-base:#f5f5f7; --solid-active:#ffe2d1;
+  --lg-shadow:0 0 transparent; --lg-edge:transparent; --lg-rim:none;
+  --lg-glow:transparent; --x-glass-edge:0 0 transparent;
+  --lg-menu-fill:var(--lg-panel-fill);
+}
+html[data-glass=off][data-theme=dark],html[data-glass=off] [data-theme=dark] {
+  --fit-control-rgb:52 59 72; --fit-panel-rgb:33 38 49;
+  --solid-base:#11141b; --solid-active:#63371f;
+}
+html[data-glass=off] *,
+html[data-glass=off] *::before, html[data-glass=off] *::after {
+  -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+}
+html[data-glass=off] .lg-glass::before,html[data-glass=off] .lg-glass::after,
+html[data-glass=off] :is(.lg-track__canvas,.lg-track__lens,.lg-mirror) {display:none}
+html[data-glass=off] .lg-track__item {color:var(--lg-fg);-webkit-text-fill-color:currentColor}
+html[data-glass=off] .lg-track__item[aria-selected=true] {color:var(--lg-track-active,var(--lg-accent))}
+html[data-glass=off] .lg-track__select {background:var(--solid-active);opacity:1}
+html[data-glass=off] .lg-button--tinted-filled {--lg-glass-fill:var(--solid-active)}
+html[data-glass=off] .lg-glass {box-shadow:none}
+/* Glass hosts normally paint their fill on the same pseudo-element as the lens. */
+html[data-glass=off] .lg-glass.lg-glass--host {background-color:var(--lg-glass-fill,var(--lg-panel-fill))}
+html[data-glass=off] .x .x-card > .fit-pane {background:var(--lg-panel-fill)}
+html[data-glass=off] .x .x-reports-grid > :is(:nth-child(2),:nth-child(3)) > .fit-pane {background:none}
+html[data-glass=off] .lg-track::before {box-shadow:none!important}
+html[data-glass=off] .x .x-frame {
+  --x-glass:linear-gradient(var(--lg-panel-fill),var(--lg-panel-fill));
+  --x-glass-edge:0 0 transparent;
+  background:var(--solid-base)
+}
+html[data-glass=off] .x .x-frame .x-topbar,html[data-glass=off] .x .training-week {
+  background:var(--lg-panel-fill);box-shadow:none
+}
+html[data-glass=off] .x .x-frame :is(.x-nav,.x-topbar .x-icon-btn) {background:var(--lg-fill);box-shadow:none}
+html[data-glass=off] .x .x-frame .x-card {box-shadow:none}
+html[data-glass=off] .x .x-frame .x-home-panel {background:#1c2736;box-shadow:none}
+html[data-glass=off] .x .x-frame .x-account-view .x-glass-panel {background:#522918;box-shadow:none}
+html[data-glass=off] .x :is(.spot-copy>span,.spot-controls) {background:#192536;border-color:transparent}
+html[data-glass=off] .x .spot-copy .fit-action {--lg-glass-fill:white;color:#192536}
+html[data-glass=off] .x .spot-controls .fit-action {--lg-glass-fill:#192536;color:white}
+html[data-glass=off] .x .day-picker button:not([aria-pressed=true]) {background:var(--lg-fill)}
+html[data-glass=off] .x .x-frame .day-picker button[aria-pressed=true] {background:var(--solid-active);color:var(--fit-selected)}
+html[data-glass=off] .x .x-frame .day-picker button[aria-pressed=true] b {color:inherit}
+html[data-glass=off] .x .x-frame .x-popover {background:var(--lg-panel-fill)}
+html[data-glass=off] .x .x-frame .x-home-steps a {background:var(--lg-fill);box-shadow:none}
+html[data-glass=off] .x.pf {background:var(--solid-base)}
+html[data-glass=off] .pf header nav {background:var(--lg-panel-fill)}
+html[data-glass=off] .x .x-frame .fit-glass-nav .lg-track__glass {background:var(--lg-panel-fill)}
+html[data-glass=off] .x .x-frame .fit-glass-nav .lg-track {--lg-tab-selection:var(--solid-active)}
+
+
+/* Common sizing for the toolbar, settings, and paired icon / label actions. */
+.x .fit-glass-title {flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.x .fit-glass-title h3 {font-size:15px;font-weight:600}
+.x .fit-glass-title .lg-switch {--lg-switch-on:#b84212;flex:none}
+.x .x-frame .x-topbar {--tool:44px;align-items:center}
+.x .x-frame .x-topbar-end {align-items:center;gap:8px}
+.x .x-frame .x-topbar-end .x-demo-pill {height:auto;min-height:40px;padding:3px 3px 3px 12px;gap:6px}
+.x .x-frame .x-topbar-end .x-demo-pill .fit-action {min-height:32px;padding:5px 12px}
+.x .x-frame .x-topbar-end :is(.lg-button[data-icon-only],.x-menu summary) {
+  width:var(--tool);min-width:var(--tool);height:var(--tool);flex:none;display:grid;place-items:center;padding:0
+}
+.x .x-frame .x-topbar-end :is(.lg-button__icon,.lg-input__icon,.x-menu summary svg,.lg-button__icon svg) {
+  width:20px;height:20px;display:grid;place-items:center
+}
+.x .x-frame .x-topbar-end .fit-ask .lg-input__field {height:var(--tool)}
+.x .x-frame .x-topbar-end .x-menu {display:flex;align-items:center}
+.x .x-frame .x-popover {top:calc(100% + 10px);width:min(264px,calc(100vw - 32px));max-height:calc(100dvh - 92px);overflow-y:auto}
+.x .x-frame .x-popover :is(a,button) {height:auto;min-height:44px;justify-content:flex-start}
+.x .x-frame .x-popover svg,.x .x-frame .x-nav svg {width:18px;height:18px;flex:none}
+.x .x-frame .x-nav a {justify-content:center;align-items:center}
+.x .x-frame .fit-action .lg-button__label {display:inline-flex;align-items:center;gap:7px}
+.x .x-frame .fit-action svg,.pf .fit-action svg {flex-shrink:0}
+.x .x-frame .x-card-head {min-width:0;align-items:center}
+.x .x-frame .x-card-head :is(.x-marker,.fit-action[data-icon-only]) {flex-shrink:0}
+.x .x-frame .x-card-head :is(h2,h3) {overflow-wrap:anywhere}
+.x .x-frame .spot-copy .fit-action {margin-top:18px}
+.x .x-frame .spot-controls {align-items:center;gap:2px;padding:4px}
+.x .x-frame .spot-controls .fit-action {height:36px;min-height:36px;width:36px;min-width:36px}
+.x .x-frame .spot-controls span {white-space:nowrap}
+.x .x-frame .x-home-start .x-home-steps {margin-bottom:12px}
+.x .x-frame .x-home-steps a {height:auto;min-height:36px;padding-block:5px}
+.x .x-frame .x-home-grid .x-home-start {padding:20px}
+@media(min-width:1100px) {
+  .x .x-frame .x-home-grid .x-home-tile > .x-card-head {min-height:44px}
+  .x .x-frame .x-home-grid .x-home-tile > .x-card-head h2 {flex:1 1 auto}
+  .x .x-frame .x-home-grid .x-home-tile > .x-card-head .x-spacer {display:none}
+}
+.x .x-frame .x-home-grid .x-home-empty {justify-content:space-between}
+.x .x-frame .x-home-grid .x-home-empty .fit-action {max-width:100%;margin-top:auto}
+.x .x-frame .x-home-grid .x-home-panel {position:relative;inset:auto;margin:auto 14px 14px}
+.x .x-frame .x-home-grid .x-home-month {padding:144px 0 0}
+@media(max-width:1240px) {
+  .x .x-frame .fit-ask:not(:focus-within) {min-width:var(--tool);flex:0 0 var(--tool)}
+  .x .x-frame .fit-ask:not(:focus-within) .lg-input__field {padding:0;gap:0;justify-content:center}
+  .x .x-frame .fit-ask:not(:focus-within) input {position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+  .x .x-frame .fit-ask:focus-within .lg-input__field {--lg-glass-fill:var(--x-surface)}
+}
+@media(max-width:1020px) {
+  .x .x-frame .x-topbar-end {gap:6px}
+  .x .x-frame .x-nav a {font-size:13px;padding-inline:12px}
+  .x .x-frame .x-topbar:has(.x-demo-pill) {margin-bottom:54px}
+  .x .x-frame .x-topbar-end .x-demo-pill {position:absolute;top:100%;right:var(--gutter)}
+}
+@media(max-width:760px) {
+  .x .x-frame .x-topbar {gap:10px}
+  .x .x-frame .x-topbar .x-brand {flex:none}
+  .x .x-frame .x-topbar .x-logo {width:26px;height:26px}
+  .x .x-frame .x-topbar-end {gap:6px}
+  .x .x-frame .x-topbar .x-brand-name {font-size:21px}
+  .x .x-frame .x-home-grid .x-home-tile .x-home-empty .fit-action {padding-inline:8px}
+  .x .x-frame .spot-copy .fit-action {margin-top:12px}
+  .x .x-frame .spot-controls .fit-action {min-width:30px;width:30px;height:34px;min-height:34px}
+  .x .x-frame .spot-controls {right:12px;bottom:14px}
+  .x .x-frame .x-home-grid .x-home-start {padding:18px}
+  .x .x-frame .x-home-grid .x-home-month {grid-column:1/-1}
+}
+@media(max-width:374px) {
+  .x .x-frame .x-topbar-end {gap:4px}
+  .x .x-frame .spotlight {padding-bottom:68px}
+  .x .x-frame .spot-controls {left:var(--inset,16px);right:auto}
+  .x .x-frame .x-home-grid {grid-template-columns:minmax(0,1fr)}
+}
+
+/* Fixed-size icons should not determine the size of a text control. */
+.x .x-frame .x-card-head .fit-action[data-icon-only] {padding:0;align-self:center}
+.x .x-frame .x-card-head .fit-action[data-icon-only] .lg-button__icon {display:grid;place-items:center}
+.x .x-frame .x-account-view .fit-action {align-self:flex-start}
+.x .x-frame .x-popover a {line-height:1.35}
+.x .x-frame .x-popover a.x-signout {color:var(--fit-selected)}
+.x .x-frame .x-source-head .x-soon-tag {max-width:100%;white-space:normal}
+.x .x-frame .x-train-hero > .x-card {animation:none}
+.x .x-frame .x-train-hero .x-train-actions {align-items:center}
+.x .x-frame .x-train-hero .x-train-glyph {display:grid;place-items:center}
+.x .x-frame .x-train-hero .x-train-select {min-height:40px}
+.x .x-frame .x-train-hero .fit-action {min-height:40px}
+.x .x-frame .history-toolbar select {min-width:0;max-width:100%;color:var(--x-ink);background:var(--x-well)}
+.x .x-frame .history-toolbar label {min-width:0}
+.pf header .pf-actions {align-items:center}
+.pf header .pf-actions .fit-action {min-height:44px}
+.pf .fit-action .lg-button__label {display:inline-flex;align-items:center;gap:7px}
+@media(max-width:520px) {
+  .x .x-frame .history-toolbar {display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+  .x .x-frame .history-toolbar select {width:100%}
+  .pf header .pf-actions .fit-action {min-height:40px}
+}
+@media(min-width:761px) and (max-width:1180px) {
+  .x .fit-session-mode {max-width:400px}
+  .x .x-frame .x-train .x-train-hero > .x-card {padding:22px 24px}
+  .x .x-frame .x-train .x-train-lead {max-width:68ch}
+  .x .x-frame .x-train-upload .x-train-actions {max-width:520px}
+}
