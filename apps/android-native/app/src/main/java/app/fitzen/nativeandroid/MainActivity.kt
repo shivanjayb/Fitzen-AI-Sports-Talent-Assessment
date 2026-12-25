@@ -86,7 +86,7 @@ fun Panel(color:Color=white, content:@Composable ColumnScope.()->Unit) {
     val style=when(color) {
         white -> Modifier.glass()
         ink -> Modifier.glass(true)
-        else -> Modifier.background(color.copy(.87f),rounded).border(1.dp,white.copy(.7f),rounded)
+        else -> Modifier.glass(tint=color)
     }
     Column(Modifier.fillMaxWidth().then(style).padding(19.dp),
         verticalArrangement=Arrangement.spacedBy(11.dp),content=content)
@@ -94,7 +94,7 @@ fun Panel(color:Color=white, content:@Composable ColumnScope.()->Unit) {
 
 @Composable
 fun Action(label:String, click:()->Unit) {
-    Button(onClick=click, colors=ButtonDefaults.buttonColors(containerColor=ink)) {
+    LiquidButton(onClick=click, colors=ButtonDefaults.buttonColors(containerColor=ink)) {
         Label(label,14,white,true)
     }
 }
@@ -181,11 +181,11 @@ fun Fitzen(j:Journal,account:Account,resumeVersion:Int) {
                             Image(painterResource(R.drawable.logo),null,Modifier.size(28.dp))
                             Label(" fitzen",24,bold=true)
                             Spacer(Modifier.weight(1f))
-                            IconButton({page=1;scope.launch { states[1].scrollToItem(0) }},Modifier.background(white,CircleShape)) {
+                            LiquidIconButton({page=1;scope.launch { states[1].scrollToItem(0) }},Modifier.background(white,CircleShape)) {
                                 Icon(Icons.Default.Search,"Find a movement")
                             }
                             Spacer(Modifier.width(8.dp))
-                            IconButton({page=4},Modifier.background(ink,CircleShape)) {
+                            LiquidIconButton({page=4},dark=true) {
                                 Label(j.name.take(1).uppercase(),17,white,true)
                             }
                         }

@@ -73,7 +73,7 @@ private fun HealthReadings(j:Journal?,attempt:Assessment?){
     Panel{
         Label(if(j!=null)"Health Connect · Last 24 hours" else "Watch readings during this set",17,bold=true)
         Label("Your watch app must write these readings to Health Connect. Sync delays and gaps are possible.")
-        TextButton({if(permissions.all{ctx.checkSelfPermission(it)==PackageManager.PERMISSION_GRANTED})load() else ask.launch(permissions)}){Text("Read watch data")}
+        LiquidTextButton({if(permissions.all{ctx.checkSelfPermission(it)==PackageManager.PERMISSION_GRANTED})load() else ask.launch(permissions)}){Text("Read watch data")}
         if(queried && heart.isEmpty()&&oxygen==null)Label("No readings available. Check permissions and watch sync.")
         if(heart.size>=3&&attempt!=null)Label("Average %.0f bpm · Peak %.0f bpm · %d samples".format(heart.map{it.second}.average(),heart.maxOf{it.second},heart.size),bold=true)
         listOf("Heart rate" to heart.firstOrNull(),"Oxygen saturation" to oxygen).forEach{(name,sample)->
@@ -81,7 +81,7 @@ private fun HealthReadings(j:Journal?,attempt:Assessment?){
                 val unit=if(name=="Heart rate")"bpm" else "%"
                 Label("%.1f %s · %s".format(value,unit,time.formatDay("d MMM HH:mm")))
                 if(j!=null&&j.entries.none{it.label==name&&it.date==time}){
-                    TextButton({j.log(Entry(name,value,if(unit=="bpm")"heart rate" else "%",time,false))}){
+                    LiquidTextButton({j.log(Entry(name,value,if(unit=="bpm")"heart rate" else "%",time,false))}){
                         Text("Save "+name.lowercase()+if(j.owner.isEmpty())" locally" else " and sync")
                     }
                 }

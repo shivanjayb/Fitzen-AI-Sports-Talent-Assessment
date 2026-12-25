@@ -81,7 +81,7 @@ fun GlassDock(tabs:List<Pair<String,ImageVector>>,page:Int,select:(Int)->Unit) {
     val tail by animateFloatAsState(target,spring(.88f,275f),label="Glass tail")
     val rise by animateFloatAsState(if(finger==null)0f else 1f,spring(.69f,430f),label="Touch")
     BoxWithConstraints(Modifier.fillMaxWidth().shadow(14.dp,CircleShape,spotColor=ink.copy(.28f))
-        .background(Color(0xf6eef0fc),CircleShape).glass(shape=CircleShape).padding(5.dp)
+        .background(Color(0xafeef0fc),CircleShape).glass(shape=CircleShape).padding(5.dp)
         .pointerInput(rtl,tabs.size,page) {
             fun preview(p:Offset) {
                 inside=p.x in 0f..size.width.toFloat() && p.y in -24.dp.toPx()..size.height+24.dp.toPx()
@@ -102,8 +102,7 @@ fun GlassDock(tabs:List<Pair<String,ImageVector>>,page:Int,select:(Int)->Unit) {
                 translationX=slot.toPx()*(lens+stretch*.5f)*(if(rtl)-1 else 1)
                 scaleX=1f+abs(stretch)
                 scaleY=1f+.09f*rise
-            }.background(Brush.linearGradient(listOf(Color(0xff353e50),Color(0xff101420))),CircleShape)
-                .border(1.dp,white.copy(.3f),CircleShape))
+            }.glass(dark=true,shape=CircleShape))
         }
         Row(Modifier.fillMaxWidth()) {
             tabs.forEachIndexed { i,(name,icon) ->

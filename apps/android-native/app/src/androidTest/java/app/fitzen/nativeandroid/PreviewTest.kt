@@ -33,7 +33,7 @@ class PreviewTest {
         val journal=Journal(data)
         ui.setContent {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalContext provides data) {
-                val scope=androidx.compose.runtime.rememberCoroutineScope();Fitzen(journal,androidx.compose.runtime.remember{Account(data,scope)})
+                val scope=androidx.compose.runtime.rememberCoroutineScope();Fitzen(journal,androidx.compose.runtime.remember{Account(data,scope)},resumeVersion=0)
             }
         }
         ui.waitForIdle()
@@ -67,7 +67,7 @@ class PreviewTest {
         j.log(Entry("Bodyweight Squat",8.0,"reps",hour(18),true))
         ui.setContent {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalContext provides data) {
-                val scope=androidx.compose.runtime.rememberCoroutineScope();Fitzen(j,androidx.compose.runtime.remember{Account(data,scope)})
+                val scope=androidx.compose.runtime.rememberCoroutineScope();Fitzen(j,androidx.compose.runtime.remember{Account(data,scope)},resumeVersion=0)
             }
         }
         if(InstrumentationRegistry.getArguments().getString("motionPreview")=="1") recordPreview()

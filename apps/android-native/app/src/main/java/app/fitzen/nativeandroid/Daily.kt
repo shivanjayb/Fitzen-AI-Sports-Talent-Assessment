@@ -33,7 +33,7 @@ fun DailyCheck(history:List<Assessment>,open:(String)->Unit) {
     val arc by animateFloatAsState(done/4f,tween(520),label="Daily tests")
     Column(Modifier.fillMaxWidth().glass().animateContentSize().padding(18.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.clickable {expanded=!expanded},verticalAlignment=Alignment.CenterVertically) {
+        Row(Modifier.liquidClick {expanded=!expanded},verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(54.dp),contentAlignment=Alignment.Center) {
                 Canvas(Modifier.size(46.dp)) {
                     drawCircle(ink.copy(.08f),style=Stroke(5.dp.toPx()))
@@ -51,7 +51,7 @@ fun DailyCheck(history:List<Assessment>,open:(String)->Unit) {
         AnimatedVisibility(expanded) {
             Column {
                 battery.forEachIndexed { i,id ->
-                    Row(Modifier.fillMaxWidth().clickable {open(id)}.padding(vertical=12.dp),
+                    Row(Modifier.fillMaxWidth().liquidClick {open(id)}.padding(vertical=12.dp),
                         verticalAlignment=Alignment.CenterVertically) {
                         Label(names[i],15,bold=true,modifier=Modifier.weight(1f))
                         if(id in completed) Icon(Icons.Default.Check,"Completed",tint=Color(0xff208557))
@@ -72,7 +72,7 @@ fun WaterLog(j:Journal,open:()->Unit) {
     val phase=remember {Animatable(0f)}
     LaunchedEffect(ml) { phase.snapTo(0f);phase.animateTo(1f,tween(1100)) }
     val level by animateFloatAsState((ml/2000).toFloat().coerceIn(.0f,1f),spring(.65f,180f),label="Water")
-    Box(Modifier.fillMaxWidth().glass().clickable(onClick=open)) {
+    Box(Modifier.fillMaxWidth().glass().liquidClick(onClick=open)) {
         Canvas(Modifier.matchParentSize()) {
             repeat(2) { i->
                 val wave=Path()
@@ -91,7 +91,7 @@ fun WaterLog(j:Journal,open:()->Unit) {
                 Label("Water today",15,bold=true)
                 AnimatedContent(ml,label="Volume") { Label("%.2f L".format(it/1000),25,bold=true) }
             }
-            IconButton(open,Modifier.background(white,CircleShape)) {Icon(Icons.Default.Add,"Log water")}
+            LiquidIconButton(open,Modifier.background(white,CircleShape)) {Icon(Icons.Default.Add,"Log water")}
         }
     }
 }

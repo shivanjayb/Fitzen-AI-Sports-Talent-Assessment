@@ -51,7 +51,7 @@ fun LazyListScope.home(j:Journal, open:(String)->Unit, health:(Int)->Unit, go:(I
     item {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Label("Your signals",21,bold=true,modifier=Modifier.weight(1f))
-            TextButton({ go(3) }) { Label("All vitals ↗",14,bold=true) }
+            LiquidTextButton({ go(3) }) { Label("All vitals ↗",14,bold=true) }
         }
     }
     signalRows(j,health)
@@ -71,12 +71,12 @@ fun LazyListScope.home(j:Journal, open:(String)->Unit, health:(Int)->Unit, go:(I
                     if(i==0) Label("Practice your bodyweight squat",14,white)
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment=Alignment.CenterVertically) {
-                        Button({open(f.id)},colors=ButtonDefaults.buttonColors(containerColor=white)) {
+                        LiquidButton({open(f.id)},colors=ButtonDefaults.buttonColors(containerColor=white)) {
                             Icon(Icons.Default.PlayArrow,null,Modifier.size(20.dp),orange)
                             Label("View exercise",14,bold=true)
                         }
                         Spacer(Modifier.weight(1f))
-                        TextButton({scope.launch {pager.animateScrollToPage((i+1)%features.size)}},
+                        LiquidTextButton({scope.launch {pager.animateScrollToPage((i+1)%features.size)}},
                             colors=ButtonDefaults.textButtonColors(containerColor=ink.copy(.6f))) {
                             Label("${i+1} / 3   ›",14,white,true)
                         }
@@ -111,7 +111,7 @@ fun Week(entries:List<Entry>, reports:()->Unit) {
         Column(Modifier.fillMaxWidth().padding(12.dp)) {
             Row(Modifier.fillMaxWidth().padding(start=6.dp),verticalAlignment=Alignment.CenterVertically) {
                 Label("Weekly activity",16,white,true,modifier=Modifier.weight(1f))
-                TextButton(reports,Modifier.glass(true,CircleShape)) {Label("History ↗",13,white,true)}
+                LiquidTextButton(reports,dark=true) {Label("History ↗",13,white,true)}
             }
             Row(Modifier.padding(start=6.dp,top=3.dp),verticalAlignment=Alignment.Bottom) {
                 Dots(active,"$active training days",48.dp)
@@ -159,7 +159,7 @@ fun LazyListScope.signalRows(j:Journal,open:(Int)->Unit) {
                 val m=metrics[i]
                 val points=j.entries.filter {it.label==m.title&&it.unit==m.unit}.take(10).reversed()
                 val color=if(i==0||i==3) white else ink
-                Box(Modifier.weight(1f).glass(color==white).clickable {open(i)}) {
+                Box(Modifier.weight(1f).glass(color==white).liquidClick {open(i)}) {
                     if(i==3) Image(painterResource(R.drawable.night),null,Modifier.matchParentSize(),
                         contentScale=ContentScale.Crop,alpha=.52f)
                     Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {

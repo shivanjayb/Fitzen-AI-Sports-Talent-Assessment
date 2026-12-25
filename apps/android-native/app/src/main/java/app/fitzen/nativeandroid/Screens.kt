@@ -32,18 +32,18 @@ fun LazyListScope.library(j:Journal,query:String,category:String,search:(String)
     item {
         Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Label("Train",32,bold=true)
-            OutlinedTextField(query,search,Modifier.fillMaxWidth(),singleLine=true,
+            LiquidOutlinedTextField(query,search,Modifier.fillMaxWidth(),singleLine=true,
                 placeholder={ Label("Search ${j.moves.size} movements",15,muted) },shape=CircleShape)
             LazyRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 items(listOf("All")+j.moves.map { it.category }.distinct()) { tag ->
-                    FilterChip(category==tag,{filter(tag)},{Label(tag,13,bold=true)},shape=CircleShape)
+                    LiquidFilterChip(category==tag,{filter(tag)},{Label(tag,13,bold=true)},shape=CircleShape)
                 }
             }
             if(moves.isEmpty()) Label("No movements found. Try another search.")
         }
     }
     items(moves,key={it.id}) { move ->
-        Row(Modifier.animateItem().fillMaxWidth().glass().clickable {open(move.id)}.padding(10.dp),
+        Row(Modifier.animateItem().fillMaxWidth().glass().liquidClick {open(move.id)}.padding(10.dp),
             verticalAlignment=Alignment.CenterVertically) {
             Image(painterResource(move.photo?:R.drawable.strength),null,
                 Modifier.size(74.dp).clip(RoundedCornerShape(16.dp)).background(white),contentScale=ContentScale.Fit)
@@ -82,7 +82,7 @@ fun LazyListScope.reports(j:Journal, measured:List<Assessment>,invalid:Int,show:
             Label("Camera assessments",16,white,true)
             Label("${measured.count { it.comparable }} comparable",30,white,true)
             Label("${measured.size} attempts  ·  ${measured.count { !it.comparable }} for review or practice",14,white)
-            Button(train,colors=ButtonDefaults.buttonColors(containerColor=white)) { Label("Start assessment",14,bold=true) }
+            LiquidButton(train,colors=ButtonDefaults.buttonColors(containerColor=white)) { Label("Start assessment",14,bold=true) }
         }
     }
     item { Coaching(measured) }
@@ -122,15 +122,15 @@ fun Profile(j:Journal) {
         Label("Profile",32,bold=true)
         Panel {
             Label("Display name",17,bold=true)
-            OutlinedTextField(name,{name=it.take(35)},singleLine=true,shape=rounded)
+            LiquidOutlinedTextField(name,{name=it.take(35)},singleLine=true,shape=rounded)
             if(j.name!=name) Action("Save name") { j.rename(name);name=j.name }
         }
         Panel {
             Label("Sleep goal",17,bold=true)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                IconButton({j.adjustGoal(j.sleepGoal-.5)},Modifier.background(ice,CircleShape)) {Label("−",22)}
+                LiquidIconButton({j.adjustGoal(j.sleepGoal-.5)},Modifier.background(ice,CircleShape)) {Label("−",22)}
                 Label("${j.sleepGoal} hours",20,bold=true)
-                IconButton({j.adjustGoal(j.sleepGoal+.5)},Modifier.background(ice,CircleShape)) {Label("+",22)}
+                LiquidIconButton({j.adjustGoal(j.sleepGoal+.5)},Modifier.background(ice,CircleShape)) {Label("+",22)}
             }
         }
         Panel(ice) {
@@ -149,15 +149,15 @@ fun LogSheet(move:Move?,metric:Metric?,close:()->Unit,save:(Entry)->Unit,camera:
     val unit=move?.unit?:metric!!.unit
     val number=input.replace(',','.').toDoubleOrNull()
     val valid=number!=null && number>0 && number<=(metric?.max?:99999.0) && (move==null || number%1==0.0)
-    ModalBottomSheet(onDismissRequest=close,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),containerColor=Color(0xfff8fafc),shape=RoundedCornerShape(topStart=34.dp,topEnd=34.dp)) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(22.dp),
+    ModalBottomSheet(onDismissRequest=close,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),containerColor=Color(0xf0f8fafc),shape=RoundedCornerShape(topStart=34.dp,topEnd=34.dp)) {
+        Column(Modifier.fillMaxWidth().glass().verticalScroll(rememberScrollState()).padding(22.dp),
             verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Label(title,26,bold=true)
             move?.let {
                 it.photo?.let { p -> Image(painterResource(p),title,
                     Modifier.fillMaxWidth().height(165.dp).clip(rounded),contentScale=ContentScale.Fit) }
                 val exercise=it
-                Button({camera(exercise)},Modifier.fillMaxWidth().heightIn(min=54.dp),
+                LiquidButton({camera(exercise)},Modifier.fillMaxWidth().heightIn(min=54.dp),
                     colors=ButtonDefaults.buttonColors(containerColor=ink)) {
                     Icon(Icons.Default.PlayArrow,null,tint=orange)
                     Label("Start camera assessment",15,white,true)
@@ -170,14 +170,14 @@ fun LogSheet(move:Move?,metric:Metric?,close:()->Unit,save:(Entry)->Unit,camera:
             if(metric?.title=="Water") Pour(input) {input=it}
             if(metric?.title=="Water") Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 listOf(150,250,500).forEach { n ->
-                    FilterChip(input==n.toString(),{input=n.toString()},{Label("$n ml")},shape=CircleShape)
+                    LiquidFilterChip(input==n.toString(),{input=n.toString()},{Label("$n ml")},shape=CircleShape)
                 }
             }
-            OutlinedTextField(input,{input=it.take(8)},Modifier.fillMaxWidth(),singleLine=true,
+            LiquidOutlinedTextField(input,{input=it.take(8)},Modifier.fillMaxWidth(),singleLine=true,
                 label={ Text("Enter $unit") },shape=rounded,
                 keyboardOptions=KeyboardOptions(keyboardType=if(move==null)KeyboardType.Decimal else KeyboardType.Number))
             if(input.isNotBlank()&&!valid) Label("Enter a positive "+(if(move==null)"value up to ${metric!!.max}" else "whole number up to 99999"),13,muted)
-            Button({if(valid) save(Entry(title,number!!,unit,System.currentTimeMillis(),move!=null))},
+            LiquidButton({if(valid) save(Entry(title,number!!,unit,System.currentTimeMillis(),move!=null))},
                 Modifier.fillMaxWidth().heightIn(min=52.dp),enabled=valid) {
                 Text(if(move!=null)"Save set" else "Save reading")
             }

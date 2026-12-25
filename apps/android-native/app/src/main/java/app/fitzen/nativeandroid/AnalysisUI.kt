@@ -36,7 +36,7 @@ fun JSONArray.objects()=List(length()) { getJSONObject(it) }
 
 @Composable
 fun ReportCard(result:Assessment, open:()->Unit) {
-    Column(Modifier.fillMaxWidth().glass().clickable(onClick=open).padding(18.dp),
+    Column(Modifier.fillMaxWidth().glass().liquidClick(onClick=open).padding(18.dp),
         verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Label("Camera  ·  "+result.date.formatDay("d MMM, HH:mm"),12,muted)
         Row(verticalAlignment=Alignment.CenterVertically) {
@@ -84,7 +84,7 @@ fun ResultPage(a:Assessment,previous:Assessment?,saveFailed:Boolean,back:()->Uni
             verticalArrangement=Arrangement.spacedBy(14.dp)) {
             item {
                 Row(verticalAlignment=Alignment.CenterVertically) {
-                    TextButton(back) { Label("‹  Reports",16,bold=true) }
+                    LiquidTextButton(back) { Label("‹  Reports",16,bold=true) }
                     Spacer(Modifier.weight(1f))
                     Action("Retest",again)
                 }
@@ -136,7 +136,7 @@ fun ResultPage(a:Assessment,previous:Assessment?,saveFailed:Boolean,back:()->Uni
             }
             if(a.json.optString("source")=="camera")item { Watch(null,a) }
             if(account!=null)item { CoachPanel(account,a) }
-            item { Button(onClick={},enabled=false){Label("Ask AI · Coming soon")} }
+            item { LiquidButton(onClick={},enabled=false){Label("Ask AI · Coming soon")} }
             if(a.assessed && (a.json.optJSONArray("replay")?.length()?:0)>1) item { FormReplay(a) }
             if(missed.isNotEmpty()) item { Panel(cream) {
                 Label("${missed.size} movements excluded",17,bold=true)

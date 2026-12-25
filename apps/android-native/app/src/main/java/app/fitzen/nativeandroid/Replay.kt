@@ -57,7 +57,7 @@ fun FormReplay(a:Assessment) {
     Column(Modifier.fillMaxWidth().glass(true).padding(19.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Label("Motion replay",19,white,true,modifier=Modifier.weight(1f))
-            TextButton({playing=!playing},Modifier.glass(false,CircleShape)) {
+            LiquidTextButton({playing=!playing}) {
                 if(!playing) Icon(Icons.Default.PlayArrow,null,tint=ink,modifier=Modifier.size(17.dp))
                 Label(if(playing)"Pause" else "Play",13,ink,true)
             }

@@ -210,11 +210,11 @@ fun AccountPanel(account:Account,j:Journal,history:List<Assessment>){
         if(account.owner.isEmpty()){
             Label("Sync your training",20,bold=true)
             Label("Signed-in sets and supported readings sync privately. Guest records stay on this phone.")
-            Button({account.google()},enabled=!account.busy){Text("Continue with Google")}
-            OutlinedTextField(email,{email=it},label={Text("Email")},singleLine=true)
-            OutlinedTextField(password,{password=it},label={Text("Password")},singleLine=true,visualTransformation=PasswordVisualTransformation())
+            LiquidButton({account.google()},enabled=!account.busy){Text("Continue with Google")}
+            LiquidOutlinedTextField(email,{email=it},label={Text("Email")},singleLine=true)
+            LiquidOutlinedTextField(password,{password=it},label={Text("Password")},singleLine=true,visualTransformation=PasswordVisualTransformation())
             Row{
-                for(create in listOf(false,true))TextButton({account.password(email,password,create)},enabled=email.isNotBlank()&&password.length>=8&&!account.busy){
+                for(create in listOf(false,true))LiquidTextButton({account.password(email,password,create)},enabled=email.isNotBlank()&&password.length>=8&&!account.busy){
                     Text(if(create)"Create account" else "Sign in")
                 }
             }
@@ -222,17 +222,17 @@ fun AccountPanel(account:Account,j:Journal,history:List<Assessment>){
             Label(account.email,17,bold=true)
             CoachPanel(account,null)
             Row{
-                TextButton({account.sync(j,history)},enabled=!account.busy){Text("Sync now")}
-                TextButton({account.logout()},enabled=!account.busy){Text("Sign out")}
+                LiquidTextButton({account.sync(j,history)},enabled=!account.busy){Text("Sync now")}
+                LiquidTextButton({account.logout()},enabled=!account.busy){Text("Sign out")}
             }
             if(account.profile.length()==0){
                 Label("Leaderboard name · "+j.name)
-                OutlinedTextField(year,{year=it.take(4)},label={Text("Birth year")})
-                Row{Checkbox(publish,{publish=it});Label("Share eligible results publicly")}
-                Button({account.saveProfile(j.name,year.toInt(),publish)},enabled=!account.busy&&(year.toIntOrNull()?:0) in 1920..Calendar.getInstance().get(Calendar.YEAR)){Text("Save profile")}
+                LiquidOutlinedTextField(year,{year=it.take(4)},label={Text("Birth year")})
+                Row{LiquidSwitch(publish,{publish=it});Label("Share eligible results publicly")}
+                LiquidButton({account.saveProfile(j.name,year.toInt(),publish)},enabled=!account.busy&&(year.toIntOrNull()?:0) in 1920..Calendar.getInstance().get(Calendar.YEAR)){Text("Save profile")}
             }else{
-                Row{Checkbox(account.profile.optBoolean("public_boards"),{account.saveProfile("",0,it)},enabled=!account.busy);Label("Public leaderboard")}
-                Button({expanded=true}){Text("World leaderboard")}
+                Row{LiquidSwitch(account.profile.optBoolean("public_boards"),{account.saveProfile("",0,it)},enabled=!account.busy);Label("Public leaderboard")}
+                LiquidButton({expanded=true}){Text("World leaderboard")}
                 DropdownMenu(expanded,{expanded=false}){j.moves.forEach{m->DropdownMenuItem({Text(m.name)},{expanded=false;account.ranks(m)})}}
                 Label(account.title,16,bold=true)
                 if(account.title.isNotBlank()&&account.board.isEmpty())Label("No eligible scores yet.")
@@ -270,7 +270,7 @@ fun CoachPanel(account:Account,item:Assessment?) {
         readChat()
     }
     Panel{
-        Button({
+        LiquidButton({
             open=!open
             if(open && account.owner.isNotEmpty())account.runTask{refresh()}
         },enabled=!account.busy){Text(if(open)"Close coaching" else if(item!=null)"Ask a coach" else "Coach messages")}
@@ -285,13 +285,13 @@ fun CoachPanel(account:Account,item:Assessment?) {
                         Label(offer.optString("expertise")+" · ₹"+offer.optInt("rate_inr")+" per "+offer.optString("billing_unit"))
                         if(!offer.isNull("athletes_coached"))Label(offer.optInt("athletes_coached").toString()+" athletes coached · self-reported")
                     }else Label("Rates and expertise not listed")
-                    TextButton({selected=c},enabled=!account.busy){Text("Request a review")}
+                    LiquidTextButton({selected=c},enabled=!account.busy){Text("Request a review")}
                 }
-                if(selected!=null)AlertDialog(onDismissRequest={selected=null},
+                if(selected!=null)AlertDialog(containerColor=white.copy(.95f),shape=rounded,onDismissRequest={selected=null},
                     title={Text("Share with "+selected?.optString("display_name")+"?")},
                     text={Text("Send this summary now. After acceptance the coach can read past and future synced training reports until disconnected. No payment is taken.")},
-                    dismissButton={TextButton({selected=null}){Text("Cancel")}},
-                    confirmButton={TextButton({
+                    dismissButton={LiquidTextButton({selected=null}){Text("Cancel")}},
+                    confirmButton={LiquidTextButton({
                         val id=selected?.getString("id")
                         selected=null
                         account.runTask{
@@ -302,9 +302,9 @@ fun CoachPanel(account:Account,item:Assessment?) {
                     }){Text("Send request")}})
             }
             Label("Conversations",17,bold=true)
-            TextButton({account.runTask{refresh()}},enabled=!account.busy){Text("Refresh")}
+            LiquidTextButton({account.runTask{refresh()}},enabled=!account.busy){Text("Refresh")}
             inbox.forEach{c->
-                TextButton({
+                LiquidTextButton({
                     draft="";thread=c.getString("id");chat=emptyList()
                     account.runTask{readChat()}
                 },enabled=!account.busy){Text(c.optString("other_name")+" · "+c.optString("status"))}
@@ -312,22 +312,22 @@ fun CoachPanel(account:Account,item:Assessment?) {
             inbox.firstOrNull{it.getString("id")==thread}?.let{c->
                 chat.forEach{m->Label((if(m.optString("sender")==account.owner)"You" else c.optString("other_name"))+" · "+m.optString("body"))}
                 if(c.optString("status")=="accepted"){
-                    OutlinedTextField(draft,{draft=it.take(2000)},label={Text("Your message")},enabled=!account.busy)
-                    Button({account.runTask{
+                    LiquidOutlinedTextField(draft,{draft=it.take(2000)},label={Text("Your message")},enabled=!account.busy)
+                    LiquidButton({account.runTask{
                         account.request("/rest/v1/messages",JSONObject().put("connection_id",thread).put("body",draft))
                         draft="";readChat()
                     }},enabled=!account.busy&&draft.isNotBlank()){Text("Send")}
                 }else if(c.optString("status")=="pending"&&!c.optBoolean("started_by_me")){
                     Label("Accepting enables chat and shares the athlete’s synced training reports with the coach.")
-                    for(accept in listOf(true,false)) TextButton({account.runTask{
+                    for(accept in listOf(true,false)) LiquidTextButton({account.runTask{
                         account.request("/rest/v1/rpc/answer_connection",JSONObject().put("c",thread).put("accept",accept));refresh()
                     }},enabled=!account.busy){Text(if(accept)"Accept" else "Decline")}
                 }
-                TextButton({end=true},enabled=!account.busy){Text("End connection")}
-                if(end)AlertDialog(onDismissRequest={end=false},title={Text("Delete this conversation for both people and revoke access?")},
-                    confirmButton={TextButton({end=false;account.runTask{
+                LiquidTextButton({end=true},enabled=!account.busy){Text("End connection")}
+                if(end)AlertDialog(containerColor=white.copy(.95f),shape=rounded,onDismissRequest={end=false},title={Text("Delete this conversation for both people and revoke access?")},
+                    confirmButton={LiquidTextButton({end=false;account.runTask{
                         account.request("/rest/v1/connections?id=eq."+UUID.fromString(thread),method="DELETE");refresh()
-                    }}){Text("End")}},dismissButton={TextButton({end=false}){Text("Cancel")}})
+                    }}){Text("End")}},dismissButton={LiquidTextButton({end=false}){Text("Cancel")}})
             }
             if(account.busy)LinearProgressIndicator()
             if(account.message.isNotBlank())Label(account.message)

@@ -73,7 +73,7 @@ fun ActivityDeck(moves:List<Move>,open:(String)->Unit) {
                     }.shadow(12.dp,rounded,ambientColor=ink.copy(.26f),spotColor=ink.copy(.32f))
                     .clip(rounded).background(Brush.linearGradient(listOf(pass.paper,lerp(pass.paper,pass.accent,.27f))))
                     .border(1.25.dp,white.copy(.75f),rounded)
-                    .clickable { when {
+                    .liquidClick { when {
                         i!=pager.currentPage -> scope.launch {pager.animateScrollToPage(i)}
                         turned -> turned=false
                         else -> open(pass.id)
@@ -98,7 +98,7 @@ fun ActivityDeck(moves:List<Move>,open:(String)->Unit) {
                             Label(if(back)"Setup" else "0${i+1}",12,bold=true,
                                 modifier=Modifier.glass(shape=CircleShape).padding(10.dp,5.dp))
                             Spacer(Modifier.weight(1f))
-                            IconButton({if(i==pager.currentPage) turned=!turned else scope.launch {pager.animateScrollToPage(i)}},
+                            LiquidIconButton({if(i==pager.currentPage) turned=!turned else scope.launch {pager.animateScrollToPage(i)}},
                                 Modifier.size(44.dp)) {
                                 Icon(if(back) Icons.Default.Close else Icons.Default.Info,
                                     if(back)"Close setup" else "Show ${pass.title} setup",
@@ -133,7 +133,7 @@ fun ActivityDeck(moves:List<Move>,open:(String)->Unit) {
         }
         val current=passes[pager.currentPage]
         val tint by animateColorAsState(current.paper,label="Action")
-        Row(Modifier.fillMaxWidth().glass(true,CircleShape).clickable {open(current.id)}.padding(8.dp),
+        Row(Modifier.fillMaxWidth().glass(true,CircleShape).liquidClick {open(current.id)}.padding(8.dp),
             verticalAlignment=Alignment.CenterVertically) {
             Spacer(Modifier.width(14.dp))
             Label("Start exercise",16,white,true)

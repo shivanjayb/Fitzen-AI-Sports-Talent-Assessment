@@ -79,15 +79,15 @@ fun MealPanel(j:Journal) {
                 Label("${meals.sumOf {it.value.toInt()}} kcal",29,white,true)
                 Label("%.1f g protein  ·  %d meals".format(meals.sumOf {it.protein?:0.0},meals.size),13,white)
                 Label("%.1f g carbs · %.1f g fat logged".format(meals.sumOf{it.carbs?:0.0},meals.sumOf{it.fat?:0.0}),13,white)
-                TextButton({adding=!adding},Modifier.glass(shape=CircleShape)) {
+                LiquidTextButton({adding=!adding}) {
                     Label(if(adding)"Cancel" else "Add meal  +",14,bold=true)
                 }
             }
         }
         if(adding) Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(food,{food=it.take(100);detail="";calories="";protein="";carbs="";fat=""},Modifier.fillMaxWidth(),singleLine=true,label={ Text("Meal name") })
+            LiquidOutlinedTextField(food,{food=it.take(100);detail="";calories="";protein="";carbs="";fat=""},Modifier.fillMaxWidth(),singleLine=true,label={ Text("Meal name") })
             MealPhoto{food=it;detail="";calories="";protein="";carbs="";fat=""}
-            TextButton({
+            LiquidTextButton({
                 val input=food
                 scope.launch{
                     val result=runCatching{estimateMeal(ctx,input)}.getOrNull()
@@ -105,16 +105,16 @@ fun MealPanel(j:Journal) {
             },enabled=food.isNotBlank()){Text("Estimate from description")}
             if(detail.isNotEmpty()) Label(detail,13,muted)
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                OutlinedTextField(carbs,{carbs=it.take(6)},Modifier.weight(1f),label={Text("Carbs g")})
-                OutlinedTextField(fat,{fat=it.take(6)},Modifier.weight(1f),label={Text("Fat g")})
+                LiquidOutlinedTextField(carbs,{carbs=it.take(6)},Modifier.weight(1f),label={Text("Carbs g")})
+                LiquidOutlinedTextField(fat,{fat=it.take(6)},Modifier.weight(1f),label={Text("Fat g")})
             }
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(calories,{calories=it.take(5)},Modifier.weight(1f),singleLine=true,
+                LiquidOutlinedTextField(calories,{calories=it.take(5)},Modifier.weight(1f),singleLine=true,
                     keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),label={ Text("Calories") })
-                OutlinedTextField(protein,{protein=it.take(6)},Modifier.weight(1f),singleLine=true,
+                LiquidOutlinedTextField(protein,{protein=it.take(6)},Modifier.weight(1f),singleLine=true,
                     keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),label={ Text("Protein (g)") })
             }
-            Button({
+            LiquidButton({
                 j.log(Entry(food.trim(),cal!!.toDouble(),"kcal",System.currentTimeMillis(),false,grams,note=detail.takeIf{it.contains(" g")} ?: "",carbs=carbs.toDoubleOrNull(),fat=fat.toDoubleOrNull()))
                 food="";calories="";protein="";detail="";carbs="";fat="";adding=false
             },enabled=food.isNotBlank() && cal!=null && cal in 1..10000 && listOf(carbs,fat).all{ it.isBlank() || (it.toDoubleOrNull()?:-1.0) in 0.0..1000.0 } && grams!=null && grams in 0.0..1000.0) {Text("Save meal")}
@@ -133,13 +133,13 @@ fun CheckIn(j:Journal) {
         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             moods.forEachIndexed {i,name->
                 Column(Modifier.weight(1f).clip(rounded).background(if(mood==i+1)ink else ice)
-                    .clickable {mood=i+1}.padding(vertical=12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                    .liquidClick {mood=i+1}.padding(vertical=12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                     Label(name,12,if(mood==i+1) white else ink,true)
                 }
             }
         }
         if(mood>0) {
-            OutlinedTextField(note,{note=it.take(350)},Modifier.fillMaxWidth(),label={ Text("Notes (optional)") })
+            LiquidOutlinedTextField(note,{note=it.take(350)},Modifier.fillMaxWidth(),label={ Text("Notes (optional)") })
             Action("Save check-in") {
                 j.log(Entry("Mood · "+moods[mood-1],mood.toDouble(),"/5",System.currentTimeMillis(),false,note=note.trim()))
                 mood=0;note=""
@@ -179,10 +179,10 @@ private fun MealPhoto(select:(String)->Unit){
     val permission=androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
     ){if(it)take() else status="Camera permission is needed for a meal photo."}
-    TextButton({
+    LiquidTextButton({
         if(context.checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED)take()
         else permission.launch(android.Manifest.permission.CAMERA)
     }){Text("Photograph meal")}
     if(status.isNotBlank())Label(status,13,muted)
-    choices.forEach{food->TextButton({select(food)}){Text(food)}}
+    choices.forEach{food->LiquidTextButton({select(food)}){Text(food)}}
 }

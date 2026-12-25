@@ -65,10 +65,10 @@ fun Capture(move:Move,close:()->Unit,finished:(Assessment)->Unit) {
                     contentScale=ContentScale.Crop,alignment=Alignment.CenterEnd)
                 Label("Camera coaching",30,white,true)
                 Label("Fitzen tracks your movement on this phone. Your report includes a simplified joint replay. No video is stored or uploaded.",16,white)
-                Button({grant.launch(Manifest.permission.CAMERA)},colors=ButtonDefaults.buttonColors(containerColor=orange)) {
+                LiquidButton({grant.launch(Manifest.permission.CAMERA)},colors=ButtonDefaults.buttonColors(containerColor=orange)) {
                     Label("Allow camera",16,ink,true)
                 }
-                TextButton(close) {Label("Back to exercise",15,white)}
+                LiquidTextButton(close,dark=true) {Label("Back to exercise",15,white)}
             }
         } else key(front) { Viewfinder(move,front,{front=!front},close,finished) }
     }
@@ -136,13 +136,13 @@ private fun Viewfinder(move:Move,front:Boolean,flip:()->Unit,close:()->Unit,fini
             .26f to Color.Transparent,.67f to Color.Transparent,1f to ink.copy(.95f))))
         Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.SpaceBetween) {
             Row(verticalAlignment=Alignment.CenterVertically) {
-                IconButton(close,Modifier.glass(dark=true,shape=CircleShape)) { Icon(Icons.Default.Close,"Discard attempt",tint=white) }
+                LiquidIconButton(close,dark=true) { Icon(Icons.Default.Close,"Discard attempt",tint=white) }
                 Column(Modifier.weight(1f).padding(horizontal=12.dp)) {
                     Label(move.name,19,white,true,2)
                     Label(if(active) "%d:%02d  ·  %d fps".format(live.seconds/60,live.seconds%60,live.fps)
                         else "On device  ·  ${if(front) "Front" else "Rear"} camera",12,white)
                 }
-                if(!active && live.stage!=Stage.FINISHING) TextButton(flip,Modifier.glass(true,CircleShape)) { Label("Flip",14,white,true) }
+                if(!active && live.stage!=Stage.FINISHING) LiquidTextButton(flip,dark=true) { Label("Flip",14,white,true) }
             }
             Column(Modifier.fillMaxWidth().glass(true).padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 if(active) {
@@ -172,11 +172,11 @@ private fun Viewfinder(move:Move,front:Boolean,flip:()->Unit,close:()->Unit,fini
                     else->"Camera coaching"
                 },14,Color(0xffffbb90),true)
                 Crossfade(live.cue,label="Coach cue") { Label(it,19,white,true,3) }
-                if(active) Button({worker.execute {try {session.finish()} catch(e:Exception){handle(e)}}},
+                if(active) LiquidButton({worker.execute {try {session.finish()} catch(e:Exception){handle(e)}}},
                     Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=white)) {
                     Label("Finish set",16,ink,true)
                 }
-                if(live.stage==Stage.CHALLENGE) TextButton({worker.execute {session.skip()}}) {
+                if(live.stage==Stage.CHALLENGE) LiquidTextButton({worker.execute {session.skip()}},dark=true) {
                     Label("Skip check for practice",14,white)
                 }
                 if(live.stage==Stage.SETUP) Label("Hold position for 3 seconds. Sets end after 2 minutes or 3,600 frames.",12,white)

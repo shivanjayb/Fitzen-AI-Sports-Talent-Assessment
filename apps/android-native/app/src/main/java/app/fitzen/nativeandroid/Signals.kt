@@ -49,7 +49,7 @@ fun RecoveryPanel(j:Journal,open:(Int)->Unit) {
                 Offset(size.width*.90f,size.height),size.width*.74f))
             drawRect(Brush.horizontalGradient(listOf(Color(0x881e2348),Color(0x001e2348))))
         }.border(1.dp,white.copy(.6f),rounded).padding(12.dp)) {
-        Row(Modifier.fillMaxWidth().clickable {expanded=!expanded}.padding(start=7.dp,bottom=13.dp,top=7.dp),
+        Row(Modifier.fillMaxWidth().liquidClick {expanded=!expanded}.padding(start=7.dp,bottom=13.dp,top=7.dp),
             verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Label(if(reading==null)"Recovery baseline" else "Recovery estimate",16,white,true)
@@ -104,7 +104,7 @@ fun RecoveryPanel(j:Journal,open:(Int)->Unit) {
             .border(1.dp,white.copy(.24f),RoundedCornerShape(18.dp)),verticalAlignment=Alignment.CenterVertically) {
             signals.entries.forEachIndexed { i,(index,e) ->
                 if(i>0) Box(Modifier.width(1.dp).height(32.dp).background(white.copy(.32f)))
-                Column(Modifier.weight(1f).clickable {open(index)}.padding(11.dp,10.dp)) {
+                Column(Modifier.weight(1f).liquidClick {open(index)}.padding(11.dp,10.dp)) {
                     Label(listOf("HRV","Resting pulse","Sleep")[i],12,white)
                     Label(e?.amount?:"Add  +",15,white,true)
                 }
@@ -172,9 +172,9 @@ fun DayTrace(j:Journal,history:List<Assessment>) {
     Column(Modifier.fillMaxWidth().glass().padding(16.dp,12.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Label("Your day",18,bold=true,modifier=Modifier.weight(1f))
-            IconButton({current=index-1},enabled=index>0) {Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft,"Earlier entry")}
+            LiquidIconButton({current=index-1},enabled=index>0) {Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft,"Earlier entry")}
             Label("${index+1} / ${events.size}",13,muted,true)
-            IconButton({current=index+1},enabled=index<events.lastIndex) {Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,"Later entry")}
+            LiquidIconButton({current=index+1},enabled=index<events.lastIndex) {Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,"Later entry")}
         }
         AnimatedContent(events[index],label="Selected reading") { e ->
             Column {
@@ -229,7 +229,7 @@ fun VitalGrid(j:Journal,open:(Int)->Unit) {
                     }
                     val last=readings.lastOrNull()
                     val tint=listOf(Color(0xffd35249),Color(0xff377bbd),Color(0xff258970),Color(0xff7461bd))[i]
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).clickable {open(i)}
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).liquidClick {open(i)}
                         .padding(13.dp,10.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Label(m.title+"  +",13,muted,true,modifier=Modifier.weight(1f))
