@@ -1,6 +1,6 @@
 # FITZEN Android · Demo transcript
 
-[Watch the film](https://github.com/user-attachments/assets/93470d47-2685-49c5-8219-6d039832c3d0) · [Download captions](images/android-6.2/FITZEN.vtt) · [Back to the project](../README.md)
+[Watch the film](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment#watch-the-60-second-android-demo) · [Download captions](images/android-6.2/FITZEN.vtt) · [Back to the project](../README.md)
 
 The Android footage uses synthetic assessments and sample health data. The coaching screens from 00:40 to 00:55 show a proposed experience. Coach profiles, rates and messages are illustrative.
 
