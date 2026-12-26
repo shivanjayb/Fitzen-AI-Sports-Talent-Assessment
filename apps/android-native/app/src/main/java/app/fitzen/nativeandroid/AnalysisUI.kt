@@ -38,7 +38,7 @@ fun JSONArray.objects()=List(length()) { getJSONObject(it) }
 fun ReportCard(result:Assessment, open:()->Unit) {
     Column(Modifier.fillMaxWidth().glass().liquidClick(onClick=open).padding(18.dp),
         verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Label("Camera  ·  "+result.date.formatDay("d MMM, HH:mm"),12,muted)
+        Label((if(result.json.optString("source")=="demo") "Sample  ·  " else "Camera  ·  ")+result.date.formatDay("d MMM, HH:mm"),12,muted)
         Row(verticalAlignment=Alignment.CenterVertically) {
             Label(result.name,18,bold=true,modifier=Modifier.weight(1f))
             Label(result.reading,17,bold=true)
@@ -58,6 +58,7 @@ private fun JSONObject.number(key:String):String =
 @Composable
 fun ResultPage(a:Assessment,previous:Assessment?,saveFailed:Boolean,back:()->Unit,again:()->Unit,account:Account?=null) {
     BackHandler(onBack=back)
+    val demo=a.json.optString("source")=="demo"
     val r=a.report
     val reps=r.optJSONObject("reps")
     val hold=r.optJSONObject("hold")
@@ -86,10 +87,10 @@ fun ResultPage(a:Assessment,previous:Assessment?,saveFailed:Boolean,back:()->Uni
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     LiquidTextButton(back) { Label("‹  Reports",16,bold=true) }
                     Spacer(Modifier.weight(1f))
-                    Action("Retest",again)
+                    Action(if(demo) "Next replay" else "Retest",again)
                 }
                 Label(a.name,30,bold=true)
-                Label(a.date.formatDay("EEE, d MMM yyyy  ·  HH:mm")+"   ·   Camera",13,muted)
+                Label(a.date.formatDay("EEE, d MMM yyyy  ·  HH:mm")+if(demo)"   ·   Sample" else "   ·   Camera",13,muted)
             }
             if(saveFailed) item { Panel(cream) { Label("Couldn’t save this report. It’s only available on this screen.",15,bold=true) } }
             item {
@@ -125,6 +126,8 @@ fun ResultPage(a:Assessment,previous:Assessment?,saveFailed:Boolean,back:()->Uni
                     }
                 }
             }
+            if(demo) item { FormReplay(a) }
+            if(a.json.optString("source")=="camera")item { Watch(null,a) }
             if(reps!=null && a.review!=null) item {
                 val review=a.review
                 Panel(if(a.disputed) cream else white) {
@@ -134,15 +137,14 @@ fun ResultPage(a:Assessment,previous:Assessment?,saveFailed:Boolean,back:()->Uni
                     if(a.disputed) Label("The filtered movement gave a different count. Retest with steady lighting and the whole movement in view. This set is excluded from comparisons.",14,muted)
                 }
             }
-            if(a.json.optString("source")=="camera")item { Watch(null,a) }
             if(account!=null)item { CoachPanel(account,a) }
-            item { LiquidButton(onClick={},enabled=false){Label("Ask AI · Coming soon")} }
-            if(a.assessed && (a.json.optJSONArray("replay")?.length()?:0)>1) item { FormReplay(a) }
+            if(!demo) item { LiquidButton(onClick={},enabled=false){Label("Ask AI · Coming soon")} }
+            if(!demo && a.assessed && (a.json.optJSONArray("replay")?.length()?:0)>1) item { FormReplay(a) }
             if(missed.isNotEmpty()) item { Panel(cream) {
                 Label("${missed.size} movements excluded",17,bold=true)
                 missed.map {it.optString("reason")}.distinct().take(3).forEach {Label(it)}
             } }
-            item { Panel {
+            if(!demo) item { Panel {
                 Label("Capture integrity",20,bold=true)
                 Label(if(a.live) "Gesture check completed" else "No recent gesture check. Saved for practice only.",15,bold=true)
                 if(a.json.optBoolean("gap")) Label("The camera feed was interrupted. Retest before comparing.")

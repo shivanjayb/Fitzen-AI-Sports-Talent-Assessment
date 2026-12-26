@@ -13,13 +13,16 @@ class NativeTest {
         }
     }
     @get:Rule(order=1) val ui = createAndroidComposeRule<MainActivity>()
+    @org.junit.Before fun openApp() {
+        if(ui.onAllNodesWithText("Skip").fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText("Skip").performClick()
+    }
     @Test fun navigateAndValidate() {
         ui.onNodeWithText("Weekly activity").assertExists()
         ui.onNodeWithText("Train").performClick()
         ui.onNode(hasSetTextAction()).performTextInput("goblet")
         ui.onNodeWithText("Goblet Squat",ignoreCase=true).performClick()
         ui.onNodeWithText("Save set").assertIsNotEnabled()
-        ui.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("10")
+        ui.onNode(hasSetTextAction() and hasText("Enter reps")).performTextInput("10")
         ui.onNodeWithText("Save set").assertIsEnabled()
         ui.activityRule.scenario.recreate()
         ui.onNodeWithText("Save set").assertIsEnabled()
@@ -41,7 +44,8 @@ class NativeTest {
             context.getSharedPreferences("native-test-only",0).edit().clear().commit()
             val first = Journal(context)
             check(first.moves.size == 90)
-            val set = Entry("Goblet Squat",10.0,"reps",123L,true)
+            val set = Entry("Goblet Squat",10.0,"reps",123L,true,weightKg=22.5)
+            check(set.syncTitle=="Goblet Squat · 22.5 kg")
             val sleep = Entry("Sleep",7.5,"hours",234L,false)
             first.log(set)
             first.log(sleep)

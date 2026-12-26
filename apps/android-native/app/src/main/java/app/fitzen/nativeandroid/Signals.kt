@@ -40,15 +40,27 @@ fun RecoveryPanel(j:Journal,open:(Int)->Unit) {
             j.entries.firstOrNull {it.label==m.title && it.unit==m.unit && it.date.formatDay("yyyyMMdd")==today}
         }
     }
-    Column(Modifier.fillMaxWidth().clip(rounded).background(Color(0xff565097))
-        .drawBehind {
-            val centre=Offset(size.width*.70f,75.dp.toPx())
-            drawRect(Brush.radialGradient(listOf(Color(0xffffbf73),Color(0xffed7345),Color(0x00ed7345)),
-                centre,size.width*.82f))
-            drawRect(Brush.radialGradient(listOf(Color(0xff7996ec),Color(0x007996ec)),
-                Offset(size.width*.90f,size.height),size.width*.74f))
-            drawRect(Brush.horizontalGradient(listOf(Color(0x881e2348),Color(0x001e2348))))
-        }.border(1.dp,white.copy(.6f),rounded).padding(12.dp)) {
+    Column(Modifier.fillMaxWidth().clip(rounded).background(ink)
+        .drawWithCache {
+            val sky=Brush.radialGradient(listOf(Color(0xffffbb75),Color(0xffbf554a),
+                Color(0xff45375d),ink),Offset(size.width*.9f,68.dp.toPx()),size.width*.78f)
+            val shadow=Brush.horizontalGradient(listOf(ink,ink.copy(.68f),Color.Transparent))
+            val hills=List(3) { i ->
+                val h=size.height*(.36f+i*.09f)
+                Path().apply {
+                    moveTo(0f,h)
+                    cubicTo(size.width*.32f,h-70f,size.width*.43f,h+110f,size.width,h-53.dp.toPx())
+                    lineTo(size.width,size.height)
+                    lineTo(0f,size.height)
+                    close()
+                }
+            }
+            onDrawBehind {
+                drawRect(sky)
+                hills.forEachIndexed { i,path -> drawPath(path,ink.copy(.28f+i*.21f)) }
+                drawRect(shadow)
+            }
+        }.padding(12.dp)) {
         Row(Modifier.fillMaxWidth().liquidClick {expanded=!expanded}.padding(start=7.dp,bottom=13.dp,top=7.dp),
             verticalAlignment=Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -61,7 +73,7 @@ fun RecoveryPanel(j:Journal,open:(Int)->Unit) {
                 Spacer(Modifier.height(10.dp))
                 Label(if(expanded)"Hide details  −" else "How it works  +",13,white,true)
             }
-            Canvas(Modifier.padding(end=9.dp).size(107.dp)) {
+            Canvas(Modifier.padding(end=9.dp).fillMaxWidth(.32f).aspectRatio(1f)) {
                 val radius=size.minDimension/2
                 repeat(3) { k ->
                     val r=radius*(.92f-.18f*k)
@@ -100,12 +112,12 @@ fun RecoveryPanel(j:Journal,open:(Int)->Unit) {
                 Label("Fitzen compares today’s readings with your recent average. Sleep counts toward the estimate when logged against your ${j.sleepGoal} h goal.",14,white)
             }
         }
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0x77232845))
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xff303543))
             .border(1.dp,white.copy(.24f),RoundedCornerShape(18.dp)),verticalAlignment=Alignment.CenterVertically) {
             signals.entries.forEachIndexed { i,(index,e) ->
                 if(i>0) Box(Modifier.width(1.dp).height(32.dp).background(white.copy(.32f)))
                 Column(Modifier.weight(1f).liquidClick {open(index)}.padding(11.dp,10.dp)) {
-                    Label(listOf("HRV","Resting pulse","Sleep")[i],12,white)
+                    Label(listOf("HRV","Pulse","Sleep")[i],12,white)
                     Label(e?.amount?:"Add  +",15,white,true)
                 }
             }
@@ -117,7 +129,7 @@ fun RecoveryPanel(j:Journal,open:(Int)->Unit) {
 private fun FactorPanel(details:RecoveryDetails,expanded:Boolean) {
     val rise=remember {Animatable(0f)}
     LaunchedEffect(details) { rise.snapTo(0f);rise.animateTo(1f,tween(690)) }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0x55222334))
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0xff303543))
         .border(1.dp,white.copy(.32f),RoundedCornerShape(18.dp)).padding(14.dp),
         verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
@@ -216,7 +228,14 @@ fun DayTrace(j:Journal,history:List<Assessment>) {
 
 @Composable
 fun VitalGrid(j:Journal,open:(Int)->Unit) {
+    val trends=remember(j.entries.size) {
+        metrics.take(4).associateWith { metric ->
+            j.entries.filter { it.label==metric.title && it.unit==metric.unit && !it.workout }
+                .sortedByDescending { it.date }.take(14).reversed()
+        }.filterValues { it.size>1 }
+    }
     Column(Modifier.fillMaxWidth().glass().padding(4.dp)) {
+        if(trends.isNotEmpty()) VitalTrend(trends)
         repeat(2) { row ->
             if(row==1) HorizontalDivider(color=ink.copy(.08f))
             Row(Modifier.height(IntrinsicSize.Min)) {
@@ -233,7 +252,7 @@ fun VitalGrid(j:Journal,open:(Int)->Unit) {
                         .padding(13.dp,10.dp)) {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Label(m.title+"  +",13,muted,true,modifier=Modifier.weight(1f))
-                            Canvas(Modifier.size(44.dp,18.dp)) {
+                            if(readings.isNotEmpty()) Canvas(Modifier.size(30.dp,18.dp)) {
                                 val max=readings.maxOfOrNull {it.value}?.coerceAtLeast(1.0)?:1.0
                                 repeat(10) { k ->
                                     val e=readings.getOrNull(k+readings.size-10)
@@ -250,4 +269,64 @@ fun VitalGrid(j:Journal,open:(Int)->Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun VitalTrend(trends:Map<Metric,List<Entry>>) {
+    var chosen by rememberSaveable { mutableStateOf("") }
+    val metric=trends.keys.firstOrNull { it.title==chosen } ?: trends.keys.first()
+    val points=trends.getValue(metric)
+    var index by remember(points) { mutableIntStateOf(points.lastIndex) }
+    val tick=rememberTick()
+    fun chooseReading(i:Int) {
+        if(index!=i) tick()
+        index=i
+    }
+    val point=points[index]
+    val height=remember { Animatable(0f) }
+    LaunchedEffect(metric) { height.snapTo(0f);height.animateTo(1f,tween(360)) }
+    Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            trends.keys.forEach { option ->
+                LiquidFilterChip(option==metric,{chosen=option.title},{Label(option.title,13,bold=true)})
+            }
+        }
+        AnimatedContent(point.amount,transitionSpec={
+            (fadeIn(tween(140))+slideInVertically(tween(175)){it/4}).togetherWith(fadeOut(tween(90)))
+        },label="Selected reading") { Label(it,30,bold=true) }
+        Label(point.date.formatDay("d MMM yyyy, HH:mm")+"  ·  Reading ${index+1} of ${points.size}",13,muted)
+        val peak=points.maxOf { it.value }.coerceAtLeast(1.0)
+        val rtl=androidx.compose.ui.platform.LocalLayoutDirection.current==LayoutDirection.Rtl
+        Canvas(Modifier.fillMaxWidth().height(82.dp).semantics {
+            contentDescription=metric.title+" history"
+            stateDescription=point.amount+" "+point.date.formatDay("d MMM yyyy, HH:mm")
+            progressBarRangeInfo=ProgressBarRangeInfo(index.toFloat(),0f..points.lastIndex.toFloat(),points.size-2)
+            setProgress { index=it.roundToInt().coerceIn(points.indices);true }
+        }.pointerInput(points,rtl) {
+            fun select(x:Float) {
+                val hit=(x/size.width*points.size).toInt().coerceIn(points.indices)
+                chooseReading(if(rtl) points.lastIndex-hit else hit)
+            }
+            detectHorizontalDragGestures(onDragStart={select(it.x)}) { change,_ ->
+                change.consume()
+                select(change.position.x)
+            }
+        }.pointerInput(points,rtl) {
+            detectTapGestures {
+                val hit=(it.x/size.width*points.size).toInt().coerceIn(points.indices)
+                chooseReading(if(rtl) points.lastIndex-hit else hit)
+            }
+        }) {
+            val slot=size.width/points.size
+            val w=min(24.dp.toPx(),slot*.63f)
+            points.forEachIndexed { i,p ->
+                val x=slot*((if(rtl) points.lastIndex-i else i)+.5f)-w/2f
+                val h=max(3.dp.toPx(),size.height*height.value*(p.value/peak).toFloat())
+                drawRoundRect(if(i==index) orange else ink.copy(.20f),Offset(x,size.height-h),
+                    Size(w,h),CornerRadius(w/2f))
+            }
+        }
+        Label("Slide across the bars to compare readings",12,muted)
+    }
+    HorizontalDivider(color=ink.copy(.08f))
 }

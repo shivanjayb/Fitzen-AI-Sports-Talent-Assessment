@@ -44,6 +44,14 @@ private val passes=listOf(
 @Composable
 fun ActivityDeck(moves:List<Move>,open:(String)->Unit) {
     val pager=rememberPagerState(initialPage=1) {passes.size}
+    val tick=rememberTick()
+    LaunchedEffect(pager) {
+        var prior=pager.settledPage
+        snapshotFlow { pager.settledPage }.collect { page ->
+            if(page!=prior) tick()
+            prior=page
+        }
+    }
     val scope=rememberCoroutineScope()
     Column(horizontalAlignment=Alignment.CenterHorizontally) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {

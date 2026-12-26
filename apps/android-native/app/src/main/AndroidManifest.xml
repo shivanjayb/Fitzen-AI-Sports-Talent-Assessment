@@ -4,8 +4,10 @@
   <uses-permission android:name="android.permission.CAMERA"/>
   <uses-permission android:name="android.permission.health.READ_HEART_RATE"/>
   <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION"/>
+  <uses-permission android:name="android.permission.health.READ_STEPS"/>
+  <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE"/>
   <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
-  <application android:label="Fitzen Native" android:icon="@drawable/logo" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <application android:label="FITZEN" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
     <activity android:name=".WatchPrivacy" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
       <intent-filter>
         <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>

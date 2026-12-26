@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
@@ -63,12 +64,21 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy(){work.coroutineContext[kotlinx.coroutines.Job]?.cancel();super.onDestroy()}
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle=androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT,android.graphics.Color.DKGRAY),
+            navigationBarStyle=androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT,android.graphics.Color.DKGRAY)
+        )
         account=Account(applicationContext,work)
         account.callback(intent.data)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary=ink, surface=white, onSurface=ink)) {
-                ProvideTextStyle(LocalTextStyle.current.copy(fontFamily=manrope,color=ink)) { key(account.owner){Fitzen(remember{Journal(this@MainActivity,account.owner)},account,resumeVersion)} }
+                ProvideAppearance {
+                    ProvideTextStyle(LocalTextStyle.current.copy(fontFamily=manrope,color=Color.Unspecified)) {
+                        key(account.owner) {
+                            FitzenRoot(remember { Journal(this@MainActivity,account.owner) },account,resumeVersion)
+                        }
+                    }
+                }
             }
         }
     }
@@ -103,11 +113,18 @@ private val tabs = listOf("Home" to Icons.Default.Home,"Train" to Icons.Default.
     "Reports" to Icons.Default.DateRange,"Health" to Icons.Default.Favorite,"Profile" to Icons.Default.Person)
 
 @Composable
-fun Fitzen(j:Journal,account:Account,resumeVersion:Int) {
+fun Fitzen(j:Journal,account:Account?,resumeVersion:Int) {
+    CompositionLocalProvider(LocalRunner provides j.runner,LocalWatchEnabled provides j.showWatch) { FitzenContent(j,account,resumeVersion) }
+}
+
+@Composable
+private fun FitzenContent(j:Journal,account:Account?,resumeVersion:Int) {
+    check((account==null)==j.demo)
+    val tour=LocalTour.current
     var page by rememberSaveable { mutableIntStateOf(0) }
     var move by rememberSaveable { mutableStateOf<String?>(null) }
     val context=LocalContext.current
-    val store=remember { AssessmentStore(context,j.owner) }
+    val store=remember { if(j.demo) null else AssessmentStore(context,j.owner) }
     var history by remember { mutableStateOf(emptyList<Assessment>()) }
     var excluded by remember { mutableIntStateOf(0) }
     var pending by remember { mutableStateOf<Assessment?>(null) }
@@ -115,6 +132,10 @@ fun Fitzen(j:Journal,account:Account,resumeVersion:Int) {
     var capture by remember { mutableStateOf<Move?>(null) }
     var saveFailed by remember { mutableStateOf(false) }
     LaunchedEffect(pending) {
+        if(store==null) {
+            history=withContext(Dispatchers.IO) { demoAssessments(context) }
+            return@LaunchedEffect
+        }
         val next=pending
         val (loaded,invalid)=withContext(Dispatchers.IO) {
             if(next!=null) runCatching { store.save(next) }
@@ -128,21 +149,35 @@ fun Fitzen(j:Journal,account:Account,resumeVersion:Int) {
             pending=null
         }
     }
-    LaunchedEffect(history,j.entries.size,resumeVersion){account.sync(j,history)}
+    LaunchedEffect(history,j.entries.size,resumeVersion){account?.sync(j,history)}
+    var mealOpen by rememberSaveable { mutableStateOf(false) }
     var metric by rememberSaveable { mutableIntStateOf(-1) }
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("All") }
     val states = tabs.map { rememberLazyListState() }
     val scope = rememberCoroutineScope()
     val snack = remember { SnackbarHostState() }
+    val tick=rememberTick()
     val save:(Entry)->Unit = {
         j.log(it)
+        mealOpen=false
         move=null
         metric=-1
-        scope.launch { snack.showSnackbar("Saved on this device") }
+        tick()
+        scope.launch {
+            snack.currentSnackbarData?.dismiss()
+            snack.showSnackbar(if(j.demo) "Demo only · ${it.amount} added" else "${it.label} · ${it.amount} saved on this device")
+        }
     }
     val camera=capture
     val showing=result
+    val view=androidx.compose.ui.platform.LocalView.current
+    val window=(context as? ComponentActivity)?.window
+    if(window!=null) SideEffect {
+        val bars=androidx.core.view.WindowCompat.getInsetsController(window,view)
+        bars.isAppearanceLightStatusBars=camera==null && pending==null
+        bars.isAppearanceLightNavigationBars=camera==null && pending==null
+    }
     if(camera!=null) {
         Capture(camera,{capture=null; move=camera.id}) { completed ->
             capture=null
@@ -159,57 +194,64 @@ fun Fitzen(j:Journal,account:Account,resumeVersion:Int) {
     }
     if(showing!=null) {
         val previous=history.firstOrNull { it.exercise==showing.exercise && it.date<showing.date && it.comparable && it.unit==showing.unit }
-        ResultPage(showing,previous,saveFailed,{result=null;page=2},{
-            capture=j.moves.find {it.id==showing.exercise}
-            result=null
-        },account)
+        key(showing.id) { ResultPage(showing,previous,saveFailed,{result=null;page=2},{
+            if(j.demo) result=history[(history.indexOf(showing)+1)%history.size]
+            else {
+                capture=j.moves.find {it.id==showing.exercise}
+                result=null
+            }
+        },account) }
         return
     }
-    BackHandler(page!=0 && move==null && metric<0) { page=0 }
-    Box(Modifier.fillMaxSize().sky(page)
+    BackHandler(page!=0 && move==null && metric<0 && !mealOpen) { page=0 }
+    Column(Modifier.fillMaxSize().sky(page)
         .safeDrawingPadding()) {
-        Box(Modifier.fillMaxSize(),contentAlignment=Alignment.TopCenter) {
+        Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter) {
             AnimatedContent(page,transitionSpec={
                 (fadeIn(tween(270))+scaleIn(tween(330),initialScale=.963f)+slideInHorizontally(tween(330)) { if(targetState>initialState) it/10 else -it/10 })
                     .togetherWith(fadeOut(tween(130))+scaleOut(tween(175),targetScale=.97f))
             },label="Screen") { index ->
                 LazyColumn(Modifier.widthIn(max=760.dp).fillMaxSize(),state=states[index],
-                    contentPadding=PaddingValues(16.dp,8.dp,16.dp,110.dp),
+                    contentPadding=PaddingValues(16.dp,8.dp,16.dp,12.dp),
                     verticalArrangement=Arrangement.spacedBy(14.dp)) {
                     item {
                         Row(verticalAlignment=Alignment.CenterVertically) {
                             Image(painterResource(R.drawable.logo),null,Modifier.size(28.dp))
                             Label(" fitzen",24,bold=true)
                             Spacer(Modifier.weight(1f))
-                            LiquidIconButton({page=1;scope.launch { states[1].scrollToItem(0) }},Modifier.background(white,CircleShape)) {
+                            if(!j.demo && tour!=null && index==0) {
+                                LiquidTextButton(tour.enter) { Label("Demo",13,bold=true) }
+                                Spacer(Modifier.width(6.dp))
+                            }
+                            LiquidIconButton({page=1;scope.launch { states[1].scrollToItem(0) }}) {
                                 Icon(Icons.Default.Search,"Find a movement")
                             }
                             Spacer(Modifier.width(8.dp))
-                            LiquidIconButton({page=4},dark=true) {
+                            LiquidIconButton({page=4;scope.launch { states[4].scrollToItem(0) }},Modifier.semantics { contentDescription="Open profile settings" },dark=true) {
                                 Label(j.name.take(1).uppercase(),17,white,true)
                             }
                         }
                     }
                     when(index) {
-                        0 -> home(j,{move=it},{metric=it},{page=it},history,{saveFailed=false;result=it})
+                        0 -> home(j,{move=it},{metric=it},{page=it},history,{saveFailed=false;result=it},resumeVersion)
                         1 -> library(j,query,category,{query=it},{category=it}) { move=it }
                         2 -> {
                             reports(j,history,excluded,{saveFailed=false;result=it}) {page=1}
-                            if(account.manual.isNotEmpty()){
+                            if(account!=null && account.manual.isNotEmpty()){
                               item{Label("Other devices · manual log",18,bold=true)}
                               items(account.manual.size){i->val r=account.manual[i];Panel{
                                 Label(r.optString("title")+" · "+r.optString("amount")+" "+r.optString("unit"),bold=true)
                                 Label(r.optString("recorded_at").take(10))
                               }}
                             }
-                            if(account.remote.isNotEmpty()){
+                            if(account!=null && account.remote.isNotEmpty()){
                               item { Label("From your account",20,bold=true) }
                               items(account.remote.size){i->val row=account.remote[i];ReportCard(row){saveFailed=false;result=row}}
                             }
                         }
                         3 -> {
-                            health(j,history) {metric=it}
-                            if(account.wellness.isNotEmpty()){
+                            health(j,history,{mealOpen=true}) {metric=it}
+                            if(account!=null && account.wellness.isNotEmpty()){
                                 item{Label("Account readings",20,bold=true)}
                                 items(account.wellness.size){i->
                                   val row=account.wellness[i]
@@ -219,12 +261,29 @@ fun Fitzen(j:Journal,account:Account,resumeVersion:Int) {
                                 }
                             }
                         }
-                        4 -> item { Column { AccountPanel(account,j,history);Spacer(Modifier.height(12.dp));Profile(j) } }
+                        4 -> item {
+                            // Keep unsent account and coaching inputs composed while scrolling.
+                            Column(verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                                Label("Profile",32,bold=true)
+                                if(j.demo) Panel(cream) {
+                                    Label("Sample profile",17,bold=true)
+                                    Label("Try changing goals or logging a set. Your demo changes disappear when you exit.")
+                                } else {
+                                    if(tour!=null) LiquidButton(tour.enter,Modifier.fillMaxWidth()) { Text("Explore Demo") }
+                                    AppearancePanel()
+                                }
+                                Profile(j)
+                                if(account!=null) {
+                                    AccountPanel(account,j,history)
+                                    DeviceInfo()
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
-        Column(Modifier.align(Alignment.BottomCenter).widthIn(max=520.dp).padding(12.dp)) {
+        Column(Modifier.align(Alignment.CenterHorizontally).widthIn(max=520.dp).padding(12.dp,6.dp,12.dp,10.dp)) {
             SnackbarHost(snack)
             GlassDock(tabs,page) { destination ->
                 if(page==destination) scope.launch { states[destination].animateScrollToItem(0) }
@@ -232,8 +291,15 @@ fun Fitzen(j:Journal,account:Account,resumeVersion:Int) {
             }
         }
     }
+    if(mealOpen) MealSheet(j,{mealOpen=false},save)
     val selected=j.moves.find { it.id==move }
     if(selected!=null || metric>=0) {
-        key(move,metric) { LogSheet(selected,metrics.getOrNull(metric),{move=null;metric=-1},save,{capture=it;move=null}) }
+        key(move,metric) { LogSheet(selected,metrics.getOrNull(metric),{move=null;metric=-1},save,{ exercise ->
+            if(j.demo) result=history.find {it.exercise==exercise.id} else capture=exercise
+            move=null
+        },
+            previous=selected?.let { exercise -> j.entries.firstOrNull {
+                it.workout && it.label==exercise.name && it.unit==exercise.unit
+            } }) }
     }
 }

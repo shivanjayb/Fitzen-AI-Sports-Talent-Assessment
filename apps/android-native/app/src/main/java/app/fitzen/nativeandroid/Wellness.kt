@@ -56,20 +56,9 @@ fun recoveryDetails(entries:List<Entry>,goal:Double):RecoveryDetails {
 }
 
 @Composable
-fun MealPanel(j:Journal) {
-    var adding by rememberSaveable {mutableStateOf(false)}
-    var food by rememberSaveable { mutableStateOf("") }
-    var calories by rememberSaveable { mutableStateOf("") }
-    var protein by rememberSaveable { mutableStateOf("") }
-    val ctx=androidx.compose.ui.platform.LocalContext.current
-    val scope=rememberCoroutineScope()
-    var carbs by rememberSaveable{mutableStateOf("")}
-    var fat by rememberSaveable{mutableStateOf("")}
-    var detail by rememberSaveable{mutableStateOf("")}
+fun MealPanel(j:Journal,open:()->Unit) {
     val today=day(0).localDate()
     val meals=j.entries.filter {it.unit=="kcal" && !it.workout && it.date.localDate()==today}
-    val cal=calories.toIntOrNull()
-    val grams=protein.replace(',','.').toDoubleOrNull()
     Column(Modifier.fillMaxWidth().glass().animateContentSize()) {
         Box(Modifier.fillMaxWidth().heightIn(min=170.dp).clip(rounded).background(ink)) {
             Image(painterResource(R.drawable.food),null,Modifier.matchParentSize(),contentScale=ContentScale.Crop)
@@ -77,47 +66,21 @@ fun MealPanel(j:Journal) {
                 .padding(18.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Label("Nutrition today",17,white,true)
                 Label("${meals.sumOf {it.value.toInt()}} kcal",29,white,true)
-                Label("%.1f g protein  ·  %d meals".format(meals.sumOf {it.protein?:0.0},meals.size),13,white)
+                Label("%.1f g protein  ·  %d".format(meals.sumOf {it.protein?:0.0},meals.size)+if(meals.size==1)" meal" else " meals",13,white)
                 Label("%.1f g carbs · %.1f g fat logged".format(meals.sumOf{it.carbs?:0.0},meals.sumOf{it.fat?:0.0}),13,white)
-                LiquidTextButton({adding=!adding}) {
-                    Label(if(adding)"Cancel" else "Add meal  +",14,bold=true)
+                LiquidTextButton(open) {
+                    Label("Add meal  +",14,bold=true)
                 }
             }
         }
-        if(adding) Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            LiquidOutlinedTextField(food,{food=it.take(100);detail="";calories="";protein="";carbs="";fat=""},Modifier.fillMaxWidth(),singleLine=true,label={ Text("Meal name") })
-            MealPhoto{food=it;detail="";calories="";protein="";carbs="";fat=""}
-            LiquidTextButton({
-                val input=food
-                scope.launch{
-                    val result=runCatching{estimateMeal(ctx,input)}.getOrNull()
-                    if(input==food){
-                        if(result==null || result.has("error"))detail="Try 2 eggs and 1 banana, or use label values."
-                        else{
-                            calories=result.getString("calories")
-                            protein=result.getString("protein")
-                            carbs=result.getString("carbs")
-                            fat=result.getString("fat")
-                            detail=result.getString("portions")+" · "+result.getString("note")
-                        }
-                    }
+        if(meals.isNotEmpty()) Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            meals.take(3).forEach { meal ->
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Label(meal.date.formatDay("HH:mm"),12,muted)
+                    Label(meal.label,14,bold=true,lines=2,modifier=Modifier.weight(1f))
+                    Label(meal.amount,14,bold=true)
                 }
-            },enabled=food.isNotBlank()){Text("Estimate from description")}
-            if(detail.isNotEmpty()) Label(detail,13,muted)
-            Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                LiquidOutlinedTextField(carbs,{carbs=it.take(6)},Modifier.weight(1f),label={Text("Carbs g")})
-                LiquidOutlinedTextField(fat,{fat=it.take(6)},Modifier.weight(1f),label={Text("Fat g")})
             }
-            Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                LiquidOutlinedTextField(calories,{calories=it.take(5)},Modifier.weight(1f),singleLine=true,
-                    keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),label={ Text("Calories") })
-                LiquidOutlinedTextField(protein,{protein=it.take(6)},Modifier.weight(1f),singleLine=true,
-                    keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),label={ Text("Protein (g)") })
-            }
-            LiquidButton({
-                j.log(Entry(food.trim(),cal!!.toDouble(),"kcal",System.currentTimeMillis(),false,grams,note=detail.takeIf{it.contains(" g")} ?: "",carbs=carbs.toDoubleOrNull(),fat=fat.toDoubleOrNull()))
-                food="";calories="";protein="";detail="";carbs="";fat="";adding=false
-            },enabled=food.isNotBlank() && cal!=null && cal in 1..10000 && listOf(carbs,fat).all{ it.isBlank() || (it.toDoubleOrNull()?:-1.0) in 0.0..1000.0 } && grams!=null && grams in 0.0..1000.0) {Text("Save meal")}
         }
     }
 }
@@ -149,7 +112,7 @@ fun CheckIn(j:Journal) {
 }
 
 @Composable
-private fun MealPhoto(select:(String)->Unit){
+internal fun MealPhoto(code:String?,select:(String)->Unit){
     val context=androidx.compose.ui.platform.LocalContext.current
     var status by remember{mutableStateOf("")}
     var choices by remember{mutableStateOf(emptyList<String>())}
@@ -166,7 +129,7 @@ private fun MealPhoto(select:(String)->Unit){
                 .addOnSuccessListener{labels->
                     scope.launch{
                         choices=labels.take(8).map{it.text}.filter{
-                            runCatching{estimateMeal(context,it).has("calories")}.getOrDefault(false)
+                            runCatching{code!=null && lookupFood(code,it,1.0).has("calories")}.getOrDefault(false)
                         }.distinct().take(4)
                         status=if(choices.isEmpty())"No clear food match. Type the name and portion." else "Select a food, check the portion and estimate."
                     }

@@ -132,7 +132,7 @@ class CaptureSession(private val context:Context,private val move:Move,
         if(stage!=Stage.ACTIVE) return
         stage=Stage.FINISHING
         publish(live.copy(stage=stage,cue="Checking movement and evidence"))
-        val summary=motion!!.finish().put("id",UUID.randomUUID().toString()).put("captured",captured)
+        val summary=motion!!.finish().put("id",UUID.randomUUID().toString()).put("captured",captured).put("elapsedMs",(last-start).coerceAtLeast(0L))
             .put("source","camera").put("gap",gap).put("gesture",gesture.complete && start-challengeEnd<=30000)
         done(Assessment(summary))
     }

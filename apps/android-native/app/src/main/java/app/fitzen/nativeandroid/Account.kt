@@ -144,13 +144,23 @@ class Account(private val context:Context,private val scope:CoroutineScope) {
         profile=JSONObject();title="";remote=emptyList();manual=emptyList();wellness=emptyList();board=emptyList();message=""
         session=JSONObject()
     }
-    fun saveProfile(name:String,year:Int,publish:Boolean)=runTask{
+    fun updateSex(j:Journal,choice:String)=runTask {
+        check(owner.isNotBlank() && owner==j.owner && profile.length()>0)
+        val value=choice.takeIf { it=="male" || it=="female" } ?: JSONObject.NULL
+        request("/rest/v1/profiles?id=eq."+owner,JSONObject().put("sex",value),"PATCH")
+        profile=JSONObject(profile.toString()).put("sex",value)
+        j.chooseRunner(choice)
+        message="Profile updated"
+    }
+    fun saveProfile(name:String,year:Int,publish:Boolean,j:Journal?=null,sex:String="")=runTask{
         val values=JSONObject().put("public_boards",publish)
         if(profile.length()==0){
             values.put("id",owner).put("display_name",name.trim()).put("birth_year",year)
+            if(sex=="male" || sex=="female") values.put("sex",sex)
             request("/rest/v1/profiles",values)
+            j?.chooseRunner(sex)
         }else request("/rest/v1/profiles?id=eq."+owner,values,"PATCH")
-        profile=values
+        profile=if(profile.length()==0) values else JSONObject(profile.toString()).put("public_boards",publish)
         message="Profile saved. Sync now to submit eligible results."
     }
     fun ranks(move:Move)=runTask{
@@ -169,11 +179,12 @@ class Account(private val context:Context,private val scope:CoroutineScope) {
         if(busy){queuedSync={sync(j,history)};return}
         runTask{
             val filter="?user_id=eq."+owner
-            profile=JSONArray(request("/rest/v1/profiles?id=eq."+owner+"&select=display_name,public_boards,birth_year")).optJSONObject(0)?:JSONObject()
+            profile=JSONArray(request("/rest/v1/profiles?id=eq."+owner+"&select=display_name,public_boards,birth_year,sex")).optJSONObject(0)?:JSONObject()
+            if(profile.length()>0) j.chooseRunner(profile.optString("sex"))
             val sent=prefs.getStringSet(owner,emptySet()).orEmpty().toMutableSet()
             val day=SimpleDateFormat("yyyy-MM-dd",Locale.US)
             val entries=j.entries.filter{it.id !in sent}.map{
-                JSONObject().put("manual",it.workout).put("title",it.label).put("id",it.id).put("time",it.date).put("day",day.format(Date(it.date)))
+                JSONObject().put("manual",it.workout).put("title",it.syncTitle).put("id",it.id).put("time",it.date).put("day",day.format(Date(it.date)))
                     .put("amount",it.value).put("unit",it.unit).put("note",it.note).put("protein",it.protein).put("carbs",it.carbs).put("fat",it.fat)
             }
             val attempts=history.filter{it.id !in sent}.map{it.json}
@@ -213,7 +224,7 @@ fun AccountPanel(account:Account,j:Journal,history:List<Assessment>){
             LiquidButton({account.google()},enabled=!account.busy){Text("Continue with Google")}
             LiquidOutlinedTextField(email,{email=it},label={Text("Email")},singleLine=true)
             LiquidOutlinedTextField(password,{password=it},label={Text("Password")},singleLine=true,visualTransformation=PasswordVisualTransformation())
-            Row{
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 for(create in listOf(false,true))LiquidTextButton({account.password(email,password,create)},enabled=email.isNotBlank()&&password.length>=8&&!account.busy){
                     Text(if(create)"Create account" else "Sign in")
                 }
@@ -226,12 +237,16 @@ fun AccountPanel(account:Account,j:Journal,history:List<Assessment>){
                 LiquidTextButton({account.logout()},enabled=!account.busy){Text("Sign out")}
             }
             if(account.profile.length()==0){
+                var sex by remember {mutableStateOf("")}
                 Label("Leaderboard name · "+j.name)
+                Label("Profile sex · Mixed leaves this unspecified",13,muted)
+                RunnerChoice(sex) { sex=it }
                 LiquidOutlinedTextField(year,{year=it.take(4)},label={Text("Birth year")})
-                Row{LiquidSwitch(publish,{publish=it});Label("Share eligible results publicly")}
-                LiquidButton({account.saveProfile(j.name,year.toInt(),publish)},enabled=!account.busy&&(year.toIntOrNull()?:0) in 1920..Calendar.getInstance().get(Calendar.YEAR)){Text("Save profile")}
+                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){LiquidSwitch(publish,{publish=it});Label("Share eligible results publicly")}
+                LiquidButton({account.saveProfile(j.name,year.toInt(),publish,j,sex)},enabled=!account.busy&&(year.toIntOrNull()?:0) in 1920..Calendar.getInstance().get(Calendar.YEAR)){Text("Save profile")}
             }else{
-                Row{LiquidSwitch(account.profile.optBoolean("public_boards"),{account.saveProfile("",0,it)},enabled=!account.busy);Label("Public leaderboard")}
+                AccountRunner(account,j)
+                Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){LiquidSwitch(account.profile.optBoolean("public_boards"),{account.saveProfile("",0,it)},enabled=!account.busy);Label("Public leaderboard")}
                 LiquidButton({expanded=true}){Text("World leaderboard")}
                 DropdownMenu(expanded,{expanded=false}){j.moves.forEach{m->DropdownMenuItem({Text(m.name)},{expanded=false;account.ranks(m)})}}
                 Label(account.title,16,bold=true)

@@ -18,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -37,17 +38,21 @@ private val features=listOf(
     Feature(R.drawable.jump,"Power","Vertical jump","countermovement-jump")
 )
 
-fun LazyListScope.home(j:Journal, open:(String)->Unit, health:(Int)->Unit, go:(Int)->Unit,history:List<Assessment>,show:(Assessment)->Unit) {
+fun LazyListScope.home(j:Journal, open:(String)->Unit, health:(Int)->Unit, go:(Int)->Unit,history:List<Assessment>,show:(Assessment)->Unit,resumeVersion:Int) {
     item {
         val hour=Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
         val greeting=if(hour<12) "morning" else if(hour<17) "afternoon" else "evening"
         Label(day(0).formatDay("EEEE, MMMM d"),13,muted)
         Label("Good $greeting, "+j.name.substringBefore(" "),28,bold=true,lines=2)
     }
-    item { Week(j.entries.filter { it.workout } + history.filter {it.assessed}.map {it.entry()}) {go(2)} }
+    item { Week(j.entries.filter { it.workout } + history.filter {it.assessed}.map {it.entry()},j.weeklyGoal) {go(2)} }
+    if(j.demo) {
+        item { history.firstOrNull()?.let { a -> ReplayFeature(a) {show(a)} } }
+        item { DemoWatch() }
+    } else if(android.os.Build.VERSION.SDK_INT>=34) item("watch-top") { HomeWatch(j,resumeVersion) }
     item { ActivityDeck(j.moves,open) }
     item { DailyCheck(history,open) }
-    history.firstOrNull()?.let { latest -> item { ReportCard(latest) { show(latest) } } }
+    if(!j.demo) history.firstOrNull()?.let { latest -> item { ReportCard(latest) { show(latest) } } }
     item {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Label("Your signals",21,bold=true,modifier=Modifier.weight(1f))
@@ -61,7 +66,7 @@ fun LazyListScope.home(j:Journal, open:(String)->Unit, health:(Int)->Unit, go:(I
         HorizontalPager(pager, pageSpacing=12.dp) { i ->
             val f=features[i]
             Box(Modifier.fillMaxWidth().heightIn(min=274.dp).clip(rounded).background(ink)) {
-                Image(painterResource(f.photo),null,Modifier.matchParentSize(),
+                Image(painterResource(if(i==0) runnerPhoto(LocalRunner.current,dayIndex(day(0))+1) else f.photo),null,Modifier.matchParentSize(),
                     contentScale=ContentScale.Crop,alignment=Alignment.CenterEnd)
                 Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent,ink.copy(.9f))))
                     .heightIn(min=274.dp).padding(20.dp),verticalArrangement=Arrangement.Bottom) {
@@ -89,7 +94,7 @@ fun LazyListScope.home(j:Journal, open:(String)->Unit, health:(Int)->Unit, go:(I
 }
 
 @Composable
-fun Week(entries:List<Entry>, reports:()->Unit) {
+fun Week(entries:List<Entry>,goal:Int=3, reports:()->Unit) {
     val today=day(0).formatDay("yyyyMMdd")
     val dates=remember(today) { (-6..0).map { day(it) } }
     val counts=remember(entries,today) {
@@ -98,13 +103,21 @@ fun Week(entries:List<Entry>, reports:()->Unit) {
     }
     val active=counts.count {it>0}
     var selected by rememberSaveable(today) { mutableIntStateOf(6) }
+    val tick=rememberTick()
+    fun chooseDay(i:Int) {
+        if(i!=selected) tick()
+        selected=i
+    }
     val drift by animateFloatAsState((6-selected)/6f,spring(.81f,220f),label="Landscape")
     Box(Modifier.fillMaxWidth().clip(rounded).background(ink).border(1.dp,white.copy(.65f),rounded)) {
-        Image(painterResource(R.drawable.run),null,Modifier.matchParentSize().graphicsLayer {
-            scaleX=1.06f
-            scaleY=scaleX
-            translationX=(drift-.5f)*size.width*.05f
-        },contentScale=ContentScale.Crop,alignment=Alignment.CenterEnd)
+        val photo=runnerPhoto(LocalRunner.current,dayIndex(dates[selected]))
+        Crossfade(photo,Modifier.matchParentSize(),animationSpec=tween(330),label="Daily runner") { art ->
+            Image(painterResource(art),null,Modifier.fillMaxSize().graphicsLayer {
+                scaleX=1.06f
+                scaleY=scaleX
+                translationX=(drift-.5f)*size.width*.05f
+            },contentScale=ContentScale.Crop,alignment=Alignment.Center)
+        }
         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(
             Color(0xf00f1b31),Color(0x9a162337),Color.Transparent)))
             .background(Brush.verticalGradient(listOf(Color.Transparent,Color(0x770f1927)))))
@@ -116,7 +129,7 @@ fun Week(entries:List<Entry>, reports:()->Unit) {
             Row(Modifier.padding(start=6.dp,top=3.dp),verticalAlignment=Alignment.Bottom) {
                 Dots(active,"$active training days",48.dp)
                 Spacer(Modifier.width(10.dp))
-                Label(if(active>=3)"Goal met" else "of 3 days",17,white,true)
+                Label(if(active>=goal)"Goal met" else if(goal==1)"of 1 day" else "of $goal days",17,white,true)
             }
             AnimatedContent(selected,label="Day count",modifier=Modifier.padding(6.dp,8.dp,0.dp,12.dp)) { i ->
                 val date=if(i==6) "Today" else dates[i].formatDay("d MMM")
@@ -124,18 +137,25 @@ fun Week(entries:List<Entry>, reports:()->Unit) {
                     0->"No sets logged";1->"1 set logged";else->"$n sets logged"
                 },13,white)
             }
+            val marker=animateFloatAsState(selected.toFloat(),spring(.88f,430f),label="Selected day")
+            val rtl=androidx.compose.ui.platform.LocalLayoutDirection.current==LayoutDirection.Rtl
             Row(Modifier.fillMaxWidth().glass(true,RoundedCornerShape(19.dp)).padding(4.dp)
+                .drawBehind {
+                    val slot=size.width/7
+                    val position=if(rtl) 6f-marker.value else marker.value
+                    drawRoundRect(white,Offset(position*slot,0f),Size(slot,size.height),CornerRadius(15.dp.toPx()))
+                }
                 .pointerInput(today) {
                     detectHorizontalDragGestures { change,_ ->
                         change.consume()
-                        selected=(change.position.x/size.width*7).toInt().coerceIn(0,6)
+                        val hit=(change.position.x/size.width*7).toInt().coerceIn(0,6)
+                        chooseDay(if(rtl) 6-hit else hit)
                     }
-                },horizontalArrangement=Arrangement.spacedBy(2.dp)) {
+                }) {
                 dates.forEachIndexed { i,t ->
-                    val text=if(i==selected) ink else white
-                    val shade by animateColorAsState(if(i==selected) white else Color.Transparent,tween(190),label="Day")
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp)).background(shade)
-                        .selectable(i==selected) { selected=i }.padding(vertical=5.dp),
+                    val text=if(kotlin.math.abs(marker.value-i)<.5f) ink else white
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(15.dp))
+                        .selectable(i==selected) { chooseDay(i) }.padding(vertical=5.dp),
                         horizontalAlignment=Alignment.CenterHorizontally) {
                         Label(t.formatDay("EEE"),11,text,lines=1)
                         Label(t.formatDay("d"),15,text,true)
@@ -154,12 +174,12 @@ val metrics=listOf(Metric("Resting pulse","bpm",400.0),Metric("HRV","ms",2000.0)
 
 fun LazyListScope.signalRows(j:Journal,open:(Int)->Unit) {
     items(2) { row ->
-        Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             for(i in row*2..row*2+1) {
                 val m=metrics[i]
                 val points=j.entries.filter {it.label==m.title&&it.unit==m.unit}.take(10).reversed()
                 val color=if(i==0||i==3) white else ink
-                Box(Modifier.weight(1f).glass(color==white).liquidClick {open(i)}) {
+                Box(Modifier.weight(1f).fillMaxHeight().glass(color==white).liquidClick {open(i)}) {
                     if(i==3) Image(painterResource(R.drawable.night),null,Modifier.matchParentSize(),
                         contentScale=ContentScale.Crop,alpha=.52f)
                     Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {

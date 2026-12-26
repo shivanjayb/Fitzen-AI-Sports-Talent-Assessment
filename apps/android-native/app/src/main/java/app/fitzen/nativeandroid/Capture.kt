@@ -61,7 +61,7 @@ fun Capture(move:Move,close:()->Unit,finished:(Assessment)->Unit) {
     Box(Modifier.fillMaxSize().background(ink).safeDrawingPadding(),contentAlignment=Alignment.Center) {
         if(!granted) {
             Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
-                Image(painterResource(R.drawable.run),null,Modifier.fillMaxWidth().height(215.dp).clip(rounded),
+                Image(painterResource(runnerPhoto(LocalRunner.current,dayIndex(day(0)))),null,Modifier.fillMaxWidth().height(215.dp).clip(rounded),
                     contentScale=ContentScale.Crop,alignment=Alignment.CenterEnd)
                 Label("Camera coaching",30,white,true)
                 Label("Fitzen tracks your movement on this phone. Your report includes a simplified joint replay. No video is stored or uploaded.",16,white)
