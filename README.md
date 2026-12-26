@@ -4,7 +4,19 @@
 
 **See how you move.**
 
-Count reps with your phone camera, check your form and replay the exact moment a rep fell short.
+Three squats. Two on target. Watch how FITZEN uses your phone camera to spot the difference.
+
+**Watch the 60-second Android demo with sound**
+
+</div>
+
+https://github.com/user-attachments/assets/93470d47-2685-49c5-8219-6d039832c3d0
+
+<div align="center">
+
+[Open video](https://github.com/user-attachments/assets/93470d47-2685-49c5-8219-6d039832c3d0) · [Download 1080p MP4](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/download/android-v6.2.0/FITZEN-Android-Demo.mp4) · [Transcript and captions](docs/android-demo.md)
+
+*The demo uses sample data. The AI review and international coaching screens at 0:40 are design previews.*
 
 ### [Download the Android APK · 6.2.0](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/download/android-v6.2.0/FITZEN-6.2.0-Portfolio.apk)
 
