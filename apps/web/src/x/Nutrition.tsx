@@ -103,7 +103,7 @@ export default function Nutrition() {
         </div>
       </Card>
 
-      <Card tone="dark" className="x-nutrition-balance">
+      <Card className="x-nutrition-balance">
         <CardHead title={<>Daily balance <span className="x-nutrition-muted">· {meals.length} {meals.length === 1 ? 'entry' : 'entries'}</span></>} />
         <Stat value={fmt(sum('calories'))} unit="/kcal" big={44} />
         <span className="x-caption">{day === today ? 'Today' : label} · estimated from your logged meals</span>

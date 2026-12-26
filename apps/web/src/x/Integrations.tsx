@@ -25,7 +25,7 @@ const VENDORS: Record<Vendor, { name: string; record: string; how: string; accep
 function Source({ dark, logo, hot, name, small, children, meta, soon, action }: {
   dark?: boolean; logo: ReactNode; hot?: boolean; name: string; small: string; children: ReactNode; meta?: string; soon?: boolean; action: ReactNode;
 }) {
-  return <Card tone={dark ? 'dark' : 'light'} className="x-source">
+  return <Card tone="light" className="x-source">
     <div className="x-source-head">
       <span className={`x-source-logo${hot ? ' hot' : ''}`} aria-hidden>{logo}</span>
       <span className="x-source-name"><h2>{name}</h2><small>{small}</small></span>
@@ -102,7 +102,7 @@ function LiveCard({ onImport }: { onImport: () => void }) {
     try { await saveToday('Bluetooth heart rate', values); setMsg(`${what} saved for today.`); }
     catch (e) { setMsg(e instanceof Error ? e.message : 'Could not save.'); }
   };
-  return <Card tone="dark" className="x-source">
+  return <Card className="x-source">
     <div className="x-source-head">
       <span className="x-source-logo hot" aria-hidden><Icon name="heart" /></span>
       <span className="x-source-name"><h2>Bluetooth watch or strap</h2><small>Live heart rate · {supported ? 'Available in this browser' : 'Not available in this browser'}</small></span>

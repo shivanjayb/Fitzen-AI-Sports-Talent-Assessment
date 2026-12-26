@@ -88,3 +88,26 @@ test('data only up to yesterday: no recovery reading for today', () => {
   const week = R.recoveryDays([day(2026, 11, 9), today], (id) => id === 'hrv' ? hrv : [], 8);
   assert.ok(week[0] && week[1] === null);
 });
+
+const L = await load('homeLayout.ts');
+test('home layout: every default is valid and survives a save', () => {
+  for (const name of Object.keys(L.PRESETS)) assert.deepEqual(L.readLayout(JSON.parse(JSON.stringify(L.preset(name)))), L.preset(name));
+  for (const id of Object.keys(L.WIDGETS)) assert.deepEqual(L.readLayout([L.newItem(id)]), [L.newItem(id)]);
+});
+test('home layout: bad saved data is dropped or repaired, and the old format keeps its removals', () => {
+  assert.deepEqual(L.readLayout([null, { id: 'nope' }, { id: 'constructor' }, { id: 'hrv', size: 'xl', look: 'neon' }, { id: 'hrv' }]), [{ id: 'hrv', size: 's', look: 'ember' }]);
+  assert.deepEqual(L.readLayout([]), []);
+  assert.deepEqual(L.readLayout(null), L.preset('Balanced'));
+  const ids = L.readLayout(null, { order: ['hr'], removed: ['sleep', 'hr'] }).map((x) => x.id);
+  assert.ok(!ids.includes('sleep') && !ids.includes('hr') && ids.includes('hrv'));
+});
+test('home layout: move, resize and restyle', () => {
+  const a = ['hrv', 'rhr', 'hr'].map(L.newItem), ids = (xs) => xs.map((x) => x.id).join();
+  assert.equal(ids(L.moveTo(a, 'hrv', 2)), 'rhr,hr,hrv');
+  assert.equal(ids(L.moveTo(a, 'hr', 0)), 'hr,hrv,rhr');
+  assert.equal(L.moveTo(a, 'hrv', -1), a);
+  let sleep = L.newItem('sleep');
+  assert.equal(sleep.look, 'photo');
+  while (sleep.size !== 's') sleep = L.step(sleep, 'size');
+  assert.notEqual(sleep.look, 'photo');
+});

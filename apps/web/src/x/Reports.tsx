@@ -62,7 +62,7 @@ export default function Reports() {
   return <div className="x-reports">
     <PageHead title="Reports" subtitle="Every session you’ve recorded, with its full report."><RouteAction className="x-btn" to="/history">History <Icon name="arrow" /></RouteAction></PageHead>
     <div className="x-grid x-reports-grid">
-      <Card tone="dark">
+      <Card>
         <CardHead title="Total sessions" />
         <Stat value={all.length} unit={all.length === 1 ? 'session' : 'sessions'} />
         <span className="x-caption">{real.length} measured · {all.length - real.length} demo</span>
@@ -77,7 +77,7 @@ export default function Reports() {
         <Stat value={best ? best.report.formScore : '—'} unit="/ 100" />
         <span className="x-caption">{best ? `${best.report.name} · ${shortDate(new Date(best.report.startedAt))}` : 'Appears after your first measured session'}</span>
       </Card>
-      <Card tone="night">
+      <Card>
         <CardHead title="Verified vs review" />
         <Stat value={verdicts.genuine} unit="verified" />
         <span className="x-caption">{verdicts.review} to review · {verdicts.suspect} flagged</span>

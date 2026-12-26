@@ -90,7 +90,7 @@ export default function Train() {
         value={sessionMode} onChange={(i) => transition(() => setSessionMode(i))} size="sm" />
     </div>
     <div className="x-train-hero" data-session={sessionMode}>
-      <Card tone="dark" className="x-train-live">
+      <Card className="x-train-live">
         <Athlete def={LEAD} />
         <CardHead title="Live session" />
         <Stat value={EXERCISES.length} unit="movements" />

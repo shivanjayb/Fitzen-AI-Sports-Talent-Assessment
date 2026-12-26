@@ -8,17 +8,17 @@ import { METRICS, dayStart, fmt, longDate, mean, pointsFor, shortDate, useDataVe
 export { Icon, type IconName };
 
 /* ---------- building blocks ---------- */
-export type Tone = 'light' | 'dark' | 'night' | 'pulse' | 'orange';
+export type Tone = 'light' | 'night' | 'pulse' | 'orange';
 export const Marker = () => <span className="x-marker" aria-hidden />;
 export const Soon = ({ label = 'Coming soon' }: { label?: string }) => <span className="x-soon-tag">{label}</span>;
 
-export function Card({ tone = 'light', className = '', style, children, as = 'section', onClick, label, metric }: {
-  tone?: Tone; className?: string; style?: React.CSSProperties; children: ReactNode; as?: 'section' | 'div' | 'article'; onClick?: () => void; label?: string; metric?: string;
+export function Card({ tone = 'light', className = '', style, children, as = 'section', onClick, label, metric, photo }: {
+  tone?: Tone; className?: string; style?: React.CSSProperties; children: ReactNode; as?: 'section' | 'div' | 'article'; onClick?: () => void; label?: string; metric?: string; photo?: string;
 }) {
   const Tag = as;
-  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-metric={metric} data-theme={tone === 'dark' || tone === 'night' || tone === 'pulse' ? 'dark' : undefined}>
-    {tone === 'light' && <GlassCard className="fit-pane" aria-hidden padding="0" radius="inherit" />}
-    {children}
+  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-metric={metric} data-photo={photo ? '' : undefined} data-theme={tone === 'night' || tone === 'pulse' ? 'dark' : undefined}>
+    {photo ? <><img className="w-photo" src={photo} alt="" /><div className="w-panel">{children}</div></>
+      : <>{tone === 'light' && <GlassCard className="fit-pane" aria-hidden padding="0" radius="inherit" />}{children}</>}
   </Tag>;
 }
 
@@ -181,15 +181,15 @@ function MetricExplorer({ id, group, onMove, onClose }: { id: string; group: str
 }
 
 /** A standard metric tile: title, badge vs 30-day average, big number, 14-day mini chart, opens the explorer. */
-export function MetricTile({ id, tone = 'light', group, lastLabel, className, style, children }: {
-  id: string; tone?: Tone; group?: string[]; lastLabel?: string; className?: string; style?: React.CSSProperties; children?: ReactNode;
+export function MetricTile({ id, tone = 'light', group, lastLabel, className, style, photo, children }: {
+  id: string; tone?: Tone; photo?: string; group?: string[]; lastLabel?: string; className?: string; style?: React.CSSProperties; children?: ReactNode;
 }) {
   const m = METRICS[id]!;
   const { open } = useExplore();
   const sample = useSampleMode(); useDataVersion();
   const month = pointsFor(id, 30, sample);
   const last = lastLabel ?? 'Today';
-  if (!month.length) return <Card tone={tone} className={className} style={style}>
+  if (!month.length) return <Card tone={tone} photo={photo} className={className} style={style}>
     <CardHead title={m.label} />
     <p className="x-empty" style={{ marginTop: 22 }}>{m.label} appears once a connected source records it.</p>
     <div style={{ marginTop: 12 }}><RouteAction className="x-btn ghost small" to="/integrations">Connect a source</RouteAction></div>
@@ -198,7 +198,7 @@ export function MetricTile({ id, tone = 'light', group, lastLabel, className, st
   const recent = month.slice(-14);
   const latest = month[month.length - 1]!.date;
   const caption = sample || +latest === +dayStart() ? last : `Last recorded ${shortDate(latest)}`;
-  return <Card tone={tone} metric={id} className={className} style={style}>
+  return <Card tone={tone} metric={id} photo={photo} className={className} style={style}>
     <CardHead title={m.label} badge={month.length > 1 ? vs.text : undefined} badgeTitle={vs.title} onOpen={() => open(id, group)} />
     <Stat value={fmt(vs.last, m.digits)} unit={m.unit} />
     <span className="x-caption">{caption}</span>
