@@ -29,6 +29,11 @@ fun Modifier.sky(page:Int):Modifier {
         3 -> Color(0xffffc396)
         else -> Color(0xff97d6d1)
     },tween(420),label="Sky")
+    if(glassStrength==0f) return drawBehind {
+        drawRect(Color(0xfff3f4f6))
+        drawRect(Brush.radialGradient(listOf(light.copy(.36f),Color.Transparent),
+            Offset(size.width,0f),size.minDimension*.94f))
+    }
     return drawBehind {
         drawRect(Brush.linearGradient(listOf(Color(0xfff7f5ee),Color(0xffeaf0ff),Color(0xfff9f8fc))))
         drawRect(Brush.radialGradient(listOf(light,Color.Transparent),
@@ -76,6 +81,11 @@ fun GlassDock(tabs:List<Pair<String,ImageVector>>,page:Int,select:(Int)->Unit) {
     var finger by remember {mutableStateOf<Float?>(null)}
     var inside by remember {mutableStateOf(false)}
     val last=tabs.lastIndex
+    val tick=rememberTick()
+    fun activate(i:Int) {
+        if(page!=i) tick()
+        select(i)
+    }
     val target=if(inside) finger?:page.toFloat() else page.toFloat()
     val lens by animateFloatAsState(target,if(finger==null) spring(.74f,520f) else snap(),label="Lens")
     val tail by animateFloatAsState(target,spring(.88f,275f),label="Glass tail")
@@ -92,7 +102,7 @@ fun GlassDock(tabs:List<Pair<String,ImageVector>>,page:Int,select:(Int)->Unit) {
                 onDragEnd={
                     val index=finger?.roundToInt()
                     finger=null
-                    if(inside && index!=null && index!=page) select(index)
+                    if(inside && index!=null && index!=page) activate(index)
                 }) { change,_ -> change.consume();preview(change.position) }
         }.semantics {contentDescription="Navigation"}) {
         val slot=maxWidth/tabs.size
@@ -110,7 +120,7 @@ fun GlassDock(tabs:List<Pair<String,ImageVector>>,page:Int,select:(Int)->Unit) {
                 val focus=(1f-distance).coerceIn(0f,1f)
                 val tint=if(distance<.52f)white else muted
                 Column(Modifier.weight(1f).clip(CircleShape)
-                    .selectable(i==page,role=Role.Tab,onClick={select(i)})
+                    .selectable(i==page,role=Role.Tab,onClick={activate(i)})
                     .padding(vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                     Icon(icon,null,Modifier.size(22.dp).graphicsLayer {
                         scaleX=1+focus*(.08f+.13f*rise)

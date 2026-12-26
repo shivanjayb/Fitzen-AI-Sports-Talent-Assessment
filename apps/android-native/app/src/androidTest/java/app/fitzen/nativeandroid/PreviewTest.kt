@@ -1,6 +1,7 @@
 package app.fitzen.nativeandroid
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -20,11 +21,74 @@ class PreviewTest {
         override fun before() { UiDevice.getInstance(runner).wakeUp() }
     }
     @get:Rule(order=1) val ui=createAndroidComposeRule<ComponentActivity>()
-    private fun render(name:String) {
-        val original=ui.onRoot().captureToImage().asAndroidBitmap()
+    private fun render(name:String,node:SemanticsNodeInteraction=ui.onRoot()) {
+        val original=node.captureToImage().asAndroidBitmap()
         val image=Bitmap.createScaledBitmap(original,430,430*original.height/original.width,true)
         File(ui.activity.cacheDir,"$name.png").outputStream().use {image.compress(Bitmap.CompressFormat.PNG,100,it)}
     }
+    @Test fun welcomeAndGoals() {
+        val journal=Journal(ui.activity,demo=true)
+        var finished=false
+        var demo=false
+        ui.setContent { Welcome(journal,{demo=true},{finished=true}) }
+        render("recruit-welcome")
+        ui.onNodeWithText("Explore Demo").performClick()
+        check(demo)
+        repeat(2) { ui.onNodeWithContentDescription("Next introduction").performClick();ui.waitForIdle() }
+        ui.onNodeWithText("Get started").performClick()
+        ui.onNodeWithText("5").performClick()
+        ui.onNodeWithText("Start training").performScrollTo().performClick()
+        ui.runOnIdle { check(finished && journal.weeklyGoal==5) }
+    }
+
+    @Test fun exploreAndExit() {
+        val ctx=object:android.content.ContextWrapper(ui.activity) {
+            override fun getSharedPreferences(name:String,mode:Int)=baseContext.getSharedPreferences("tour-test",mode)
+        }
+        ctx.getSharedPreferences("tour-test",0).edit().clear().commit()
+        val guest=Journal(ctx)
+        guest.rename("Sam")
+        val account=Account(ui.activity, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main))
+        ui.setContent { FitzenRoot(guest,account,0) }
+        val entry=ui.onAllNodesWithText("Explore Demo")
+        if(entry.fetchSemanticsNodes().isEmpty()) ui.onNodeWithText("Demo").performClick()
+        else entry[0].performClick()
+        ui.waitUntil(8000) { ui.onAllNodesWithContentDescription("Open sample replay").fetchSemanticsNodes().isNotEmpty() }
+        ui.waitForIdle()
+        render("recruit-home")
+        ui.onNodeWithContentDescription("Open sample replay").performClick()
+        val reports=demoAssessments(ui.activity)
+        check(reports.size==4 && reports.none {it.comparable})
+        reports.forEachIndexed { i,a ->
+            ui.onNodeWithText(a.name).assertExists()
+            ui.onNodeWithText("Play").performScrollTo()
+            ui.mainClock.autoAdvance=false
+            try {
+                ui.onNodeWithText("Play").performClick()
+                ui.mainClock.advanceTimeBy(360)
+                ui.onNodeWithText("Pause").assertExists().performClick()
+                ui.mainClock.advanceTimeBy(64)
+            } finally { ui.mainClock.autoAdvance=true }
+            ui.onNodeWithContentDescription("Movement timeline").performScrollTo().performTouchInput { swipeRight() }
+            if(i==0) render("recruit-replay")
+            ui.onNodeWithText("Next replay").performScrollTo().performClick()
+        }
+        ui.onNodeWithText("‹  Reports").performClick()
+        ui.onNodeWithText("Health").performClick()
+        ui.onNodeWithText("Recovery estimate").assertIsDisplayed()
+        ui.onNodeWithText("Track meal").performClick()
+        ui.onNodeWithText("Photograph meal").assertDoesNotExist()
+        ui.onNodeWithText("Roti").performClick()
+        ui.waitUntil(8000) { ui.onAllNodesWithText("120 kcal").fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("Save meal").performScrollTo().performClick()
+        ui.onNodeWithText("Profile").performClick()
+        ui.onNodeWithText("Sample profile").assertIsDisplayed()
+        ui.onNodeWithText("Continue with Google").assertDoesNotExist()
+        ui.onNodeWithText("Exit demo").performClick()
+        ui.onNodeWithText("Demo · Sample data").assertDoesNotExist()
+        check(guest.entries.isEmpty() && Journal(ctx).entries.isEmpty() && Journal(ctx).name=="Sam")
+    }
+
     @Test fun overview() {
         val data=object:android.content.ContextWrapper(ui.activity) {
             override fun getSharedPreferences(name:String,mode:Int)=baseContext.getSharedPreferences("preview-empty",mode)
@@ -124,6 +188,179 @@ class PreviewTest {
             ui.waitForIdle()
         }
     }
+    @Test fun manualSetControls() {
+        val move=Move("squat","Squat","Strength","",emptyList(),"reps",null)
+        var saved:Entry?=null
+        ui.setContent { LogSheet(move,null,{}, {saved=it}, {}) }
+        val field=ui.onNode(hasSetTextAction() and hasText("Enter reps"))
+        val save=ui.onNodeWithText("Save set")
+        save.assertIsNotEnabled()
+        ui.onNodeWithContentDescription("Increase reps").performScrollTo().performClick()
+        field.assertTextContains("1")
+        ui.onNodeWithContentDescription("Decrease reps").assertIsNotEnabled()
+        ui.onNodeWithContentDescription("Adjust reps").performScrollTo().performTouchInput { swipeLeft() }
+        ui.onNodeWithContentDescription("Decrease reps").assertIsEnabled()
+        field.performTextReplacement("99999")
+        ui.onNodeWithContentDescription("Increase reps").assertIsNotEnabled()
+        field.performTextReplacement("12")
+        ui.onNodeWithContentDescription("Decrease reps").performScrollTo().performClick()
+        field.assertTextContains("11")
+        val weight=ui.onNode(hasSetTextAction() and hasText("Added weight (kg)"))
+        weight.performScrollTo().performTextReplacement("-1")
+        save.assertIsNotEnabled()
+        weight.performTextReplacement("22,5")
+        ui.onNodeWithText("247.50 kg lifted this set").assertExists()
+        check(saved==null)
+        save.performScrollTo().assertIsEnabled().performClick()
+        ui.runOnIdle { check(saved?.value==11.0 && saved?.unit=="reps" && saved?.weightKg==22.5) }
+        render("manual",ui.onNode(isDialog()))
+    }
+
+    @Test fun nutritionLookup() {
+        var saved:Entry?=null
+        ui.setContent {
+            androidx.compose.foundation.layout.Column(
+                androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())
+            ) { MealEditor { saved=it } }
+        }
+        val field=ui.onNode(hasSetTextAction())
+        val save=ui.onNodeWithText("Save meal")
+        fun waitFor(label:String) = ui.waitUntil(6000) {
+            ui.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()
+        }
+        field.performTextReplacement("rot")
+        waitFor("Roti")
+        ui.onNodeWithText("Roti").performClick()
+        waitFor("120 kcal")
+        ui.onNodeWithText("2×").performClick()
+        waitFor("240 kcal")
+        field.performTextReplacement("unlisted dish")
+        save.assertIsNotEnabled()
+        field.performTextReplacement("100 g paneer")
+        waitFor("266 kcal")
+        render("food")
+        save.performScrollTo().performClick()
+        ui.runOnIdle { check(saved?.protein==18.0 && saved?.fat==20.0 && saved?.carbs==4.0 && saved?.value==266.0) }
+    }
+
+    @Test fun mealSheetPersistsAndReuses() {
+        val data=object:android.content.ContextWrapper(ui.activity) {
+            override fun getSharedPreferences(name:String,mode:Int)=baseContext.getSharedPreferences("food-test",mode)
+        }
+        data.getSharedPreferences("food-test",0).edit().clear().commit()
+        val journal=Journal(data)
+        val visible=androidx.compose.runtime.mutableStateOf(true)
+        ui.setContent {
+            if(visible.value) MealSheet(journal,{visible.value=false}) {
+                journal.log(it)
+                visible.value=false
+            }
+        }
+        ui.onNodeWithText("Roti").performClick()
+        ui.waitUntil(6000) { ui.onAllNodesWithText("120 kcal").fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("2×").performClick()
+        ui.waitUntil(6000) { ui.onAllNodesWithText("240 kcal").fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("Save meal").performScrollTo().performClick()
+        ui.waitForIdle()
+        val meal=Journal(data).entries.single()
+        check(meal.value==240.0 && meal.protein==7.0 && meal.carbs==36.0 && meal.fat==7.4)
+        check(meal.note.contains("80 g"))
+        ui.runOnIdle { visible.value=true }
+        ui.onNodeWithText("2× (Roti)").performClick()
+        ui.onNodeWithText("240").assertExists()
+        ui.onNodeWithText("Save meal").assertIsEnabled()
+        check(journal.entries.size==1)
+    }
+
+    @Test fun watchSampleBoundaries() {
+        val samples=listOf(9L,10L,11L,11L,20L).map { WatchSample(it,91.0,"WHOOP") }+
+            WatchSample(10L,150.0,"Google Fit")
+        val result=watchSamples(samples,WatchPeriod(10,20,true),WatchMetric.HEART)
+        check(result.map {it.time}==listOf(11L,10L))
+        check(result.all { it.source=="WHOOP" })
+        check(watchSamples(listOf(WatchSample(11,110.0,"test")),WatchPeriod(10,20,true),WatchMetric.OXYGEN).isEmpty())
+    }
+
+    // Only run against a disposable Health Connect test device with a seeded workout.
+    @Test fun healthConnectFixture() {
+        val start=InstrumentationRegistry.getArguments().getString("fixtureStart")?.toLongOrNull()
+        org.junit.Assume.assumeTrue(start!=null && android.os.Build.VERSION.SDK_INT>=34)
+        val j=Journal(ui.activity)
+        val attempt=Assessment(org.json.JSONObject()
+            .put("report",org.json.JSONObject().put("exerciseId","squat").put("name","Squat"))
+            .put("integrity",org.json.JSONObject()).put("evidence",org.json.JSONObject())
+            .put("id","test").put("captured",start!!+20000L).put("elapsedMs",40000)
+            .put("value",1).put("unit","reps").put("assessed",false))
+        val summary=androidx.compose.runtime.mutableStateOf(false)
+        ui.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(LocalWatchEnabled provides true) {
+                if(summary.value) Watch(null,attempt) else HomeWatch(j,0)
+            }
+        }
+        fun waitFor(label:String) {
+            ui.waitUntil(15000) {ui.onAllNodesWithText(label,substring=true).fetchSemanticsNodes().isNotEmpty()}
+        }
+        waitFor("93 bpm")
+        ui.waitForIdle();render("watch-home")
+        ui.onNodeWithText("97%").assertIsDisplayed()
+        ui.onNodeWithText("58 bpm").assertIsDisplayed()
+        ui.onNodeWithText("42").assertIsDisplayed()
+        ui.runOnIdle { summary.value=true }
+        waitFor("During this set")
+        waitFor("97%")
+        ui.waitForIdle();render("watch-report")
+        ui.onNodeWithText("Peak 130 bpm",substring=true).assertIsDisplayed()
+        ui.onNodeWithText("Average 120 bpm",substring=true).assertIsDisplayed()
+        ui.onNodeWithText("117 bpm").assertIsDisplayed()
+        ui.onNodeWithText("58 bpm").assertDoesNotExist()
+        ui.onNodeWithText("97%").assertIsDisplayed()
+        ui.onNodeWithText("42").assertIsDisplayed()
+    }
+
+    @Test fun runnersAndWatchTiles() {
+        val men=(0..6).map {runnerPhoto("male",it)}.toSet()
+        val women=(0..6).map {runnerPhoto("female",it)}.toSet()
+        check(men.size==3 && women.size==2 && men.intersect(women).isEmpty())
+        check((0..6).map {runnerPhoto("",it)}.toSet()==men+women)
+        val selection=androidx.compose.runtime.mutableStateOf("male")
+        ui.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(LocalRunner provides selection.value) {
+                androidx.compose.foundation.layout.Column {
+                    Week(emptyList()) {}
+                    WatchTiles(listOf(HomeReading("74","11:03"),HomeReading("98%","10:30"),HomeReading("6,125","Today")))
+                }
+            }
+        }
+        ui.onNodeWithText("74").assertIsDisplayed()
+        ui.onNodeWithText("98%").assertIsDisplayed()
+        ui.onNodeWithText("6,125").assertIsDisplayed()
+        render("runner-men")
+        ui.runOnIdle { selection.value="female" }
+        ui.waitForIdle()
+        render("runner-women")
+    }
+
+    @Test fun readingHistory() {
+        val data=object:android.content.ContextWrapper(ui.activity) {
+            override fun getSharedPreferences(name:String,mode:Int)=baseContext.getSharedPreferences("trend-test",mode)
+        }
+        data.getSharedPreferences("trend-test",0).edit().clear().commit()
+        val journal=Journal(data)
+        journal.log(Entry("HRV",38.0,"ms",day(-3),false))
+        ui.setContent { VitalGrid(journal) {} }
+        val chart=ui.onNodeWithContentDescription("HRV history")
+        chart.assertDoesNotExist()
+        ui.runOnIdle {
+            journal.log(Entry("HRV",60.0,"ms",day(-2),false))
+            journal.log(Entry("HRV",49.0,"ms",day(-1),false))
+        }
+        chart.performTouchInput { click(centerLeft) }
+        ui.onNodeWithText("38 ms").assertIsDisplayed()
+        chart.performTouchInput { swipeRight() }
+        ui.onNodeWithText("Reading 3 of 3",substring=true).assertIsDisplayed()
+        render("trends")
+    }
+
     @Test fun vitalShortcuts() {
         val journal=Journal(ui.activity)
         var destination=-1

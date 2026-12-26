@@ -35,9 +35,10 @@ fun FormReplay(a:Assessment) {
     val reps=remember(a.id){ a.report.optJSONObject("reps")?.getJSONArray("list")?.objects().orEmpty() }
     val duration=max(1f,frames.last().ms)
     val focus=reps.firstOrNull {!it.optBoolean("valid")}?:reps.firstOrNull()
-    var time by remember(a.id) { mutableFloatStateOf(if(focus!=null)
+    val demo=a.json.optString("source")=="demo"
+    var time by remember(a.id) { mutableFloatStateOf(if(demo) 0f else if(focus!=null)
         (focus.optLong("startMs")+focus.optLong("eccentricMs")).toFloat().coerceIn(0f,duration) else duration/2) }
-    var playing by remember {mutableStateOf(false)}
+    var playing by androidx.compose.runtime.saveable.rememberSaveable(a.id) {mutableStateOf(demo)}
     LaunchedEffect(playing) {
         if(!playing) return@LaunchedEffect
         val from=if(time>=duration-1) 0f else time

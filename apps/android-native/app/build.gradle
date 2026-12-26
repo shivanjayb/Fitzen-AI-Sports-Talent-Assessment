@@ -10,9 +10,16 @@ android {
         applicationId 'app.fitzen.nativeandroid'
         minSdk 24
         targetSdk 36
-        versionCode 60100
+        versionCode 60200
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        versionName '6.1.0'
+        versionName "6.2.0"
+    }
+    buildTypes {
+        portfolio {
+            initWith release
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ["release"]
+        }
     }
     buildFeatures { compose true }
     compileOptions {

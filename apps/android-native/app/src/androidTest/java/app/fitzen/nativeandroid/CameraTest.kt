@@ -17,6 +17,9 @@ class CameraTest {
     }
     @get:Rule(order=1) val permission:GrantPermissionRule=GrantPermissionRule.grant(Manifest.permission.CAMERA)
     @get:Rule(order=2) val ui=createAndroidComposeRule<MainActivity>()
+    @org.junit.Before fun openApp() {
+        if(ui.onAllNodesWithText("Skip").fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText("Skip").performClick()
+    }
     @Test fun liveFramesAndPractice() {
         ui.onNodeWithText("Start exercise").performClick()
         ui.onNodeWithText("Start camera assessment").performScrollTo().performClick()

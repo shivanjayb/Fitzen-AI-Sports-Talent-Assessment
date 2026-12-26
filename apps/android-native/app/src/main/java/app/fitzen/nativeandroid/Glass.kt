@@ -21,13 +21,17 @@ import androidx.compose.ui.unit.dp
 
 // Gradients are cached at the size of the control. No camera texture, bitmap
 // capture or per-frame blur is needed, including on API 24.
+@Composable
 fun Modifier.glass(dark:Boolean=false, shape:Shape=rounded, tint:Color=if(dark) ink else white):Modifier {
+    val strength=glassStrength
+    if(strength==0f) return clip(shape).background(tint)
     val opaque = dark || tint != white
+    fun surface(alpha:Float)=tint.copy(alpha=1f-(1f-alpha)*strength)
     return clip(shape).drawWithCache {
         val liquid = Brush.linearGradient(listOf(
-            tint.copy(alpha=if(opaque) .96f else .86f),
-            tint.copy(alpha=if(opaque) .86f else .51f),
-            tint.copy(alpha=if(opaque) .94f else .73f)
+            surface(if(opaque) .96f else .86f),
+            surface(if(opaque) .86f else .51f),
+            surface(if(opaque) .94f else .73f)
         ))
         val light = Brush.radialGradient(listOf(white.copy(if(dark) .18f else .42f), Color.Transparent),
             center=Offset(size.width*.18f, -size.height*.45f), radius=size.maxDimension.coerceAtLeast(1f)*.84f)
@@ -40,13 +44,16 @@ fun Modifier.glass(dark:Boolean=false, shape:Shape=rounded, tint:Color=if(dark) 
 // keyboard activation and nested scrolling keep Material semantics.
 @Composable
 private fun Modifier.lens(source:MutableInteractionSource):Modifier {
+    val solid=glassStrength==0f
     val pressed by source.collectIsPressedAsState()
     val depth = animateFloatAsState(if(pressed) 1f else 0f,
         spring(dampingRatio=.68f,stiffness=560f),label="Glass displacement")
-    return graphicsLayer {
-        scaleX=1f-depth.value*.026f
-        scaleY=1f-depth.value*.046f
-    }.drawWithCache {
+    val response=graphicsLayer {
+        scaleX=1f-depth.value*(if(solid) .018f else .026f)
+        scaleY=1f-depth.value*(if(solid) .018f else .046f)
+    }
+    if(solid) return response
+    return response.drawWithCache {
         val gleam=Brush.linearGradient(listOf(white.copy(.26f),Color.Transparent,white.copy(.14f)))
         onDrawWithContent {
             drawContent()
@@ -57,6 +64,8 @@ private fun Modifier.lens(source:MutableInteractionSource):Modifier {
 
 fun Modifier.liquidClick(onClick:()->Unit):Modifier = composed {
     val source=remember { MutableInteractionSource() }
+    if(glassStrength==0f) return@composed lens(source).clickable(
+        interactionSource=source,indication=LocalIndication.current,onClick=onClick)
     lens(source).clickable(interactionSource=source,indication=null,onClick=onClick)
 }
 
@@ -80,9 +89,9 @@ fun LiquidTextButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean
 
 @Composable
 fun LiquidIconButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,
-    dark:Boolean=false,content:@Composable ()->Unit) {
+    dark:Boolean=false,tint:Color=if(dark) ink else white,content:@Composable ()->Unit) {
     val source=remember { MutableInteractionSource() }
-    IconButton(onClick,modifier.lens(source).glass(dark,CircleShape),enabled=enabled,
+    IconButton(onClick,modifier.lens(source).glass(dark,CircleShape,tint),enabled=enabled,
         interactionSource=source,content=content)
 }
 
@@ -98,12 +107,12 @@ fun LiquidFilterChip(selected:Boolean,onClick:()->Unit,label:@Composable ()->Uni
 @Composable
 fun LiquidSwitch(checked:Boolean,onCheckedChange:(Boolean)->Unit,enabled:Boolean=true) {
     Switch(checked,onCheckedChange,enabled=enabled,colors=SwitchDefaults.colors(
-        checkedTrackColor=Color(0xffb5410b), checkedThumbColor=white,uncheckedTrackColor=white.copy(.6f),
+        checkedTrackColor=Color(0xffb5410b), checkedThumbColor=white,uncheckedTrackColor=ice,
         uncheckedThumbColor=ink,uncheckedBorderColor=ink.copy(.24f)))
 }
 
 @Composable
-fun LiquidOutlinedTextField(value:String,onValueChange:(String)->Unit,modifier:Modifier=Modifier,
+fun LiquidOutlinedTextField(value:String,onValueChange:(String)->Unit,modifier:Modifier=Modifier.fillMaxWidth(),
     enabled:Boolean=true,singleLine:Boolean=false,label:(@Composable ()->Unit)?=null,
     placeholder:(@Composable ()->Unit)?=null,shape:Shape=RoundedCornerShape(20.dp),
     visualTransformation:VisualTransformation=VisualTransformation.None,
@@ -111,9 +120,10 @@ fun LiquidOutlinedTextField(value:String,onValueChange:(String)->Unit,modifier:M
     val source=remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     val rim by animateColorAsState(if(focused) Color(0xffb44310) else ink.copy(.14f),tween(200),label="Field focus")
+    val strength=glassStrength
     OutlinedTextField(value,onValueChange,modifier,enabled=enabled,singleLine=singleLine,label=label,
         placeholder=placeholder,shape=shape,visualTransformation=visualTransformation,keyboardOptions=keyboardOptions,
         interactionSource=source,colors=OutlinedTextFieldDefaults.colors(
-            focusedContainerColor=white.copy(.83f),unfocusedContainerColor=white.copy(.49f),
+            focusedContainerColor=white.copy(1f-.17f*strength),unfocusedContainerColor=white.copy(1f-.51f*strength),
             focusedBorderColor=rim,unfocusedBorderColor=rim,cursorColor=Color(0xffb44310)))
 }

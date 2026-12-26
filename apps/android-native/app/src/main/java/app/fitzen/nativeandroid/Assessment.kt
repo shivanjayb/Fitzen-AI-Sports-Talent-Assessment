@@ -36,6 +36,7 @@ data class Assessment(val json:JSONObject) {
         evidence.getString("level")=="strong" && integrity.getString("verdict")=="ok" &&
         !json.isNull("view") && !json.optBoolean("gap")
     val verdict=when {
+        json.optString("source")=="demo" -> "Sample replay"
         disputed -> "Review needed"
         !assessed -> "Retest needed"
         integrity.getString("verdict")!="ok" || json.optBoolean("gap") -> "Review needed"
