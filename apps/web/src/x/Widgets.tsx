@@ -16,7 +16,6 @@ export const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1
 export const daysBack = (n: number) => { const t = dayStart(); return Array.from({ length: n }, (_, i) => new Date(t.getFullYear(), t.getMonth(), t.getDate() - (n - 1 - i))); };
 const letter = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'narrow' });
 
-const TICKS = 46;
 /** `sessions` are the eligible ones, newest first. */
 export function Dial({ sessions }: { sessions: SavedSession[] }) {
   const days = daysBack(7), trained = new Set(sessions.map((s) => isoDay(new Date(s.report.startedAt))));
@@ -25,12 +24,9 @@ export function Dial({ sessions }: { sessions: SavedSession[] }) {
   for (const d = new Date(trained.has(isoDay(days[6]!)) ? days[6]! : days[5]!); trained.has(isoDay(d)); d.setDate(d.getDate() - 1)) streak++;
   return <Card className="w-dial">
     <CardHead title="Training week"><Link className="w-link" to="/history">History</Link></CardHead>
-    <div className="week-dial" role="img" aria-label={`${count} of 3 training days this week`}>
-      <svg viewBox="0 0 220 128" aria-hidden>{Array.from({ length: TICKS }, (_, i) => <line key={i} x1="110" x2="110" y1="6" y2={i % 15 ? 20 : 26}
-        data-lit={(count > 0 && i / (TICKS - 1) <= Math.min(count, 3) / 3) || undefined} transform={`rotate(${-90 + (i * 180) / (TICKS - 1)} 110 112)`} />)}</svg>
-      <p><b>{count}</b><span>of 3 training days</span></p>
-    </div>
-    <div className="w-foot"><span>Streak <b>{streak} {streak === 1 ? 'day' : 'days'}</b></span><span>Form <b>{sessions[0] ? sessions[0].report.formScore : '—'}</b></span></div>
+    <Stat value={count} unit="of 3 days" />
+    <span className="x-caption">{streak ? `${streak}-day streak` : 'Train today to start a streak'}{sessions[0] ? `. Last form score ${sessions[0].report.formScore}` : ''}</span>
+    <ol className="w-beads">{days.map((d, i) => { const on = trained.has(isoDay(d)); return <li key={i} data-on={on || undefined} aria-label={`${shortDate(d)}: ${on ? 'trained' : 'no training'}`}><i /><small aria-hidden>{letter(d)}</small></li>; })}</ol>
   </Card>;
 }
 
@@ -109,7 +105,7 @@ export function Bests({ sessions, photo }: { sessions: SavedSession[]; photo?: s
 
 /* ---------- customising ---------- */
 const SIZE: Record<Size, string> = { s: 'Small', w: 'Wide', t: 'Tall' };
-const LOOK: Record<Look, string> = { ember: 'Ember', dusk: 'Dusk', plain: 'Plain', photo: 'Photo' };
+const LOOK: Record<Look, string> = { ember: 'Ember', dawn: 'Dawn', dusk: 'Dusk', night: 'Night', plain: 'Plain', photo: 'Photo' };
 
 /** The controls laid over one widget while Home is being edited. */
 export function Tools({ item, first, last, onMove, onStep, onRemove }: { item: Item; first: boolean; last: boolean; onMove: (by: number) => void; onStep: (what: 'size' | 'look') => void; onRemove: () => void }) {

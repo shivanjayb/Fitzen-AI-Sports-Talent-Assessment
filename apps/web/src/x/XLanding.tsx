@@ -77,7 +77,7 @@ export default function XLanding() {
         <p>Use your camera to count reps, check your form and track progress across {COUNT} exercises.</p>
         <div className="ld-actions">{start}</div>
       </div>
-      <div className="ld-window"><picture><source media={PHONE} srcSet={appHomeS} /><img src={appHome} width="1440" height="900" alt="The Fitzen home screen, shown with sample data: a featured assessment, the training week and health signals" /></picture></div>
+      <div className="ld-window"><picture><source media={PHONE} srcSet={appHomeS} /><img src={appHome} width="1440" height="900" alt="The Fitzen home screen, shown with sample data: today’s advice over a photo of a runner, then recovery, sleep and strain" /></picture></div>
       <picture><source media={PHONE} srcSet={meadowS} /><img className="ld-meadow" src={meadow} alt="" /></picture>
       <p className="ld-fact">{COUNT} exercises</p>
       <p className="ld-fact end">Video never leaves your device</p>

@@ -1,3 +1,4 @@
+import scene from './art/clouds.webp';
 import { transition } from '../app/motion';
 import { RouteAction } from '../Controls';
 import { GlassSegmented } from '@zakisheriff/liquid-glass';
@@ -84,7 +85,7 @@ export default function Vitals() {
   const available = ids.filter(id => pointsFor(id, 30, sample).length);
   const missing = ids.filter(id => !available.includes(id));
   return <div className="fz-vitals">
-    <PageHead title="Vitals" subtitle={sample ? 'Sample data · Last 30 days' : 'Your readings over the last 30 days.'}>
+    <PageHead photo={scene} title="Vitals" subtitle={sample ? 'Sample data · Last 30 days' : 'Your readings over the last 30 days.'}>
       <ManageSources />
     </PageHead>
     <GlassSegmented aria-label="Vital signs" options={sections.map(s => s.title)} size="sm" value={section} onChange={(i) => transition(() => setSection(i))} />

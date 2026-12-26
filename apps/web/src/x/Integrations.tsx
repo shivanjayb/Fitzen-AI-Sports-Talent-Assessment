@@ -1,3 +1,4 @@
+import scene from './art/clouds.webp';
 import { GlassSwitch } from '@zakisheriff/liquid-glass';
 import { Action, Field, RouteAction } from '../Controls';
 import { useCallback, useState, type ReactNode } from 'react';
@@ -155,7 +156,7 @@ export default function Integrations() {
     refresh();
   };
   return <div>
-    <PageHead title="Integrations" subtitle="Your account. Your measurements. Your choice." />
+    <PageHead photo={scene} title="Integrations" subtitle="Your account. Your measurements. Your choice." />
     <div className="x-sources">
       <LiveCard onImport={() => setDlg('apple')} />
       <Source logo="⌘" name="Apple Watch / Health" small="File import" meta="Automatic sync needs an iPhone companion app."

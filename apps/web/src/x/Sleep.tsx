@@ -1,3 +1,4 @@
+import scene from './art/clouds.webp';
 import { RouteAction, Action } from '../Controls';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -242,7 +243,7 @@ export default function Sleep() {
   const last = hero[hero.length - 1];
   const subtitle = last ? `Your last recorded night · ${longDay(last.date)} · from ${sample ? 'Sample data' : 'your records'}` : 'No nights recorded yet.';
   return <>
-    <PageHead title="Sleep" subtitle={subtitle}>
+    <PageHead photo={scene} title="Sleep" subtitle={subtitle}>
       <Action className="x-btn small" onClick={() => setDialog('log')}><Icon name="plus" />Log sleep</Action>
       <ManageSources />
     </PageHead>

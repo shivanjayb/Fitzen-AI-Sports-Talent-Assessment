@@ -1,3 +1,4 @@
+import scene from './art/gym.webp';
 import { RouteAction, Action } from '../Controls';
 import { GlassSegmented, GlassInput } from '@zakisheriff/liquid-glass';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -81,7 +82,7 @@ export default function Train() {
   const recent = [...latest].slice(0, 8);
 
   return <div className="x-train">
-    <PageHead title="Train" subtitle={`${EXERCISES.length} movements, measured by your camera.`}>
+    <PageHead photo={scene} title="Train" subtitle={`${EXERCISES.length} movements, measured by your camera.`}>
       <RouteAction to="/reports" className="x-btn ghost small"><Icon name="reports" />Reports</RouteAction>
     </PageHead>
 
@@ -90,7 +91,7 @@ export default function Train() {
         value={sessionMode} onChange={(i) => transition(() => setSessionMode(i))} size="sm" />
     </div>
     <div className="x-train-hero" data-session={sessionMode}>
-      <Card className="x-train-live">
+      <Card className="x-train-live" look="dusk">
         <Athlete def={LEAD} />
         <CardHead title="Live session" />
         <Stat value={EXERCISES.length} unit="movements" />

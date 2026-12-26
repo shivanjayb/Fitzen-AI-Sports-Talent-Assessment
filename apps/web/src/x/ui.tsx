@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useId, useRef, useState, useSyncE
 import { GlassCard, GlassSheet, GlassSegmented } from '@zakisheriff/liquid-glass';
 import { Link } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
+import { Gauge, Instrument, isGauge } from './Instruments';
 import { METRICS, dayStart, fmt, longDate, mean, pointsFor, shortDate, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
 
 export { Icon, type IconName };
@@ -12,12 +13,12 @@ export type Tone = 'light' | 'night' | 'pulse' | 'orange';
 export const Marker = () => <span className="x-marker" aria-hidden />;
 export const Soon = ({ label = 'Coming soon' }: { label?: string }) => <span className="x-soon-tag">{label}</span>;
 
-export function Card({ tone = 'light', className = '', style, children, as = 'section', onClick, label, metric, photo }: {
-  tone?: Tone; className?: string; style?: React.CSSProperties; children: ReactNode; as?: 'section' | 'div' | 'article'; onClick?: () => void; label?: string; metric?: string; photo?: string;
+export function Card({ tone = 'light', className = '', style, children, as = 'section', onClick, label, metric, photo, look }: {
+  tone?: Tone; className?: string; style?: React.CSSProperties; children: ReactNode; as?: 'section' | 'div' | 'article'; onClick?: () => void; label?: string; metric?: string; photo?: string; look?: 'ember' | 'dawn' | 'dusk' | 'night';
 }) {
   const Tag = as;
-  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-metric={metric} data-photo={photo ? '' : undefined} data-theme={tone === 'night' || tone === 'pulse' ? 'dark' : undefined}>
-    {photo ? <><img className="w-photo" src={photo} alt="" /><div className="w-panel">{children}</div></>
+  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-metric={metric} data-look={look} data-photo={photo ? '' : undefined} data-theme={photo || tone === 'night' || tone === 'pulse' ? 'dark' : undefined}>
+    {photo ? <><img className="w-photo" src={photo} alt="" />{children}</>
       : <>{tone === 'light' && <GlassCard className="fit-pane" aria-hidden padding="0" radius="inherit" />}{children}</>}
   </Tag>;
 }
@@ -189,25 +190,28 @@ export function MetricTile({ id, tone = 'light', group, lastLabel, className, st
   const sample = useSampleMode(); useDataVersion();
   const month = pointsFor(id, 30, sample);
   const last = lastLabel ?? 'Today';
-  if (!month.length) return <Card tone={tone} photo={photo} className={className} style={style}>
-    <CardHead title={m.label} />
-    <p className="x-empty" style={{ marginTop: 22 }}>{m.label} appears once a connected source records it.</p>
-    <div style={{ marginTop: 12 }}><RouteAction className="x-btn ghost small" to="/integrations">Connect a source</RouteAction></div>
+  if (!month.length) return <Card tone={tone} photo={photo} metric={id} className={`x-metric is-empty${className ? ` ${className}` : ''}`} style={style}>
+    <h2 className="x-metric-title">{m.label}</h2>
+    {isGauge(id) ? <div className="i-dial"><Gauge share={-1} open={id === 'strain'} /><div><Stat value="—" /></div></div> : <Stat value="—" />}
+    <span className="x-caption">No readings yet</span>
+    <RouteAction className="x-btn ghost small" to="/integrations">Connect a source</RouteAction>
   </Card>;
-  const vs = versusAverage(id, month);
-  const recent = month.slice(-14);
-  const latest = month[month.length - 1]!.date;
-  const caption = sample || +latest === +dayStart() ? last : `Last recorded ${shortDate(latest)}`;
-  return <Card tone={tone} metric={id} photo={photo} className={className} style={style}>
-    <CardHead title={m.label} badge={month.length > 1 ? vs.text : undefined} badgeTitle={vs.title} onOpen={() => open(id, group)} />
-    <Stat value={fmt(vs.last, m.digits)} unit={m.unit} />
-    <span className="x-caption">{caption}</span>
+  const vs = versusAverage(id, month), latest = month[month.length - 1]!.date, gauge = isGauge(id);
+  const when = sample || +latest === +dayStart() ? last : `Last recorded ${shortDate(latest)}`;
+  const stat = <Stat value={fmt(vs.last, m.digits)} unit={m.unit} />;
+  const dial = <Instrument id={id} points={month} digits={m.digits} label={m.label} lastLabel={sample ? last : shortDate(latest)} />;
+  return <Card tone={tone} metric={id} photo={photo} className={`x-metric${className ? ` ${className}` : ''}`} style={style}>
+    <h2 className="x-metric-title"><button type="button" onClick={() => open(id, group)}>{m.label}<span className="sr-only">: open details</span></button></h2>
+    {gauge ? <div className="i-dial">{dial}<div>{stat}</div></div> : stat}
+    <span className="x-caption">{month.length > 1 ? vs.title.replace('your 30-day average', 'your usual') : when}{when !== 'Today' && when !== 'Last night' && month.length > 1 ? `. ${when}` : ''}</span>
     {children}
-    {recent.length > 1 && <MiniChart points={recent} kind={m.chart} digits={m.digits} lastLabel={sample ? last : shortDate(latest)} label={m.label} />}
+    {!children && !gauge && month.length > 1 && dial}
   </Card>;
 }
 
+/** The photograph a page opens on. It hangs from the page heading, up behind the top bar and down behind the first cards. */
+export const Scene = ({ photo, tall }: { photo: string; tall?: boolean }) => <div className="x-scene" data-tall={tall ? '' : undefined} aria-hidden><img src={photo} alt="" fetchPriority="high" /></div>;
+
 /** Section heading row: h1 + optional subtitle on the left, actions on the right. */
-export const PageHead = ({ title, subtitle, children, hidden }: { title: string; subtitle?: ReactNode; children?: ReactNode; hidden?: boolean }) => hidden
-  ? <h1 className="sr-only">{title}</h1>
-  : <header className="x-page-head"><div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{children && <div className="x-page-actions">{children}</div>}</header>;
+export const PageHead = ({ title, subtitle, children, photo }: { title: string; subtitle?: ReactNode; children?: ReactNode; photo?: string }) =>
+  <header className="x-page-head">{photo && <Scene photo={photo} />}<div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{children && <div className="x-page-actions">{children}</div>}</header>;

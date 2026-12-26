@@ -1,3 +1,4 @@
+import scene from './art/clouds.webp';
 import { Field, Action } from '../Controls';
 import { useEffect, useState, type FormEvent } from 'react';
 import { deleteWellnessRecord, getWellnessRecords, restoreWellnessRecord, saveWellnessRecord, subscribeWellness, validateWellness, wellnessToday, type WellnessRecord } from '../app/wellnessStore';
@@ -78,7 +79,7 @@ export default function Labs() {
   };
 
   return <>
-    <PageHead title="Blood records" subtitle="Track individual test results over time.">
+    <PageHead photo={scene} title="Blood records" subtitle="Track individual test results over time.">
       <Action className="x-btn accent" onClick={add}><Icon name="plus" />Add blood result</Action>
       <Action className="x-btn ghost" onClick={upload}><Icon name="upload" />Upload report · Coming soon</Action>
     </PageHead>
