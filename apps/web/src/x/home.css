@@ -23,8 +23,8 @@
 .x-home-beat svg { width: 46px; height: 46px; display: block; }
 .x-home-stages { display: flex; gap: 3px; height: 3px; margin-top: 10px; }
 .x-home-stages i { border-radius: 999px; }
-.x-home-sleep .x-legend { margin-top: 8px; }
-.x-home-sleep .x-mini { min-height: 0; margin-top: 8px; }
+.x-home-m-sleep .x-legend { margin-top: 8px; }
+.x-home-m-sleep .x-mini { min-height: 0; margin-top: 8px; }
 .x-home-empty { flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 12px; margin-top: 12px; }
 .x-home-grow { flex: 1; margin-top: 12px; }
 

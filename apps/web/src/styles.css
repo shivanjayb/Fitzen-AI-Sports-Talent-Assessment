@@ -2,7 +2,6 @@
    (unlayered) always wins without specificity fights. Add new styles to premium.css. */
 @import '@fontsource-variable/hanken-grotesk/index.css' layer(base);
 @import '@fontsource-variable/newsreader/opsz.css' layer(base);
-@import '@fontsource-variable/doto/index.css' layer(base);
 @import './app/social.css' layer(base);
 @import './x/xeyo.css' layer(base);
 @import './x/legacy.css' layer(base);

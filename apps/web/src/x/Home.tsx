@@ -1,38 +1,49 @@
 import { GlassRow, Action, Field, RouteAction } from '../Controls';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { EXERCISES, exerciseById } from '@fitzen/engines';
+import { EXERCISES, assessEvidence, exerciseById, summarizeReport } from '@fitzen/engines';
 import { Athlete } from '../app/Figure';
-import { getHistory, measureOf, type SavedSession } from '../app/store';
+import { getHistory, getProfile, isEligibleSession, measureOf, type SavedSession } from '../app/store';
 import { deleteWellnessRecord, getWellnessRecords, saveWellnessRecord, subscribeWellness, validateWellness, wellnessToday, type WellnessInput, type WellnessRecord } from '../app/wellnessStore';
-import { Card, CardHead, Dialog, Icon, MetricTile, MiniChart, Stat, toast, useExplore, type Tone } from './ui';
-import { METRICS, dayStart, fmt, longDate, pointsFor, realSeries, setSampleMode, shortDate, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
+import { Card, CardHead, Dialog, Icon, MetricTile, MiniChart, Scene, Stat, toast, useExplore } from './ui';
+import { Gauge } from './Instruments';
+import { METRICS, dayStart, fmt, pointsFor, realSeries, setSampleMode, shortDate, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
 import { changeText, energyOn, sameDay, weekCompare } from './homeMath';
 import { RECOVERY_FORMULA, readiness, recoveryDays, type Reading } from './recovery';
 import { readGoals } from './sleepGoals';
-import Today from './Today';
+import { transition } from '../app/motion';
+import { useFreshPulse } from './wearables/useLiveHeartRate';
+import { moveTo, newItem, preset, readLayout, step, type Item } from './homeLayout';
+import { Balance, Bests, Consistency, Debt, Dial, Gallery, Quick, Tools, daysBack, isoDay } from './Widgets';
+import run from './art/run.webp';
+import strength from './art/strength.webp';
+import jump from './art/jump.webp';
+import night from './art/night.webp';
+import food from './art/food.webp';
+import sunrise from './art/sunrise.webp';
+import mountain from './art/dusk.webp';
 
 const HOME = ['recovery', 'hrv', 'rhr', 'sleep', 'strain', 'hr'];
 const NEWS_GROUP = [...HOME, 'deep', 'steps'];
-// One photo slot; every other tile takes its metric's own colour from CSS.
-const SLOT_TONES: Tone[] = ['light', 'light', 'light', 'night', 'light', 'light'];
-const LAYOUT_KEY = 'fitzen-home-layout';
+const LAYOUT_KEY = 'fitzen-home-widgets';
+const SCENE_KEY = 'fitzen-home-scene';
+const SCENES: Record<string, string | undefined> = { Athlete: run, Sunrise: sunrise, Mountain: mountain, Plain: undefined };
+const OLD_LAYOUT_KEY = 'fitzen-home-layout';
+const PHOTO: Record<string, string> = { sleep: night, train: strength, calories: food, bests: jump };
 const MOODS = ['', 'Rough', 'Low', 'Okay', 'Good', 'Great']; // same words as Journal
 const SAMPLE_MOODS = ['Good', 'Low', 'Good', 'Great', 'Okay', 'Good'];
 const SUMMARY = ['rhr', 'spo2', 'hrv', 'sleep', 'recovery', 'resp', 'skin', 'performance', 'efficiency', 'deep', 'rem', 'light', 'awake', 'steps', 'active', 'strain', 'burned', 'hr'];
 const MOVERS = ['hrv', 'rhr', 'sleep', 'deep', 'steps', 'strain', 'resp', 'spo2'];
-
-const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const daysBack = (n: number) => { const t = dayStart(); return Array.from({ length: n }, (_, i) => new Date(t.getFullYear(), t.getMonth(), t.getDate() - (n - 1 - i))); };
 const recordDate = (date: string) => new Date(`${date}T12:00:00`);
 
-interface Layout { order: string[]; removed: string[] }
-function loadLayout(): Layout {
-  try {
-    const v = JSON.parse(localStorage.getItem(LAYOUT_KEY) ?? 'null') as Partial<Layout> | null;
-    const ok = (xs: unknown) => Array.isArray(xs) ? xs.filter((id): id is string => typeof id === 'string' && HOME.includes(id)) : [];
-    return { order: [...new Set([...ok(v?.order), ...HOME])], removed: ok(v?.removed) };
-  } catch { return { order: HOME, removed: [] }; }
+function loadLayout(): Item[] {
+  const read = (k: string): unknown => { try { return JSON.parse(localStorage.getItem(k) ?? 'null'); } catch { return null; } };
+  return readLayout(read(LAYOUT_KEY), read(OLD_LAYOUT_KEY));
+}
+
+function loadScene() {
+  try { const s = localStorage.getItem(SCENE_KEY); if (s && Object.hasOwn(SCENES, s)) return s; } catch { /* private storage */ }
+  return 'Athlete';
 }
 
 function useWellness() {
@@ -46,104 +57,107 @@ export default function Home() {
   const records = useWellness();
   const week = recoveryDays(daysBack(7), (id) => pointsFor(id, 60, sample), readGoals().sleep), today = week[6] ?? null;
   const [sessions] = useState(() => getHistory().slice().sort((a, b) => b.report.startedAt.localeCompare(a.report.startedAt)));
+  const real = sessions.filter(isEligibleSession);
   const [saved, setSaved] = useState(loadLayout);
-  const [draft, setDraft] = useState<Layout | null>(null);
+  const [draft, setDraft] = useState<Item[] | null>(null);
+  const [savedScene, setSavedScene] = useState(loadScene), [scene, setScene] = useState(savedScene);
+  const [gallery, setGallery] = useState(false);
   const [summary, setSummary] = useState(false);
+  const [drag, setDrag] = useState<{ id: string; over?: string } | null>(null);
 
-  const layout = draft ?? saved;
-  const visible = layout.order.filter((id) => !layout.removed.includes(id));
-  const move = (id: string, by: number) => setDraft((d) => {
-    if (!d) return d;
-    const vis = d.order.filter((x) => !d.removed.includes(x)), i = vis.indexOf(id), j = i + by;
-    if (i < 0 || j < 0 || j >= vis.length) return d;
-    [vis[i], vis[j]] = [vis[j]!, vis[i]!];
-    return { order: [...vis, ...d.removed], removed: d.removed };
-  });
-  const done = () => {
-    if (draft) { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(draft)); } catch { /* private mode: layout lasts this visit */ } setSaved(draft); }
-    setDraft(null);
-    toast('Dashboard saved.');
+  const items = draft ?? saved;
+  const edit = (f: (d: Item[]) => Item[]) => transition(() => setDraft((d) => d && f(d)));
+  const finish = (keep: boolean) => {
+    if (keep && draft) {
+      try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(draft)); localStorage.setItem(SCENE_KEY, scene); } catch { /* private mode: the layout lasts this visit */ }
+      setSaved(draft); setSavedScene(scene); toast('Home saved.');
+    }
+    transition(() => { setDraft(null); if (!keep) setScene(savedScene); });
   };
 
-  const tiles = visible.map((id, slot) => {
-    const tone = SLOT_TONES[slot] ?? 'light', label = METRICS[id]!.label;
-    const tools = draft && <span className="x-home-tools">
-      <Action className="x-icon-btn small" aria-label={`Move ${label} earlier`} disabled={slot === 0} onClick={() => move(id, -1)}><Icon name="back" /></Action>
-      <Action className="x-icon-btn small" aria-label={`Move ${label} later`} disabled={slot === visible.length - 1} onClick={() => move(id, 1)}><Icon name="chevron" /></Action>
-      <Action className="x-icon-btn small" aria-label={`Remove ${label}`} onClick={() => setDraft((d) => d && { ...d, removed: [...d.removed, id] })}><Icon name="close" /></Action>
-    </span>;
-    const cls = `x-home-tile x-home-${id}${draft ? ' is-editing' : ''}`;
-    if (id === 'recovery' && !realSeries('recovery', 30).length && !sample) return week.some((r) => r)
-      ? <EstimateTile key={id} week={week} tone={tone} className={cls}>{tools}</EstimateTile>
-      : <GetStarted key={id} className={cls}>{tools}</GetStarted>;
-    return <MetricTile key={id} id={id} tone={tone} group={HOME} lastLabel={id === 'sleep' ? 'Last night' : undefined} className={cls}>
-      {id === 'sleep' && <Stages sample={sample} />}
-            {tools}
+  const perDay = new Map<string, number>();
+  for (const k of new Set([...records.map((r) => `${r.date}|${r.kind}`), ...sessions.map((s) => `${isoDay(new Date(s.report.startedAt))}|session`)])) { const d = k.split('|')[0]!; perDay.set(d, (perDay.get(d) ?? 0) + 1); }
+
+  const render = ({ id, look }: Item) => {
+    const photo = look === 'photo' ? PHOTO[id] : undefined;
+    switch (id) {
+      case 'calories': return <Calories photo={photo} sample={sample} records={records} />;
+      case 'weight': return <Weight sample={sample} records={records} />;
+      case 'week': return <Week sample={sample} records={records} sessions={sessions} recovery={week} onSummary={() => setSummary(true)} />;
+      case 'train': return <TrainNow photo={photo} today={today} />;
+      case 'report': return <LatestReport session={sessions[0]} />;
+      case 'progress': return <ProgressCard sessions={sessions} />;
+      case 'demo': return <Demo />;
+      case 'dial': return <Dial sessions={real} />;
+      case 'quick': return <Quick />;
+      case 'debt': return <Debt sample={sample} />;
+      case 'balance': return <Balance week={week} sample={sample} />;
+      case 'consistency': return <Consistency perDay={perDay} sample={sample} />;
+      case 'bests': return <Bests sessions={real} photo={photo} />;
+    }
+    const cls = `x-home-tile x-home-m-${id}`;
+    if (id === 'recovery' && !realSeries('recovery', 30).length && !sample) return week.some((r) => r) ? <EstimateTile week={week} className={cls} /> : <GetStarted className={cls} />;
+    return <MetricTile id={id} photo={photo} group={HOME.includes(id) ? HOME : [id]} lastLabel={id === 'sleep' ? 'Last night' : undefined} className={cls}>
+      {id === 'sleep' && stages(sample)}
     </MetricTile>;
-  });
+  };
 
   const weekAgo = isoDay(daysBack(7)[0]!);
   const checkins = records.filter((r) => r.kind === 'journal' && r.date >= weekAgo).length;
 
   return <>
-    {!draft && <>
-      <Today sessions={sessions} />
-      <div className="x-signal-tools">
-        <h2>Your signals</h2>
-        <Link to="/vitals">All vitals <Icon name="arrow" size={15}/></Link>
-        <Action className="x-chip" aria-label="Customize your dashboard" onClick={() => setDraft(loadLayout())}><Icon name="pencil" />Edit Home</Action>
-      </div>
-    </>}
-    {draft && <div className="x-home-editbar" role="region" aria-label="Customize your dashboard">
-      <h1 className="sr-only">Edit Home</h1>
-      <span>Move or remove tiles.</span>
-      {draft.removed.length > 0 && <Action className="x-text-button" onClick={() => setDraft({ ...draft, removed: [] })}>Restore {draft.removed.length} removed</Action>}
-      <Action className="x-chip" onClick={() => setDraft(null)}>Cancel</Action>
-      <Action className="x-chip x-home-done" onClick={done}>Done</Action>
-    </div>}
-    <div className="x-home-grid">
-      {tiles}
-      <MonthCard sample={sample} records={records} sessions={sessions} week={week} />
-      <Calories sample={sample} records={records} />
-      <Weight sample={sample} records={records} />
-      <Week sample={sample} records={records} sessions={sessions} recovery={week} onSummary={() => setSummary(true)} />
-      <TrainNow today={today} />
-      <LatestReport session={sessions[0]} />
-      <ProgressCard sessions={sessions} />
-      <Demo />
+    {draft && SCENES[scene] && <Scene key={scene} photo={SCENES[scene]!} />}
+    {draft ? <div className="w-editbar" role="region" aria-label="Customise Home">
+      <h1>Customise Home</h1><span>Drag widgets or use their arrows. Change size and colour on each one.</span>
+      <div className="w-scenes" role="group" aria-label="Background">{Object.entries(SCENES).map(([name, src]) =>
+        <button key={name} type="button" aria-label={`${name} background`} title={name} aria-pressed={scene === name} onClick={() => transition(() => setScene(name))}>{src && <img src={src} alt="" />}</button>)}</div>
+      <Action type="button" className="x-chip" onClick={() => setGallery(true)}><Icon name="plus" />Add widgets</Action>
+      <Action type="button" className="x-chip" onClick={() => finish(false)}>Cancel</Action>
+      <Action type="button" className="x-btn small" onClick={() => finish(true)}>Done</Action>
+    </div> : <Hero photo={SCENES[scene]} sample={sample} week={week}>
+      <RouteAction className="x-btn accent" to="/train">Start session</RouteAction>
+      <Action type="button" className="x-btn ghost" onClick={() => transition(() => setDraft(saved))}>Customise</Action>
+    </Hero>}
+    <div className="x-home-grid" data-editing={draft ? '' : undefined}>
+      {items.map((item, i) => <div key={item.id} className={`w w-${item.size}`} data-w={item.id} data-look={item.look} data-over={(drag?.over === item.id && drag.id !== item.id) || undefined}
+        style={draft ? { viewTransitionName: `w-${item.id}` } : undefined} draggable={!!draft}
+        onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', item.id); setDrag({ id: item.id }); }}
+        onDragOver={(e) => { if (drag) { e.preventDefault(); if (drag.over !== item.id) setDrag({ ...drag, over: item.id }); } }}
+        onDrop={(e) => { if (!drag) return; e.preventDefault(); edit((d) => moveTo(d, drag.id, i)); setDrag(null); }}
+        onDragEnd={() => setDrag(null)}>
+        <div className="w-body" {...(draft ? { inert: '' } : {})}>{render(item)}</div>
+        {draft && <Tools item={item} first={i === 0} last={i === items.length - 1} onMove={(by) => edit((d) => moveTo(d, item.id, i + by))}
+          onStep={(what) => edit((d) => d.map((x) => x.id === item.id ? step(x, what) : x))} onRemove={() => edit((d) => d.filter((x) => x.id !== item.id))} />}
+      </div>)}
+      {draft && <button type="button" className="w w-s w-add" onClick={() => setGallery(true)}><Icon name="plus" size={26} />Add widgets</button>}
     </div>
+    {!items.length && !draft && <p className="x-empty">Home is empty. Choose Customise to add widgets.</p>}
+    <Gallery open={gallery} onClose={() => setGallery(false)} items={items} onPreset={(p) => setDraft(preset(p))}
+      onToggle={(id) => setDraft((d) => d && (d.some((x) => x.id === id) ? d.filter((x) => x.id !== id) : [...d, newItem(id)]))} />
     <Summary open={summary} onClose={() => setSummary(false)} sample={sample} checkins={checkins} />
   </>;
 }
 
 /** Last night's stages, only when the newest sleep record carries them (sample data or a watch import). */
-function Stages({ sample }: { sample: boolean }) {
+function stages(sample: boolean) {
   const night = pointsFor('sleep', 30, sample).at(-1);
-  const stages = ['deep', 'rem', 'light'].map((id) => pointsFor(id, 30, sample).at(-1));
-  if (!night || stages.some((p) => !p || +p.date !== +night.date)) return null;
-  const [d, r, l] = stages.map((p) => p!.value) as [number, number, number];
-  return <>
-    <div className="x-home-stages" role="img" aria-label={`Deep ${d} hours, REM ${r} hours, Light ${l} hours`}>
-      <i className="t-accent" style={{ flex: d }} /><i className="t-violet" style={{ flex: r }} /><i className="t-blue" style={{ flex: l }} />
-    </div>
-    <div className="x-legend"><span><i className="t-accent" />Deep {fmt(d, 1)} h</span><span><i className="t-violet" />REM {fmt(r, 1)} h</span><span><i className="t-blue" />Light {fmt(l, 1)} h</span></div>
-  </>;
+  const parts = ([['Deep', 'deep'], ['REM', 'rem'], ['Light', 'light']] as const).map(([name, id]) => ({ name, point: pointsFor(id, 30, sample).at(-1) }));
+  if (!night || parts.some(({ point }) => !point || +point.date !== +night.date)) return null;
+  return <div className="w-stages">{parts.map(({ name, point }) => <span key={name} style={{ flexGrow: point!.value }}><b>{fmt(point!.value, 1)} h</b>{name}</span>)}</div>;
 }
 
 /** Recovery with no device value: the Fitzen estimate from HRV, resting heart rate and sleep. */
-function EstimateTile({ week, tone, className, children }: { week: (Reading | null)[]; tone: Tone; className: string; children: ReactNode }) {
-  const pts: Point[] = daysBack(7).flatMap((date, i) => { const r = week[i]; return r ? [{ date, value: r.value }] : []; });
-  const last = pts.at(-1)!;
-  return <Card tone={tone} metric="recovery" className={className}>
-    <CardHead title="Recovery" badge="Fitzen estimate" badgeTitle={RECOVERY_FORMULA} />
-    <Stat value={fmt(last.value)} unit="%" />
-    <span className="x-caption" title={RECOVERY_FORMULA}>{+last.date === +dayStart() ? 'Today' : shortDate(last.date)} · from your HRV, resting heart rate and sleep</span>
-    {pts.length > 1 && <MiniChart points={pts} kind="bars" lastLabel={shortDate(last.date)} label="Recovery estimate" />}
-    {children}
+function EstimateTile({ week, className }: { week: (Reading | null)[]; className: string }) {
+  const { open } = useExplore();
+  const i = week.map((r) => !!r).lastIndexOf(true), value = week[i]!.value;
+  return <Card metric="recovery" className={`x-metric ${className}`}>
+    <h2 className="x-metric-title"><button type="button" onClick={() => open('hrv', HOME)}>Recovery<span className="sr-only">: open details</span></button></h2>
+    <div className="i-dial"><Gauge share={value / 100} /><div><Stat value={fmt(value)} unit="%" /></div></div>
+    <span className="x-caption" title={RECOVERY_FORMULA}>Fitzen estimate{i === 6 ? '' : `, ${shortDate(daysBack(7)[i]!)}`}</span>
   </Card>;
 }
 
-function GetStarted({ className, children }: { className: string; children: ReactNode }) {
+function GetStarted({ className }: { className: string }) {
   return <Card metric="recovery" className={`${className} x-home-start`}>
     <CardHead title="Get started" />
     <ol className="x-home-steps">
@@ -152,48 +166,40 @@ function GetStarted({ className, children }: { className: string; children: Reac
       <li><Link to="/nutrition"><b>3</b>Log a meal</Link></li>
     </ol>
     <Action className="x-text-button" onClick={() => setSampleMode(true)}>Or explore with sample data</Action>
-    {children}
   </Card>;
 }
 
-function MonthCard({ sample, records, sessions, week }: { sample: boolean; records: WellnessRecord[]; sessions: SavedSession[]; week: (Reading | null)[] }) {
-  const rec = week[6] ?? null, lastIdx = week.map((r) => !!r).lastIndexOf(true);
+/** The first screen: what today is good for, in words, over the photograph the person chose. */
+function Hero({ photo, sample, week, children }: { photo?: string; sample: boolean; week: (Reading | null)[]; children: ReactNode }) {
+  const rec = week[6] ?? null, lastIdx = week.map((r) => !!r).lastIndexOf(true), pulse = useFreshPulse();
   const { open } = useExplore();
-  const days = daysBack(10), today = days[9]!;
-  const recorded = new Set([...records.map((r) => r.date), ...sessions.map((s) => isoDay(new Date(s.report.startedAt)))]);
-  const score = rec ? Math.round(rec.value) : 0;
-  const [head, advice] = !rec ? ['Your day', lastIdx >= 0 ? `Today’s recovery is not in yet; your latest was ${Math.round(week[lastIdx]!.value)}% on ${shortDate(daysBack(7)[lastIdx]!)}. Import or sync today’s data to update your brief.`
+  const now = new Date(), hour = now.getHours(), name = getProfile().name.trim().split(' ')[0], score = rec ? Math.round(rec.value) : 0;
+  const [head, advice] = !rec ? [`Good ${hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'}`, lastIdx >= 0 ? `Today’s recovery is not in yet; your latest was ${Math.round(week[lastIdx]!.value)}% on ${shortDate(daysBack(7)[lastIdx]!)}. Import or sync today’s data to update your brief.`
     : 'Write a check-in or record a session and your daily brief builds from your own records. Recovery appears after 7 days of HRV or resting heart rate.']
-    : score >= 67 ? ['Ready day', 'Your body looks ready. A harder session or an assessment fits today.']
-      : score >= 34 ? ['Steady day', 'Train at a moderate effort and notice how you feel as the day goes on.']
-        : ['Easy day', 'Keep it light today: mobility, a walk and an early night.'];
+    : score >= 67 ? ['Ready to push', 'Your body looks ready. A harder session or an assessment fits today.']
+      : score >= 34 ? ['Keep it steady', 'Train at a moderate effort and notice how you feel as the day goes on.']
+        : ['Take it easy', 'Keep it light today: mobility, a walk and an early night.'];
+  const yesterday = daysBack(2)[0]!;
   const news = MOVERS.flatMap((id) => {
     const pts = pointsFor(id, 30, sample);
-    if (pts.length < 2 || +pts.at(-1)!.date < +days[8]!) return [];
+    if (pts.length < 2 || +pts.at(-1)!.date < +yesterday) return [];
     const vs = versusAverage(id, pts);
     return vs.text === 'Steady' ? [] : [{ id, vs, size: Math.abs(vs.last - vs.avg) / Math.abs(vs.avg || 1) }];
   }).sort((a, b) => b.size - a.size).slice(0, 2);
-  return <Card tone="orange" className="x-home-month">
-    <div className="x-home-panel">
-      <h2>{today.toLocaleDateString('en-GB', { month: 'long' })} <span>{today.getFullYear()}</span></h2>
-      <ol className="x-home-days">{days.map((d, i) => {
-        const has = sample || recorded.has(isoDay(d));
-        return <li key={i} className={`${has ? 'has-data' : ''}${i === 9 ? ' today' : ''}`} aria-label={`${shortDate(d)}: ${has ? 'data recorded' : 'no data'}${i === 9 ? ', today' : ''}`}>{String(d.getDate()).padStart(2, '0')}</li>;
-      })}</ol>
-      <div className="x-home-brief">
-        {rec
-          ? <GlassRow className="x-home-brief-head" onClick={() => open(rec.estimate ? 'hrv' : 'recovery', HOME)} title={rec.estimate ? RECOVERY_FORMULA : undefined}><b>{head}</b><span>Recovery {score}%{rec.estimate ? ' · Fitzen estimate' : ''}</span></GlassRow>
-          : <Link className="x-home-brief-head" to="/journal"><b>{head}</b><span>Start with a check-in</span></Link>}
-        <p>{advice}</p>
-        {news.length > 0 && <ul aria-label="Changes today">{news.map((n) => <li key={n.id}>
-          <GlassRow onClick={() => open(n.id, NEWS_GROUP)}><i>{n.vs.text.slice(0, 1)}</i><span>{METRICS[n.id]!.label} {n.vs.title}</span></GlassRow>
-        </li>)}</ul>}
-      </div>
-    </div>
-  </Card>;
+  return <header className="home-hero">
+    {photo && <Scene key={photo} photo={photo} tall />}
+    <h1>{head}{name && `, ${name}`}</h1>
+    <p>{advice}</p>
+    <div className="hero-actions">{children}</div>
+    <ul className="hero-news" aria-label="Today">
+      <li>{now.toLocaleDateString('en-GB', { weekday: 'long', month: 'long', day: 'numeric' })}</li>
+      {pulse && <li><Link to="/integrations">Live {pulse.bpm} bpm{pulse.above && ', personal limit reached'}</Link></li>}
+      {news.map((n) => <li key={n.id}><button type="button" onClick={() => open(n.id, NEWS_GROUP)}>{METRICS[n.id]!.label} {n.vs.title.replace('30-day average', 'usual')}</button></li>)}
+    </ul>
+  </header>;
 }
 
-function Calories({ sample, records }: { sample: boolean; records: WellnessRecord[] }) {
+function Calories({ photo, sample, records }: { photo?: string; sample: boolean; records: WellnessRecord[] }) {
   const navigate = useNavigate();
   const today = wellnessToday();
   const meals = records.filter((r) => r.kind === 'nutrition' && r.date === today);
@@ -202,9 +208,9 @@ function Calories({ sample, records }: { sample: boolean; records: WellnessRecor
   const eaten = sample ? 1500 : sum('calories');
   const [p, c, f] = sample ? [102, 142, 51] : [sum('protein'), sum('carbs'), sum('fat')];
   const kcal = p * 4 + c * 4 + f * 9, pct = (g: number, per: number) => kcal ? Math.round((g * per / kcal) * 100) : 0;
-  return <Card className="x-home-cal" onClick={() => navigate('/nutrition')}>
+  return <Card photo={photo} className="x-home-cal" onClick={() => navigate('/nutrition')}>
     <CardHead title="Calories" onOpen={() => navigate('/nutrition')} openLabel="Open Nutrition" />
-    <div className="x-home-pair">
+    <div className="x-home-pair w-foot-start">
       <div><span className="x-caption">Eaten</span><Stat value={fmt(eaten)} unit="kcal" big={34} /></div>
       <div><span className="x-caption">{energy && !energy.total ? 'Active energy' : 'Burned'}</span>{burned != null ? <Stat value={fmt(burned)} unit="kcal" big={34} /> : <Stat value="—" big={34} />}</div>
     </div>
@@ -213,10 +219,10 @@ function Calories({ sample, records }: { sample: boolean; records: WellnessRecor
       <div className="x-home-calbar" role="img" aria-label={`Eaten ${eaten} of ${burned} kcal burned`}><i style={{ width: `${Math.min(100, (eaten / burned) * 100)}%` }} /></div>
       <span className="x-caption">{fmt(Math.abs(burned - eaten))} kcal {eaten <= burned ? 'under' : 'over'} what you burned{sample ? ' · Sample data' : ''}</span>
     </> : <span className="x-caption x-home-calnote">{meals.length ? `${meals.length} ${meals.length === 1 ? 'meal' : 'meals'} logged today` : 'No meals logged today'}. No burned energy recorded today; import or sync a source.</span>}
-    <div className="x-legend x-home-macros">
-      <span><i className="t-accent" />Protein {fmt(p)} g · {pct(p, 4)}%</span>
-      <span><i className="t-violet" />Carbs {fmt(c)} g · {pct(c, 4)}%</span>
-      <span><i className="t-blue" />Fat {fmt(f)} g · {pct(f, 9)}%</span>
+    <div className="x-home-macros">
+      <span><b>{fmt(p)} g</b>Protein, {pct(p, 4)}%</span>
+      <span><b>{fmt(c)} g</b>Carbs, {pct(c, 4)}%</span>
+      <span><b>{fmt(f)} g</b>Fat, {pct(f, 9)}%</span>
     </div>
   </Card>;
 }
@@ -286,7 +292,7 @@ function Weight({ sample, records }: { sample: boolean; records: WellnessRecord[
     <form onSubmit={save} noValidate>
       <label className="x-home-readout">
         <span className="sr-only">Weight in kg</span>
-        <Field type="text" inputMode="decimal" value={text} placeholder="70.0" title="Enter a number like 70.5" aria-invalid={!!error}
+        <Field type="text" inputMode="decimal" value={text} placeholder="70.0" aria-label="Weight in kg" title="Enter a number like 70.5" aria-invalid={!!error}
           onChange={(e) => { setText(e.target.value); const n = Number(e.target.value.replace(',', '.')); if (e.target.value.trim() && Number.isFinite(n) && n >= 30 && n <= 250) setKg(Math.round(n * 10) / 10); }}
           onBlur={() => setText(kg.toFixed(1))} />
         <span className="x-home-unit">kg</span>
@@ -327,12 +333,12 @@ function Week({ sample, records, sessions, recovery, onSummary }: { sample: bool
       </tr></thead>
       <tbody>
         {rows.map((r) => {
-          const max = Math.max(1, ...r.values.map((v) => v ?? 0));
+          const seen = r.values.filter((v) => v !== undefined), low = Math.min(...seen), span = Math.max(...seen) - low || 1;
           const label = <>{r.label} {r.unit && <small>{r.unit}</small>}</>;
-          return <tr key={r.id}>
+          return <tr key={r.id} data-row={r.id}>
             <th scope="row">{r.id === 'sessions' ? <Link className="x-home-signal" to="/progress">{label}</Link>
               : <GlassRow className="x-home-signal" onClick={() => open(r.id, HOME)}>{label}</GlassRow>}</th>
-            {r.values.map((v, i) => <td key={i} className={today(i)}>{v === undefined ? <span className="x-home-none">—</span> : <><b>{fmt(v, METRICS[r.id]?.digits ?? 0)}</b><i style={{ width: `${(v / max) * 100}%` }} /></>}</td>)}
+            {r.values.map((v, i) => <td key={i} className={today(i)}>{v === undefined ? <span className="x-home-none">—</span> : <><b>{fmt(v, METRICS[r.id]?.digits ?? 0)}</b><i style={{ opacity: .14 + ((v - low) / span) * .44 }} /></>}</td>)}
           </tr>;
         })}
         <tr>
@@ -369,8 +375,8 @@ function Summary({ open, onClose, sample, checkins }: { open: boolean; onClose: 
 }
 
 /* ---------- Fitzen's own row ---------- */
-function TrainNow({ today }: { today: Reading | null }) {
-  return <Card tone="dark" className="x-home-train">
+function TrainNow({ photo, today }: { photo?: string; today: Reading | null }) {
+  return <Card photo={photo} className="x-home-train">
     <CardHead title="Train now" />
     {today && <p className="x-caption x-home-ready" title={today.estimate ? RECOVERY_FORMULA : undefined}>Recovery {Math.round(today.value)}%{today.estimate ? ' (Fitzen estimate)' : ''} · {readiness(today.value)}</p>}
     <div className="x-home-actions">
@@ -388,13 +394,15 @@ function LatestReport({ session: s }: { session?: SavedSession }) {
     <p className="x-empty x-home-grow">Your first assessment appears here.</p>
     <RouteAction className="x-btn small x-home-push" to="/train">Start an assessment</RouteAction>
   </Card>;
-  const m = measureOf(s.report);
+  const m = measureOf(s.report), ex = exerciseById(s.report.exerciseId), evidence = assessEvidence(ex, s.report, s.view);
+  const focus = isEligibleSession(s) ? summarizeReport(ex, s.report, evidence).focus?.title : undefined;
   return <Card className="x-home-report">
     <CardHead title="Latest report" badge={s.source === 'video' ? 'Video' : s.source === 'demo' ? 'Demo' : 'Live'} onOpen={() => navigate(`/results/${s.id}`)} openLabel="Open latest report" />
     <span className="x-caption x-home-exercise">{exerciseById(s.report.exerciseId)?.name ?? s.report.exerciseId}</span>
     {m ? <Stat value={fmt(m.value, m.unit === 'reps' ? 0 : 1)} unit={m.unit} /> : <Stat value={fmt(s.report.formScore)} unit="form score" />}
-    <span className="x-caption">{longDate(new Date(s.report.startedAt))}</span>
-    <RouteAction className="x-btn small ghost x-home-push" to={`/results/${s.id}`}>Open report</RouteAction>
+    <span className="x-caption">{shortDate(new Date(s.report.startedAt))} · Form {s.report.formScore}/100 · {evidence.level === 'strong' ? 'Strong' : 'Limited'} evidence</span>
+    {focus && <span className="x-caption">Next: {focus}</span>}
+    {ex && <RouteAction className="x-btn small ghost x-home-push" to={`/exercise/${ex.id}`}>Retest</RouteAction>}
   </Card>;
 }
 

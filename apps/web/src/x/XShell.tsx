@@ -1,5 +1,5 @@
-import { Action, RouteAction } from '../Controls';
-import { GlassButton, GlassInput } from '@zakisheriff/liquid-glass';
+import { Action } from '../Controls';
+import { GlassInput } from '@zakisheriff/liquid-glass';
 import { Appearance } from './Appearance';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -20,16 +20,15 @@ const NAV: Array<{ to: string; label: string; icon: IconName; also?: RegExp }> =
   { to: '/train', label: 'Train', icon: 'train', also: /^\/(app|exercise|search|guided)/ },
   { to: '/reports', label: 'Reports', icon: 'reports', also: /^\/(history|results|progress)/ },
   { to: '/vitals', label: 'Health', icon: 'heart', also: HEALTH },
-  { to: '/compete', label: 'Compete', icon: 'trophy' },
 ];
-const healthLinks: typeof NAV = [
-  { to: '/vitals', label: 'Vitals', icon: 'vitals' },
-  { to: '/body', label: 'Body', icon: 'body' },
-  { to: '/nutrition', label: 'Nutrition', icon: 'nutrition' },
-  { to: '/journal', label: 'Journal', icon: 'journal' },
-  { to: '/sleep', label: 'Sleep', icon: 'sleep' },
-  { to: '/blood-records', label: 'Blood records', icon: 'labs' },
-  { to: '/integrations', label: 'Sources', icon: 'link' },
+const healthLinks: Array<{ to: string; label: string }> = [
+  { to: '/vitals', label: 'Vitals' },
+  { to: '/body', label: 'Body' },
+  { to: '/nutrition', label: 'Nutrition' },
+  { to: '/journal', label: 'Journal' },
+  { to: '/sleep', label: 'Sleep' },
+  { to: '/blood-records', label: 'Blood records' },
+  { to: '/integrations', label: 'Sources' },
 ];
 
 
@@ -44,6 +43,17 @@ const TABS: Array<{ to: string; label: string; icon: IconName; match: RegExp }> 
 
 const stamp = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
+function HealthNav({ path }: { path: string }) {
+  const nav = useSlider<HTMLElement>(path);
+  useEffect(() => { // on phones the sections scroll sideways: keep the current one in view
+    const el = nav.current, on = el?.querySelector<HTMLElement>('[aria-current]');
+    if (el && on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
+  }, [path]);
+  return <nav ref={nav} className="x-sections" aria-label="Health sections">
+    {healthLinks.map(n => <Link key={n.to} to={n.to} aria-current={path === n.to ? 'page' : undefined}>{n.label}</Link>)}
+  </nav>;
+}
+
 export default function XShell() {
   const loc = useLocation();
   const nav = useNavigate();
@@ -51,11 +61,6 @@ export default function XShell() {
   const sample = useSampleMode();
   const menu = useRef<HTMLDetailsElement>(null);
   const top = useSlider<HTMLElement>(loc.pathname), dock = useSlider<HTMLElement>(loc.pathname);
-  const sections = useRef<HTMLElement>(null);
-  useEffect(() => { // on phones the health sections scroll sideways: keep the current one in view
-    const el = sections.current, on = el?.querySelector<HTMLElement>('[aria-current]');
-    if (el && on) el.scrollLeft += on.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - on.offsetWidth) / 2;
-  }, [loc.pathname]);
   const [syncing, setSyncing] = useState(false);
   const [updated, setUpdated] = useState(stamp);
   const [ask, setAsk] = useState('');
@@ -111,7 +116,6 @@ export default function XShell() {
             <GlassInput type="search" onClear={() => setAsk('')} value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="Ask Fitzen…" aria-label="Ask Fitzen about your training and health" autoComplete="off" maxLength={4000} />
           </form>
           <Appearance />
-          <GlassButton size="md" icon={<Icon name="refresh" />} aria-label="Refresh data" title={`Records updated ${updated}`} disabled={syncing} onClick={refresh} />
           <span className="sr-only" role="status">{syncing ? 'Updating your data…' : `Records updated ${updated}`}</span>
           <details ref={menu} className="x-menu">
             <summary className="x-icon-btn" aria-label={requests > 0 ? `Account menu, ${requests} new requests` : 'Account menu'} style={{ position: 'relative' }}><Icon name="menu" />{requests > 0 && <span className="fz-dot" style={{ position: 'absolute', top: -4, right: -4 }} aria-hidden>{requests}</span>}</summary>
@@ -123,6 +127,7 @@ export default function XShell() {
               <Link to="/coach"><Icon name="flag" />Coach portal</Link>
               <Link to="/integrations"><Icon name="link" />Integrations</Link>
               <Link to="/privacy"><Icon name="shield" />Privacy &amp; data</Link>
+              <button type="button" disabled={syncing} onClick={refresh}><Icon name="refresh" />{syncing ? 'Refreshing…' : 'Refresh data'}</button>
               {identity.user
                 ? <Action className="x-signout" onClick={async () => { await signOut(supabase); nav('/home'); toast('Signed out.'); }}><Icon name="signout" />Sign out</Action>
                 : <Link to="/auth" className="x-signout"><Icon name="signout" />Sign in</Link>}
@@ -130,11 +135,7 @@ export default function XShell() {
           </details>
         </div>
       </header>
-      {HEALTH.test(loc.pathname) && <nav ref={sections} className="fit-sections" aria-label="Health sections">
-        {healthLinks.map(n => <RouteAction className={loc.pathname === n.to ? "x-btn small" : "x-btn ghost small"} key={n.to} to={n.to} aria-current={loc.pathname === n.to ? 'page' : undefined}>
-          <Icon name={n.icon} size={17}/>{n.label}
-        </RouteAction>)}
-      </nav>}
+      {HEALTH.test(loc.pathname) && <HealthNav path={loc.pathname} />}
       <main id="main-content" tabIndex={-1} style={{ outline: 0, flex: 1 }}>
         {!online && <div className="fz-offline" role="status"><i aria-hidden />Offline. Assessments and reports still work on this device; syncing resumes when you reconnect.</div>}
         <ExploreProvider><div key={loc.pathname} className="fz-view" data-screen={loc.pathname.split('/')[1]}><Outlet /></div></ExploreProvider>

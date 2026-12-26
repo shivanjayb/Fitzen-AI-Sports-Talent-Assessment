@@ -1,3 +1,4 @@
+import scene from './art/clouds.webp';
 import { GlassRow, Field, Action } from '../Controls';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { deleteWellnessRecord, getWellnessRecords, restoreWellnessRecord, saveWellnessRecord, saveWellnessRecords, subscribeWellness, validateWellness, wellnessToday, type WellnessRecord } from '../app/wellnessStore';
@@ -66,7 +67,7 @@ export default function Nutrition() {
   const burnLabel = vitals?.values.burned !== undefined ? 'burned' : 'active energy'; // active alone excludes resting energy, so don't call it total burn
 
   return <>
-    <PageHead title="Nutrition" subtitle="A conversation about what nourishes you.">
+    <PageHead photo={scene} title="Nutrition" subtitle="A conversation about what nourishes you.">
       <label className="x-nutrition-day">
         <span>Viewing</span>
         <input type="date" aria-label="Nutrition day" value={day} max={today} onChange={(e) => { if (e.target.value && e.target.value <= today) setDay(e.target.value); }} />
@@ -103,7 +104,7 @@ export default function Nutrition() {
         </div>
       </Card>
 
-      <Card tone="dark" className="x-nutrition-balance">
+      <Card className="x-nutrition-balance">
         <CardHead title={<>Daily balance <span className="x-nutrition-muted">· {meals.length} {meals.length === 1 ? 'entry' : 'entries'}</span></>} />
         <Stat value={fmt(sum('calories'))} unit="/kcal" big={44} />
         <span className="x-caption">{day === today ? 'Today' : label} · estimated from your logged meals</span>

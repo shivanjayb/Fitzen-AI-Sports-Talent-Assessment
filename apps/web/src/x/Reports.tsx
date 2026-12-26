@@ -1,3 +1,4 @@
+import scene from './art/stadium.webp';
 import { RouteAction, Action } from '../Controls';
 import {supabase,useUser} from '../lib/supabase';
 import { useEffect, useState } from 'react';
@@ -60,9 +61,9 @@ export default function Reports() {
   const list = filter === 'all' ? all : all.filter((s) => s.source === filter);
 
   return <div className="x-reports">
-    <PageHead title="Reports" subtitle="Every session you’ve recorded, with its full report."><RouteAction className="x-btn" to="/history">History <Icon name="arrow" /></RouteAction></PageHead>
+    <PageHead photo={scene} title="Reports" subtitle="Every session you’ve recorded, with its full report."><RouteAction className="x-btn" to="/history">History <Icon name="arrow" /></RouteAction></PageHead>
     <div className="x-grid x-reports-grid">
-      <Card tone="dark">
+      <Card look="dawn">
         <CardHead title="Total sessions" />
         <Stat value={all.length} unit={all.length === 1 ? 'session' : 'sessions'} />
         <span className="x-caption">{real.length} measured · {all.length - real.length} demo</span>
@@ -77,7 +78,7 @@ export default function Reports() {
         <Stat value={best ? best.report.formScore : '—'} unit="/ 100" />
         <span className="x-caption">{best ? `${best.report.name} · ${shortDate(new Date(best.report.startedAt))}` : 'Appears after your first measured session'}</span>
       </Card>
-      <Card tone="night">
+      <Card>
         <CardHead title="Verified vs review" />
         <Stat value={verdicts.genuine} unit="verified" />
         <span className="x-caption">{verdicts.review} to review · {verdicts.suspect} flagged</span>

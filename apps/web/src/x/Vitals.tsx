@@ -1,3 +1,4 @@
+import scene from './art/clouds.webp';
 import { transition } from '../app/motion';
 import { RouteAction } from '../Controls';
 import { GlassSegmented } from '@zakisheriff/liquid-glass';
@@ -35,7 +36,7 @@ function RecoveryHero({ month, estimated }: { month: Point[]; estimated: boolean
   const lastDate = pts[n - 1]!.date, today = +lastDate === +dayStart();
   const trace = vals.map((v, i) => `${X(i)},${Y(v)}`).join(' ');
   const avgY = Y(avg), bandTop = Y(avg + sd), bandBottom = Y(avg - sd);
-  return <Card tone="dark" className="x-vitals-hero">
+  return <Card className="x-vitals-hero">
     <CardHead title={<>Recovery <span className="x-vitals-muted">· 14 days</span></>} badge={month.length > 1 ? vs.text : undefined} badgeTitle={vs.title}
       onOpen={estimated ? undefined : () => open('recovery', GROUP)} openLabel={`Open Recovery details (${vs.title})`} />
     <Stat value={fmt(vs.last)} unit="%" big={72} />
@@ -46,13 +47,13 @@ function RecoveryHero({ month, estimated }: { month: Point[]; estimated: boolean
         {[avg + sd, avg, avg - sd].map((v, k) => <span key={k} className="x-vitals-axis" style={{ top: `${Y(v)}%` }}>{Math.round(v)}</span>)}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`Recovery over the last ${n} recorded days`}>
           <defs><clipPath id={clip}><rect x={0} y={0} width={100} height={avgY} /></clipPath></defs>
-          {TICKS.map((i) => <line key={i} x1={X(i)} x2={X(i)} y1={0} y2={100} stroke="#ffffff17" strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
+          {TICKS.map((i) => <line key={i} x1={X(i)} x2={X(i)} y1={0} y2={100} stroke="currentColor" strokeOpacity={.1} strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
           <g opacity={.16}>{Array.from({ length: 180 }, (_, k) => {
             const x = ((k + .5) / 180) * 100;
-            return <line key={k} x1={x} x2={x} y1={bandTop} y2={bandBottom} stroke="#fff" strokeWidth={1.2} strokeOpacity={.25 + ((k * 37) % 75) / 100} vectorEffect="non-scaling-stroke" />;
+            return <line key={k} x1={x} x2={x} y1={bandTop} y2={bandBottom} stroke="currentColor" strokeWidth={1.2} strokeOpacity={.25 + ((k * 37) % 75) / 100} vectorEffect="non-scaling-stroke" />;
           })}</g>
           <polygon points={`0,${avgY} ${trace} 100,${avgY}`} fill="var(--x-accent)" opacity={.38} clipPath={`url(#${clip})`} />
-          <polyline points={trace} fill="none" stroke="#f5f5f3" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <polyline points={trace} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
         <i className="x-vitals-now" style={{ left: '100%', top: `${Y(vals[n - 1]!)}%` }} />
       </div>
@@ -84,13 +85,13 @@ export default function Vitals() {
   const available = ids.filter(id => pointsFor(id, 30, sample).length);
   const missing = ids.filter(id => !available.includes(id));
   return <div className="fz-vitals">
-    <PageHead title="Vitals" subtitle={sample ? 'Sample data · Last 30 days' : 'Your readings over the last 30 days.'}>
+    <PageHead photo={scene} title="Vitals" subtitle={sample ? 'Sample data · Last 30 days' : 'Your readings over the last 30 days.'}>
       <ManageSources />
     </PageHead>
     <GlassSegmented aria-label="Vital signs" options={sections.map(s => s.title)} size="sm" value={section} onChange={(i) => transition(() => setSection(i))} />
     <div className="fz-signal-grid" key={section}>
       {recovery && <RecoveryHero month={pts} estimated={estimated} />}
-      {section === 0 && !recovery && <Card tone="dark" className="fz-rest">
+      {section === 0 && !recovery && <Card className="fz-rest">
         <Icon name="heart" size={26} />
         <h2>Recovery</h2>
         <p>{pts.length ? `Last recorded on ${dayLabel(pts.at(-1)!.date)} · ${fmt(pts.at(-1)!.value)}%. ` : ''}
