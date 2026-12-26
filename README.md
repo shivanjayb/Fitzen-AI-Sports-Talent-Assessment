@@ -1,20 +1,54 @@
-# Fitzen | Camera-Based Movement Assessment
+<div align="center">
 
-Fitzen turns a phone or laptop camera into a training and movement-assessment tool. Athletes can check form, count reps and review the evidence behind a session without specialized motion-capture equipment.
+# FITZEN
 
-**[Open the website](https://fitzen-ai.vercel.app)**
+**See how you move.**
 
-## Fitzen 6.1
+Count reps with your phone camera, check your form and replay the exact moment a rep fell short.
 
-[Continue on web](https://fitzen-ai.vercel.app/home) · [Download the Android APK](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/download/v6.1.0/Fitzen-6.1.0-Android.apk) · [All downloads](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/tag/v6.1.0)
+### [Download the Android APK · 6.2.0](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/download/android-v6.2.0/FITZEN-6.2.0-Portfolio.apk)
 
-Android requires Android 7 or later. The release APK uses a dedicated signing key. If you previously installed a debug build, back up your local records before removing it. Uninstalling removes guest data and device-only replays.
+[Open the web app](https://fitzen-ai.vercel.app/home) · [Release notes](https://github.com/shivanjayb/Fitzen-AI-Sports-Talent-Assessment/releases/tag/android-v6.2.0) · [Android source](apps/android-native) · [iOS source](apps/ios-native)
+
+<img src="docs/images/android-6.2/welcome.png" width="30%" alt="FITZEN welcome screen with Explore Demo" /> &nbsp; <img src="docs/images/android-6.2/home.png" width="30%" alt="Weekly activity, squat replay and sample watch vitals" /> &nbsp; <img src="docs/images/android-6.2/replay.png" width="30%" alt="Squat report with an animated skeleton and knee angle timeline" />
+
+*Android 6.2 · Onboarding, weekly activity and motion replay with sample data*
+
+</div>
+
+## Try it in one minute
+
+1. Open **Explore Demo** on the welcome screen or **Demo** on Home. Explore a week of sample activity offline without signing in or granting camera access.
+2. Tap **Motion replay**. The squat report shows three completed reps but only two at target. Pause and drag across the curve to see how the knee angle changes through each rep.
+3. Tap **Next replay** to compare four sample movements. Visit **Health** to explore meals, sleep and recovery. **Exit demo** discards your changes and returns to your own data.
+
+> **Installation** · Android 7.0+ · 107 MB · Development-signed portfolio APK. If Android reports a signing conflict with an earlier build, protect your local records before uninstalling. Uninstalling deletes guest data and device-only replays.
+
+## What FITZEN tracks
+
+| Feature | What you can do on Android |
+| --- | --- |
+| Live assessment | Choose from 90 exercises, check camera positioning and get live feedback on reps and holds. |
+| Movement quality | Review form scores, joint angles and tracking gaps. Randomized hand prompts provide a liveness check for camera assessments. |
+| Training history | Log sets with weight and reps, set a weekly goal and compare sessions for the same exercise. |
+| Nutrition and recovery | Search foods, estimate portions and track meals, water and sleep. View watch readings shared through Health Connect when available. |
+
+## Tech stack
+
+| Layer | Implementation |
+| --- | --- |
+| [Native Android](apps/android-native/README.md) | Kotlin, Jetpack Compose, CameraX and Health Connect |
+| [Movement engine](packages/engines) | MediaPipe Pose Landmarker tracks 33 body landmarks. Android runs shared TypeScript exercise rules locally through QuickJS. |
+| [Web](apps/web) | React, TypeScript and Vite with installable PWA support |
+| [Native iOS](apps/ios-native/README.md) | Swift, SwiftUI and HealthKit |
+| [Backend](apps/server) | Node.js API for signed assessments, Supabase Auth and PostgreSQL |
+
+[Account sync and privacy](docs/native-accounts.md) · [Validation and project status](docs/PROJECT_STATE.md)
+
+<details>
+<summary><strong>Web features, coaching and other platforms</strong></summary>
 
 On iPhone, open the website in Safari and use Share → Add to Home Screen. The native iOS download is for the iOS Simulator on an Apple silicon Mac. To build for a device, open the [iOS project](apps/ios-native/README.md) in Xcode and configure signing and HealthKit. No App Store or TestFlight build is included.
-
-See the [Android guide](apps/android-native/README.md) and [sync limits and privacy notes](docs/native-accounts.md). The landing page poses are illustrations, not live measurements.
-
-## Features
 
 - **Live camera coaching** — angle chips, rep/hold/attempt counter, running form score, spoken cues,
   background view-angle detection and wrong-exercise detection.
@@ -38,6 +72,8 @@ See the [Android guide](apps/android-native/README.md) and [sync limits and priv
 - **Web, Android and iOS** — installable PWA plus Capacitor projects for both stores; safe-area
   and keyboard aware, works offline; English, Hindi, Marathi, Tamil and Telugu athlete flows.
 
+</details>
+
 ## How it works
 
 | Step | Method |
@@ -59,6 +95,8 @@ clinical measurements.
 
 ```
 packages/engines/   motion engine (MotionSession, 90-exercise catalog, evidence, view angle), tests
+apps/android-native/ Kotlin and Compose app, offline engine bundle and Android tests
+apps/ios-native/    SwiftUI app and device setup
 apps/web/           React + Vite PWA
   src/x/            app shell and pages (home, train, wellness, food, wearables, auth, landing)
   src/app/          exercise, session, results, review, history, compete, messages, coach/admin, i18n
@@ -77,6 +115,17 @@ Design notes: `apps/web/PRODUCT.md`, `apps/web/DESIGN.md`. Project status and ro
 The movement engine documents gaps in pose tracking so reviewers can distinguish missing evidence from a measured result. Single-camera estimates depend on viewpoint and frame rate. See [validation and project status](docs/PROJECT_STATE.md) for known limits and open device checks.
 
 ## Run and test locally
+
+### Native Android
+
+Use JDK 21 and Android SDK 36. See the [Android guide](apps/android-native/README.md) for device setup and camera testing.
+
+```bash
+cd apps/android-native
+./gradlew :app:assemblePortfolio
+```
+
+### Web and shared engine
 
 Requires **Node ≥ 22.5**.
 
