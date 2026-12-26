@@ -1,7 +1,8 @@
 /* Fitzen design system. Unlayered on purpose: it wins over every earlier sheet (see ../styles.css).
    A page opens on a photograph at dusk. Below it: white paper for most cards, and a few vivid ones cut from the same
    sunset (night, dusk, dawn, ember) with white figures. Every signal has its own instrument (Instruments.tsx).
-   Hanken Grotesk throughout; Newsreader for landing headlines; Doto for the heart-rate figure only. */
+   Hanken Grotesk throughout; Newsreader for landing headlines; dotted numerals for every reading. */
+@font-face { font-family:'Fitzen Digits'; src:url('./digits.woff2') format('woff2'); font-weight:100 900; font-display:block; }
 
 /* ---------- tokens ---------- */
 :root, :root[data-theme], .x, .x .x-frame, .pf-consent {
@@ -13,7 +14,7 @@
   --x-radius-card:30px; --x-radius-row:18px; --x-radius-control:16px; --x-gap:14px;
   --x-glass:linear-gradient(var(--lg-panel-fill),var(--lg-panel-fill)); --x-glass-edge:0 1px 2px #1616160a;
   --x-ambient:none; --x-ease:cubic-bezier(.22,1,.36,1);
-  --sans:'Hanken Grotesk Variable',system-ui,sans-serif; --serif:'Newsreader Variable',Georgia,serif; --dots:'Doto Variable',ui-monospace,monospace;
+  --sans:'Hanken Grotesk Variable',system-ui,sans-serif; --serif:'Newsreader Variable',Georgia,serif; --num:'Fitzen Digits',var(--sans);
   --font:var(--sans); --display:var(--sans); --rounded:var(--sans); --fz-font:var(--sans); --pf-font:var(--sans); --lg-font:var(--sans);
   --pf-orange:var(--x-accent); --fit-solid:#161616; --fit-on-solid:#fff; --fit-selected:var(--x-accent-deep); --lg-accent:var(--x-accent-deep);
   --bg:var(--x-canvas); --bg-2:var(--x-surface); --bg-3:var(--x-well); --bg-4:var(--x-line-strong);
@@ -65,6 +66,13 @@ html .x .x-frame, html:not([data-theme=dark]) .x .x-frame, html[data-theme=dark]
 .x .x-card-head .x-marker, .x-dialog-kicker .x-marker { display:none; }
 .x .x-frame .fz-view .x-stat b, .x .x-stat b, .x-figure, .x-stats3 strong, .x .tile > b, .x .rx-result b, .x .rx-score b, .x .kv b, .x .kv > div b, .fz-num, .x-reports-value, .x .x-vitals-cells b {
   font-family:var(--sans); font-weight:320 !important; letter-spacing:-.045em !important; font-variant-numeric:tabular-nums lining-nums; }
+/* Every reading is set in dots. The face holds only numerals and their punctuation (tools/build-digits.py), so units and
+   words beside a number stay in the interface face. Dates, captions and axis labels are small print and keep it too. */
+:is(.x-stat b,.x-figure,.x-stats3 strong,.tile > b,.rx-result b,.rx-score b,.kv b,.fz-num,.num:not([type=date]),.x-reports-value,.x-vitals-cells b,
+  .w-stages b,.w-bests b,.x-home-macros b,.x-home-week-table td b,.x-home-weekly-value,.x-home-weight input,.x-ruler-input,.x-body-pin-copy strong,.x-body-talent-cells b,
+  .x-nutrition-macro b,.x-nutrition-kcal b,.x-food-total,.x-sleep-stage-list b,.x-sleep-goal-value b,.x-journal-value,
+  .ring-stat b,.history-stats dd,.history-record-value,.result-comparison strong,.counter :is(.big,b,text),.hud-angles,.countdown,.a3-angle b) { font-family:var(--num) !important; }
+.x .rx-factors b { font-size:16px; }
 .x .x-stat b { font-size:58px; line-height:1; }
 .x .x-stat { margin-top:14px; gap:6px; }
 .x .x-stat small, .x-figure small { font-size:17px; font-weight:400; color:var(--x-ink-3); letter-spacing:-.01em; }
@@ -154,7 +162,7 @@ html[data-glass] .x .x-card > .fit-pane { background:var(--mesh); box-shadow:non
 .x-metric-title button::after { content:''; position:absolute; inset:0; border-radius:var(--x-radius-card); z-index:1; }
 .x-metric-title button:focus-visible { outline:0; }
 .x-metric-title button:focus-visible::after { outline:2px solid var(--x-accent); outline-offset:3px; }
-.x .x-card[data-metric=hr] .x-stat b { font-family:var(--dots) !important; font-weight:900 !important; font-size:76px; letter-spacing:-.07em !important; }
+.x .x-card[data-metric=hr] .x-stat b { font-size:76px; }
 .x-metric.is-empty > .fit-action { margin-top:auto; align-self:flex-start; }
 .x-metric.is-empty > .i-dial ~ .fit-action { margin-top:10px; }
 .i-dial { position:relative; width:min(100%,196px); aspect-ratio:1; margin:auto; display:grid; place-items:center; }
@@ -287,7 +295,7 @@ html[data-glass] .x .x-frame .x-home-steps a { background:var(--pill); color:var
 .x .x-home-week-table tbody td { position:relative; isolation:isolate; height:44px; padding:0; text-align:center; }
 .x .x-home-week-table thead th:not(:first-child) { text-align:center; }
 .x .x-home-week-table td .x-home-add { margin:auto; }
-.x .x-home-week-table td b { font-size:15px; font-weight:450; }
+.x .x-home-week-table td b { font-size:18px; }
 .x .x-home-week-table td i { position:absolute; inset:0; z-index:-1; height:auto; width:auto; margin:0; border-radius:12px; background:var(--lit) !important; }
 [data-row=recovery] { --lit:var(--dawn); } [data-row=sleep] { --lit:var(--night-ink); } [data-row=strain] { --lit:var(--ember); } [data-row=sessions] { --lit:var(--dusk); }
 .x .x-home-week-table th .x-home-signal { background:none; box-shadow:none; padding:0; }
@@ -368,6 +376,7 @@ html[data-glass] .x .x-frame .x-home-steps a { background:var(--pill); color:var
 
 @media (max-width:1180px) { .x .x-home-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:760px) {
+  .x .x-home-week-table td b { font-size:clamp(11px,3.6vw,14px); letter-spacing:-.02em; }
   .x .x-frame .x-home-grid { grid-auto-rows:minmax(204px,auto); }
   .w-t { grid-column:span 2; grid-row:auto; }
   .w:has(.x-home-start) { grid-column:span 2; }

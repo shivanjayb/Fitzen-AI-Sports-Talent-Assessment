@@ -11,7 +11,7 @@ colors:
 typography:
   interface: "Hanken Grotesk Variable"
   scenes: "Newsreader Variable, weight about 300, landing and sign-in headlines only"
-  heart readouts: "Doto Variable, HR / resting HR / HRV numerals only"
+  readings: "Fitzen Digits (numerals cut from Doto), every measured value"
 ---
 
 # Fitzen Premium
@@ -20,7 +20,7 @@ typography:
 
 - **Scene.** `PageHead photo={…}` hangs a photograph behind the top bar, the title and the top of the first cards (`.x-scene` in `premium.css`). Text on it is white in both themes, so the scrim must keep it at 4.5:1. Home uses its background choice, Train the gym, Reports the stadium track, Health the clouds.
 - **Cards.** 30px radius (26px on phones), no borders or shadows. Most cards are plain. `Card look="ember | dawn | dusk | night"` lights a card: deep colour at the bottom, a small sun in the top right corner. Use one or two on a screen, for the number that matters, never on every tile.
-- **Numbers.** Large, light, tight; the unit is small and grey next to it.
+- **Numbers.** Every reading is set in dots with `font-family:var(--num)`; add a new value's selector to the one list in `premium.css` that does this. The face holds only numerals, so the unit beside it stays small, grey and in the interface face. Dates, captions and axis labels under 14px stay plain, because dots blur at that size.
 - **Instruments.** `src/x/Instruments.tsx` holds the small drawings under a number, and the drawing depends on the measurement: a dial for a score, a gauge for a value inside a normal range, bars for daily amounts, a line for a trend, dots for a share, a ruler for weight. With no data they stay unlit and the tile says "No readings yet". Never write a fixed white or black on a themed surface; use `--x-surface`, `--x-well` and the inks.
 - **Charts.** Thin marks, one hue per measurement, the latest point brightest. The week table tints each row by its own range.
 - **Buttons.** Solid black pill for the one main action (white in dark mode and on night cards), quiet white pill for the rest. "Finish" in a live session is the only orange button.

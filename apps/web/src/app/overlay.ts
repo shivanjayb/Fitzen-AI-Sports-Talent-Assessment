@@ -52,7 +52,7 @@ export function drawOverlay(canvas: HTMLCanvasElement, frame: PoseFrame | null, 
 
   if (!live) return;
   // Angle arcs + pills at each measured joint
-  ctx.font = `700 ${13 * s}px -apple-system, "SF Pro Text", system-ui, sans-serif`;
+  ctx.font = `700 ${13 * s}px 'Fitzen Digits', -apple-system, "SF Pro Text", system-ui, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const [id, chain] of Object.entries(live.anchors)) {
     const r = live.angles[id];
