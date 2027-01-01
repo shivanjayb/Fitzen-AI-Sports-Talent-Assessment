@@ -1,4 +1,6 @@
 import { RouteAction, Action } from '../Controls';
+import { morph } from './motion';
+import Object3D from './Object3D';
 import { GlassSegmented, GlassInput } from '@zakisheriff/liquid-glass';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -84,12 +86,12 @@ export default function Train() {
 
     <div className="fit-session-mode">
       <GlassSegmented aria-label="Session type" options={['Live', 'Video', 'Guided']}
-        value={sessionMode} onChange={setSessionMode} size="sm" />
+        value={sessionMode} onChange={(i) => morph(() => setSessionMode(i), 'tab', Math.sign(i - sessionMode))} size="sm" />
     </div>
     <div className="x-train-hero" data-session={sessionMode}>
-      <Card tone="dark">
+      <Card>
         <CardHead title="Live session" />
-        <span className="x-train-glyph" aria-hidden><Icon name="camera" size={22} /></span>
+        <Object3D shape="kettlebell" />
         <Stat value={EXERCISES.length} unit="movements" />
         <span className="x-caption">Choose a movement to track your reps. Video stays on this device.</span>
         <div className="x-train-actions">
@@ -117,7 +119,7 @@ export default function Train() {
         }} />
       </section>
 
-      <Card tone="night">
+      <Card>
         <CardHead title="Guided assessment" />
         <span className="x-train-glyph" aria-hidden><Icon name="flag" size={22} /></span>
         <p className="x-train-lead">Jump, squat, push-up and plank. Four guided tests, with a camera check before each one.</p>

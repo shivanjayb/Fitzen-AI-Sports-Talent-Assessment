@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => ({
     {
       name: 'fitzen-offline',
       generateBundle(_options, bundle) {
-        const assets = ['/index.html', '/manifest.webmanifest', '/icon.svg', ...Object.keys(bundle).filter((x) => !x.endsWith('.map') && x !== 'index.html').map((x) => `/${x}`)];
+        const assets = ['/index.html', '/manifest.webmanifest', '/icon.svg', '/theme.js', ...Object.keys(bundle).filter((x) => !x.endsWith('.map') && x !== 'index.html').map((x) => `/${x}`)];
         const id = createHash('sha256').update(JSON.stringify(assets)).digest('hex').slice(0, 12);
         const template = readFileSync(new URL('./src/offline-sw.js', import.meta.url), 'utf8');
         this.emitFile({ type: 'asset', fileName: 'sw.js', source: template.replace('__BUILD_ID__', id).replace('__OFFLINE_ASSETS__', JSON.stringify(assets)) });
@@ -39,6 +39,9 @@ export default defineConfig(({ mode }) => ({
   ],
   build: {
     chunkSizeWarningLimit: 1600,
+    // Libraries change rarely: in their own files they stay cached between releases and download in parallel.
+    rollupOptions: { output: { manualChunks: (id) => /node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(id) ? 'react'
+      : /node_modules\/@supabase\//.test(id) ? 'supabase' : /node_modules\/@zakisheriff\//.test(id) ? 'glass' : undefined } },
   },
   server: {
     port: 5174,

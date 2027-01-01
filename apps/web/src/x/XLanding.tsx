@@ -9,6 +9,8 @@ import { setSampleMode } from './sample';
 import dusk from './art/dusk.webp';
 import meadow from './art/meadow.webp';
 import appHome from './art/app-home.webp';
+import appHomeDark from './art/app-home-dark.webp';
+import Object3D from './Object3D';
 
 const steps = [
   ['camera', 'Live coaching', 'Place your phone so your full body is visible. Fitzen counts reps and gives you feedback on joint angles as you train.'],
@@ -75,7 +77,7 @@ export default function XLanding() {
     <Link className="ld-pill" to="/home" onClick={() => setSampleMode(true)}>Explore demo</Link>
   </>;
   return <div className="x ld">
-    <section className="ld-hero" data-theme="dark">
+    <section className="ld-hero">
       <img className="ld-sky" src={dusk} alt="" />
       <header>
         <Link className="ld-brand" to="/" aria-label="Fitzen"><img src="/brand/performance.svg" width="30" height="30" alt="" /><span translate="no">fitzen</span></Link>
@@ -91,17 +93,17 @@ export default function XLanding() {
         <p>Use your camera to count reps, check your form and track progress across {EXERCISES.length} exercises.</p>
         <div className="ld-actions">{start}</div>
       </div>
-      <div className="ld-window"><img src={appHome} width="1440" height="900" alt="The Fitzen home screen, shown with sample data: a featured assessment, the training week and health signals" /></div>
+      <div className="ld-window">{[appHome, appHomeDark].map((src) => <img key={src} src={src} loading="lazy" width="1440" height="900" alt="The Fitzen home screen, shown with sample data: a featured assessment, the training week and health signals" />)}</div>
       <img className="ld-meadow" src={meadow} alt="" />
       <p className="ld-fact">{EXERCISES.length} exercises</p>
       <p className="ld-fact end">Video never leaves your device</p>
     </section>
     <main>
       <section id="how" className="ld-how" aria-labelledby="how-title">
-        <h2 id="how-title">How it works</h2>
+        <div><h2 id="how-title">How it works</h2><Object3D shape="dumbbell" /></div>
         <ol>{steps.map(([icon, title, body]) => <li key={icon}><Icon name={icon} size={26} /><h3>{title}</h3><p>{body}</p></li>)}</ol>
       </section>
-      <section className="ld-motion" data-theme="dark" aria-labelledby="motion-title">
+      <section className="ld-motion" aria-labelledby="motion-title">
         <div><h2 id="motion-title">See your form as you move.</h2>
           <p>Fitzen follows your joints through each rep and shows green, amber or red while you train. The report afterwards tells you what to work on.</p>
           <Link className="ld-pill solid" to="/train">Browse exercises</Link></div>

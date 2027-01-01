@@ -11,7 +11,7 @@ import { recoveryDays } from './recovery';
 const TILES = ['performance', 'efficiency', 'deep', 'rem', 'light', 'awake'];
 const GROUP = ['sleep', ...TILES];
 const STAGES = [['Deep', 't-accent'], ['REM', 't-violet'], ['Light', 't-blue']] as const;
-const PAST = ['#bdbdb7', '#ffffff2e', '#ffffff0f'], NOW = ['var(--x-accent)', 'var(--x-violet)', 'var(--x-blue)'];
+const PAST = ['var(--sleep-1)', 'var(--sleep-2)', 'var(--sleep-3)'], NOW = ['var(--x-accent)', 'var(--x-violet)', 'var(--x-blue)'];
 const longDay = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
 /** One night, dated by the wake-up day: stage hours (deep, REM, light) when a watch recorded them, else a single total. */
@@ -67,12 +67,12 @@ function LastNight({ nights, avg30, sample }: { nights: Night[]; avg30: number; 
   const { open } = useExplore();
   const last = nights[nights.length - 1];
   const title = sample ? 'Last night' : 'Last recorded night';
-  if (!last) return <Card tone="dark" className="x-sleep-hero"><CardHead title={title} /><Empty label="Sleep" />
+  if (!last) return <Card className="x-sleep-hero"><CardHead title={title} /><Empty label="Sleep" />
     <p className="x-sleep-hint">Or log a night yourself with Log sleep.</p></Card>;
   const hours = hoursOf(last), pct = ((hours - avg30) / avg30) * 100, steady = Math.abs(pct) < 1;
   const badge = steady ? 'Steady' : `${pct > 0 ? '↑' : '↓'} ${fmt(Math.abs(pct), 1)}%`;
   const caption = steady ? 'Within 1% of your 30-day average' : `${fmt(Math.abs(pct), 1)}% ${pct > 0 ? 'above' : 'below'} your 30-day average`;
-  return <Card tone="dark" className="x-sleep-hero">
+  return <Card className="x-sleep-hero">
     <CardHead title={<>{title} <span className="x-sleep-muted">· {longDay(last.date)}</span></>} badge={badge} badgeTitle={caption}
       onOpen={() => open('sleep', GROUP)} openLabel="Open sleep details" />
     <div className="x-sleep-hero-body">
@@ -103,7 +103,7 @@ function GoalsCard({ nights, sample, goals, onChange }: { nights: Night[]; sampl
   const recovery = readings.filter((r) => r.value >= goals.recovery).length;
   const scale = Math.max(...hours, goals.sleep) * 1.12;
   const none = 'Appears once you log or connect your sleep.';
-  return <Card tone="night" className="x-sleep-goals">
+  return <Card className="x-sleep-goals">
     <CardHead title="Your goals"><Action className="x-btn small x-sleep-change" onClick={onChange}>Change goals</Action></CardHead>
     <ul className="x-sleep-goal-list">
       <li><span><b>Sleep goal</b><small>{hours.length ? `Met on ${met} of ${hours.length} recorded nights in the last 14 days` : none}</small></span>

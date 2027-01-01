@@ -1,3 +1,4 @@
+import Object3D from '../x/Object3D';
 import { GlassSwitch, GlassSegmented } from '@zakisheriff/liquid-glass';
 import { ConfirmAction, RouteAction, Action, Field } from '../Controls';
 import { useEffect, useState } from 'react';
@@ -21,7 +22,7 @@ const UNIT = { reps: 'reps', holdSec: 's', jumpHeightCm: 'cm' } as const;
 const errMsg = (e: unknown) => (e as { message?: string })?.message || 'Something went wrong. Check your connection and try again.';
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="empty"><div className="big"><IconPodium /></div>{children}</div>;
+  return <div className="empty"><Object3D shape="medal" />{children}</div>;
 }
 
 export default function Compete() {

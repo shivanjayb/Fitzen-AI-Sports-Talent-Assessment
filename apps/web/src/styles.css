@@ -31,3 +31,4 @@
 @import './x/vitals.css' layer(base);
 @import './x/reports.css' layer(base);
 @import './x/premium.css';
+@import './x/motion.css';

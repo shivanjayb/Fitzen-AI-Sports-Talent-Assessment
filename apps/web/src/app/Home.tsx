@@ -1,3 +1,4 @@
+import Object3D from '../x/Object3D';
 import { RouteAction, Field, Action } from '../Controls';
 import { t } from './language';
 import { useEffect, useState } from 'react';
@@ -71,6 +72,7 @@ export default function Home({ search = false }: { search?: boolean }) {
           <p>{t('Jump, squat, push-up and plank. Four guided tests, with a camera check before each one.')}</p>
           <div className="row"><RouteAction to="/guided" className="btn primary press"><IconFlag />{t(allHistory.length ? 'Start guided assessment' : 'Start your first assessment')}</RouteAction><span className="muted">{t('No account needed. Video stays on your device.')}</span></div>
         </div>
+        <Object3D shape="dumbbell" />
         <div className="training-protocol" aria-label={t('Four guided tests')}><span>{t('Jump')}</span><span>{t('Squat')}</span><span>{t('Push-up')}</span><span>{t('Plank')}</span></div>
       </section>}
 

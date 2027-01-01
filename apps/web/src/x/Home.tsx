@@ -5,7 +5,7 @@ import { EXERCISES, exerciseById } from '@fitzen/engines';
 import { ExerciseArt } from '../app/Figure';
 import { getHistory, measureOf, type SavedSession } from '../app/store';
 import { deleteWellnessRecord, getWellnessRecords, saveWellnessRecord, subscribeWellness, validateWellness, wellnessToday, type WellnessInput, type WellnessRecord } from '../app/wellnessStore';
-import { Card, CardHead, Dialog, Icon, MetricTile, MiniChart, Stat, toast, useExplore, type Tone } from './ui';
+import { Card, CardHead, Dialog, Icon, MetricTile, MiniChart, Stat, toast, useExplore } from './ui';
 import { METRICS, dayStart, fmt, longDate, pointsFor, realSeries, setSampleMode, shortDate, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
 import { changeText, energyOn, sameDay, weekCompare } from './homeMath';
 import { RECOVERY_FORMULA, readiness, recoveryDays, type Reading } from './recovery';
@@ -14,8 +14,6 @@ import Today from './Today';
 
 const HOME = ['recovery', 'hrv', 'rhr', 'sleep', 'strain', 'hr'];
 const NEWS_GROUP = [...HOME, 'deep', 'steps'];
-// One photo slot; every other tile takes its metric's own colour from CSS.
-const SLOT_TONES: Tone[] = ['light', 'light', 'light', 'night', 'light', 'light'];
 const LAYOUT_KEY = 'fitzen-home-layout';
 const MOODS = ['', 'Rough', 'Low', 'Okay', 'Good', 'Great']; // same words as Journal
 const SAMPLE_MOODS = ['Good', 'Low', 'Good', 'Great', 'Okay', 'Good'];
@@ -66,7 +64,7 @@ export default function Home() {
   };
 
   const tiles = visible.map((id, slot) => {
-    const tone = SLOT_TONES[slot] ?? 'light', label = METRICS[id]!.label;
+    const label = METRICS[id]!.label;
     const tools = draft && <span className="x-home-tools">
       <Action className="x-icon-btn small" aria-label={`Move ${label} earlier`} disabled={slot === 0} onClick={() => move(id, -1)}><Icon name="back" /></Action>
       <Action className="x-icon-btn small" aria-label={`Move ${label} later`} disabled={slot === visible.length - 1} onClick={() => move(id, 1)}><Icon name="chevron" /></Action>
@@ -74,9 +72,9 @@ export default function Home() {
     </span>;
     const cls = `x-home-tile x-home-${id}${draft ? ' is-editing' : ''}`;
     if (id === 'recovery' && !realSeries('recovery', 30).length && !sample) return week.some((r) => r)
-      ? <EstimateTile key={id} week={week} tone={tone} className={cls}>{tools}</EstimateTile>
+      ? <EstimateTile key={id} week={week} className={cls}>{tools}</EstimateTile>
       : <GetStarted key={id} className={cls}>{tools}</GetStarted>;
-    return <MetricTile key={id} id={id} tone={tone} group={HOME} lastLabel={id === 'sleep' ? 'Last night' : undefined} className={cls}>
+    return <MetricTile key={id} id={id} group={HOME} lastLabel={id === 'sleep' ? 'Last night' : undefined} className={cls}>
       {id === 'sleep' && <Stages sample={sample} />}
             {tools}
     </MetricTile>;
@@ -131,10 +129,10 @@ function Stages({ sample }: { sample: boolean }) {
 }
 
 /** Recovery with no device value: the Fitzen estimate from HRV, resting heart rate and sleep. */
-function EstimateTile({ week, tone, className, children }: { week: (Reading | null)[]; tone: Tone; className: string; children: ReactNode }) {
+function EstimateTile({ week, className, children }: { week: (Reading | null)[]; className: string; children: ReactNode }) {
   const pts: Point[] = daysBack(7).flatMap((date, i) => { const r = week[i]; return r ? [{ date, value: r.value }] : []; });
   const last = pts.at(-1)!;
-  return <Card tone={tone} metric="recovery" className={className}>
+  return <Card metric="recovery" className={className}>
     <CardHead title="Recovery" badge="Fitzen estimate" badgeTitle={RECOVERY_FORMULA} />
     <Stat value={fmt(last.value)} unit="%" />
     <span className="x-caption" title={RECOVERY_FORMULA}>{+last.date === +dayStart() ? 'Today' : shortDate(last.date)} · from your HRV, resting heart rate and sleep</span>
@@ -173,7 +171,7 @@ function MonthCard({ sample, records, sessions, week }: { sample: boolean; recor
     const vs = versusAverage(id, pts);
     return vs.text === 'Steady' ? [] : [{ id, vs, size: Math.abs(vs.last - vs.avg) / Math.abs(vs.avg || 1) }];
   }).sort((a, b) => b.size - a.size).slice(0, 2);
-  return <Card tone="orange" className="x-home-month">
+  return <Card tone="photo" className="x-home-month">
     <div className="x-home-panel">
       <h2>{today.toLocaleDateString('en-GB', { month: 'long' })} <span>{today.getFullYear()}</span></h2>
       <ol className="x-home-days">{days.map((d, i) => {
@@ -370,7 +368,7 @@ function Summary({ open, onClose, sample, checkins }: { open: boolean; onClose: 
 
 /* ---------- Fitzen's own row ---------- */
 function TrainNow({ today }: { today: Reading | null }) {
-  return <Card tone="dark" className="x-home-train">
+  return <Card className="x-home-train">
     <CardHead title="Train now" />
     {today && <p className="x-caption x-home-ready" title={today.estimate ? RECOVERY_FORMULA : undefined}>Recovery {Math.round(today.value)}%{today.estimate ? ' (Fitzen estimate)' : ''} · {readiness(today.value)}</p>}
     <div className="x-home-actions">

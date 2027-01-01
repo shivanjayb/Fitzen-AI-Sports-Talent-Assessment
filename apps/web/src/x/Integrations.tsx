@@ -22,10 +22,10 @@ const VENDORS: Record<Vendor, { name: string; record: string; how: string; accep
     how: 'In Samsung Health, open Settings → Download personal data. Files with a date column and steps, heart rate, sleep or weight are read; others are listed as skipped. Copy anything that is skipped into the CSV template.' },
 };
 
-function Source({ dark, logo, hot, name, small, children, meta, soon, action }: {
-  dark?: boolean; logo: ReactNode; hot?: boolean; name: string; small: string; children: ReactNode; meta?: string; soon?: boolean; action: ReactNode;
+function Source({ logo, hot, name, small, children, meta, soon, action }: {
+  logo: ReactNode; hot?: boolean; name: string; small: string; children: ReactNode; meta?: string; soon?: boolean; action: ReactNode;
 }) {
-  return <Card tone={dark ? 'dark' : 'light'} className="x-source">
+  return <Card className="x-source">
     <div className="x-source-head">
       <span className={`x-source-logo${hot ? ' hot' : ''}`} aria-hidden>{logo}</span>
       <span className="x-source-name"><h2>{name}</h2><small>{small}</small></span>
@@ -102,7 +102,7 @@ function LiveCard({ onImport }: { onImport: () => void }) {
     try { await saveToday('Bluetooth heart rate', values); setMsg(`${what} saved for today.`); }
     catch (e) { setMsg(e instanceof Error ? e.message : 'Could not save.'); }
   };
-  return <Card tone="dark" className="x-source">
+  return <Card className="x-source">
     <div className="x-source-head">
       <span className="x-source-logo hot" aria-hidden><Icon name="heart" /></span>
       <span className="x-source-name"><h2>Bluetooth watch or strap</h2><small>Live heart rate · {supported ? 'Available in this browser' : 'Not available in this browser'}</small></span>
@@ -162,7 +162,7 @@ export default function Integrations() {
         action={importBtn('Import Apple Health', () => setDlg('apple'))}>
         Sleep stages, heart rate, resting heart rate, HRV, blood oxygen, breathing rate, steps, active and total energy, and weight from your iPhone Health export.
       </Source>
-      <Source dark hot soon logo="W" name="WHOOP" small="File import" meta="Automatic sync needs a WHOOP developer account."
+      <Source hot soon logo="W" name="WHOOP" small="File import" meta="Automatic sync needs a WHOOP developer account."
         action={<>{importBtn('Import WHOOP export', () => setDlg('whoop'), true)}{later('Connect WHOOP')}</>}>
         Recovery, strain, resting heart rate, HRV, blood oxygen, breathing rate and sleep stages from your WHOOP data export.
       </Source>

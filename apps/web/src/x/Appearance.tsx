@@ -1,6 +1,7 @@
 import { applyTheme as setDocumentTheme } from '../app/theme';
 import { GlassMenu, GlassSegmented, GlassSwitch } from '@zakisheriff/liquid-glass';
 import { useState } from 'react';
+import { revealTheme } from './motion';
 
 const system = window.matchMedia('(prefers-color-scheme: dark)');
 let preference = 'System';
@@ -20,8 +21,7 @@ export function Appearance() {
   </svg>} items={['System','Light','Dark'].map(label => ({
     label, checked: choice === label, onSelect: () => {
       preference = label;
-      setChoice(label);
-      applyTheme();
+      revealTheme(() => { setChoice(label); applyTheme(); });
       try { localStorage.setItem('fitzen.appearance', label); } catch { /* session only */ }
     },
   }))}/>;

@@ -47,7 +47,8 @@ export const Icon = ({ name, size = 20 }: { name: IconName; size?: number }) => 
 );
 
 /* ---------- building blocks ---------- */
-export type Tone = 'light' | 'dark' | 'night' | 'pulse' | 'orange';
+/** `photo` is a picture with white text in both themes; every other card follows the theme. */
+export type Tone = 'light' | 'photo';
 export const Marker = () => <span className="x-marker" aria-hidden />;
 export const Soon = ({ label = 'Coming soon' }: { label?: string }) => <span className="x-soon-tag">{label}</span>;
 
@@ -55,7 +56,7 @@ export function Card({ tone = 'light', className = '', style, children, as = 'se
   tone?: Tone; className?: string; style?: React.CSSProperties; children: ReactNode; as?: 'section' | 'div' | 'article'; onClick?: () => void; label?: string; metric?: string;
 }) {
   const Tag = as;
-  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-metric={metric} data-theme={tone === 'dark' || tone === 'night' || tone === 'pulse' ? 'dark' : undefined}>
+  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : 'orange'} ${className}`} style={style} onClick={onClick} aria-label={label} data-metric={metric} data-theme={tone === 'photo' ? 'dark' : undefined}>
     {tone === 'light' && <GlassCard className="fit-pane" aria-hidden padding="0" radius="inherit" />}
     {children}
   </Tag>;

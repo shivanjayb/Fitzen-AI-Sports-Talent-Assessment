@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { assessEvidence, exerciseById, standardReps, summarizeReport } from '@fitzen/engines';
 import { getProfile, isEligibleSession, measureOf, type SavedSession } from '../app/store';
 import { Icon } from './ui';
+import { morph } from './motion';
 import run from './art/run.webp';
 import strength from './art/strength.webp';
 import jump from './art/jump.webp';
@@ -19,7 +20,7 @@ const features = [
 function Spotlight() {
   const [index, setIndex] = useState(0);
   const item = features[index]!;
-  const move = (by: number) => setIndex((i) => (i + by + features.length) % features.length);
+  const move = (by: number) => { morph(() => setIndex((i) => (i + by + features.length) % features.length), 'tab', by); };
   return <section className="spotlight" data-feature={index} data-theme="dark" aria-label="Featured assessments" aria-roledescription="carousel">
     <img key={item.image} src={item.image} alt="" />
     <span className="spot-tag">{item.label}</span>
@@ -46,7 +47,7 @@ function TrainingWeek({ sessions, now }: { sessions: SavedSession[]; now: Date }
   let streak = 0;
   for (const d = new Date(trained.has(dayKey(now)) ? now : days[5]!); trained.has(dayKey(d)); d.setDate(d.getDate() - 1)) streak++;
 
-  return <section className="training-week" data-theme="dark" aria-label="Training in the last seven days">
+  return <section className="training-week" aria-label="Training in the last seven days">
     <header><h2>This week</h2><Link to="/progress" aria-label="View progress"><Icon name="arrow" size={18}/></Link></header>
     <div className="week-dial" role="img" aria-label={`${count} of 3 training days this week`}>
       <svg viewBox="0 0 220 128" aria-hidden>
