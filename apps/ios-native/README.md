@@ -2,6 +2,14 @@
 
 Open Fitzen.xcodeproj and choose the Fitzen scheme. The deployment target is iOS 17. Use an Apple silicon Mac for simulator testing. Select your development team under Signing & Capabilities to install on an iPhone. Xcode needs network access on the first build to resolve the pinned MediaPipe binary dependencies.
 
+## Explore Demo
+
+Choose **Explore Demo** during onboarding or from a guest Profile. Sign in from the welcome screen, guest Home, Profile or the demo banner. A signed-in account always takes precedence over the sample journal. The account badge on Home distinguishes guest and signed-in activity. Google authentication uses the registered `fitzenios://auth/callback` URL. Login requires a network connection.
+
+Try the squat replay, pause and scrub the angle curve, then use **Next** to cycle through four sample reports. Health shows a week of simulated readings. Demo entries live in memory and disappear on exit. Live capture, account sync and HealthKit reads are disabled in this mode.
+
+Choose **Get started** to set a first name and a weekly training goal. Both can be changed in Profile.
+
 ## Training on device
 
 1. Choose an exercise in Train, then Start camera assessment. Set the iPhone upright and choose the front or rear camera.
@@ -23,6 +31,6 @@ Practice, interrupted, disputed and weak-evidence attempts are excluded from com
 
 ## Verification
 
-Boot one iPhone simulator and run `./verify-simulator.sh` or pass its UDID. The debug checks initialise 90 movements, compare seven synthetic landmark sequences with Android expectations, run a bundled exercise image through a BGRA video sample buffer and the pose detector, and exercise gesture sequencing, comparison exclusions and report authentication. After verification, run `xcrun simctl launch --terminate-running-process booted app.fitzen.nativeios -previewReplay` to inspect the cached example without saving it in the journal. Test fixtures and preview switches are excluded from release builds.
+Boot one iPhone simulator and run `./verify-simulator.sh` or pass its UDID. The debug checks initialise 90 movements, compare seven synthetic landmark sequences with Android expectations, run a bundled exercise image through a BGRA video sample buffer and the pose detector, and exercise gesture sequencing, comparison exclusions and report authentication. After verification, run `xcrun simctl launch --terminate-running-process booted app.fitzen.nativeios -previewReplay` to inspect the cached example without saving it in the journal. The verification script also checks the four sample replays and demo journal isolation. Use `-tour -tourReplay` for the demo report in debug builds. Release builds include the four processed sample reports. To refresh them after regenerating the Android samples, run `gzip -dc ../android-native/app/src/main/assets/demo.bin > Fitzen/demo.json` from this folder.
 
 Before distribution, test both lenses in airplane mode on physical iPhones. Confirm left/right prompts, overlay alignment, lighting and tracking interruptions. Compare counts and cues with independently labelled footage for each exercise. Measure missed replays and false positives, memory, frame rate and report latency over consecutive two-minute sessions on older devices.

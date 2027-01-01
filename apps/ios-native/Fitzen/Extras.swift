@@ -45,39 +45,43 @@ struct Reports: View {
       Text("\(data.excluded) unreadable or altered reports excluded.").panel()
     }
     if !data.reports.isEmpty {
-      VStack(alignment: .leading, spacing: 12) {
-        Text("\(eligible.count) of \(data.reports.count) sets ready to compare").bold()
-        if !keys.isEmpty {
-          Picker("Movement", selection: Binding(get: { key }, set: { choice = $0 })) {
-            ForEach(keys, id: \.self) { Text($0).tag($0) }
+      if data.demo {
+        Text("Open a report and drag across the curve to inspect the movement.")
+      } else {
+        VStack(alignment: .leading, spacing: 12) {
+          Text("\(eligible.count) of \(data.reports.count) sets ready to compare").bold()
+          if !keys.isEmpty {
+            Picker("Movement", selection: Binding(get: { key }, set: { choice = $0 })) {
+              ForEach(keys, id: \.self) { Text($0).tag($0) }
+            }
           }
-        }
-        if matches.count >= 2 {
-          Picker("Show", selection: $form) {
-            Text("Form").tag(true)
-            Text("Result").tag(false)
-          }.pickerStyle(.segmented)
-          Chart(Array(matches.reversed())) { item in
-            LineMark(
-              x: .value("Set", item.date),
-              y: .value("Result", form ? item.report.num("formScore") : item.raw.num("value"))
-            ).symbol(.circle)
-          }.foregroundStyle(ember).frame(height: 130)
-          let delta = matches[0].report.num("formScore") - matches[1].report.num("formScore")
-          if form {
+          if matches.count >= 2 {
+            Picker("Show", selection: $form) {
+              Text("Form").tag(true)
+              Text("Result").tag(false)
+            }.pickerStyle(.segmented)
+            Chart(Array(matches.reversed())) { item in
+              LineMark(
+                x: .value("Set", item.date),
+                y: .value("Result", form ? item.report.num("formScore") : item.raw.num("value"))
+              ).symbol(.circle)
+            }.foregroundStyle(ember).frame(height: 130)
+            let delta = matches[0].report.num("formScore") - matches[1].report.num("formScore")
+            if form {
+              Text(
+                String(
+                  format: "%.0f/100  ·  %+.0f since last set", matches[0].report.num("formScore"),
+                  delta)
+              ).bold()
+            }
+            Text("Latest \(matches.count) eligible sets").font(.caption)
+          } else {
             Text(
-              String(
-                format: "%.0f/100  ·  %+.0f since last set", matches[0].report.num("formScore"),
-                delta)
-            ).bold()
+              "Complete two sets of the same exercise with strong tracking and live checks to see a trend."
+            )
           }
-          Text("Latest \(matches.count) eligible sets").font(.caption)
-        } else {
-          Text(
-            "Complete two sets of the same exercise with strong tracking and live checks to see a trend."
-          )
-        }
-      }.panel()
+        }.panel()
+      }
       ForEach(data.reports) { item in
         Button {
           selected = item
@@ -129,12 +133,14 @@ struct DayTrace: View {
           Button {
             index = i + 1
           } label: {
-            Image(systemName: "chevron.left").frame(width: 36, height: 40)
+            Image(systemName: "chevron.left").frame(width: 44, height: 44).accessibilityLabel(
+              "Earlier entry")
           }.disabled(i == items.count - 1)
           Button {
             index = i - 1
           } label: {
-            Image(systemName: "chevron.right").frame(width: 36, height: 40)
+            Image(systemName: "chevron.right").frame(width: 44, height: 44).accessibilityLabel(
+              "Later entry")
           }.disabled(i == 0)
         }
         GeometryReader { g in
@@ -157,8 +163,15 @@ struct DayTrace: View {
                   with: .color(midnight), lineWidth: 2)
               }
             }
-          }.contentShape(Rectangle()).gesture(
-            DragGesture(minimumDistance: 0).onChanged { v in
+          }.contentShape(Rectangle()).onTapGesture { point in
+            let location = (point.x - 6) / width
+            index =
+              items.indices.min {
+                abs(fraction(items[$0].date) - location) < abs(fraction(items[$1].date) - location)
+              } ?? 0
+          }.simultaneousGesture(
+            DragGesture(minimumDistance: 6).onChanged { v in
+              guard abs(v.translation.width) > abs(v.translation.height) else { return }
               let location = (v.location.x - 6) / width
               index =
                 items.indices.min {
@@ -255,17 +268,21 @@ struct SignalGrid: View {
           selection = m
         } label: {
           VStack(alignment: .leading, spacing: 7) {
-            Text(m.title + "  +").font(.subheadline.bold())
+            HStack {
+              Text(m.title).font(.subheadline.bold())
+              Spacer(minLength: 2)
+              Image(systemName: "plus.circle.fill").foregroundStyle(ember).accessibilityHidden(true)
+            }
             Text(points.first?.reading ?? "— " + m.unit).font(.title3.bold())
             if let latest = points.first {
               let peak = max(1, points.map(\.amount).max() ?? 1)
               HStack(alignment: .bottom, spacing: 4) {
                 ForEach(points.reversed()) { record in
                   Capsule().fill(record.id == latest.id ? ember : midnight.opacity(0.24)).frame(
-                    width: 8, height: max(2, 34 * record.amount / peak)
+                    height: max(2, 34 * record.amount / peak)
                   ).scaleEffect(y: reveal ? 1 : 0, anchor: .bottom)
                 }
-              }.frame(height: 34)
+              }.frame(maxWidth: .infinity).frame(height: 34)
               Text(latest.date, format: .dateTime.month(.abbreviated).day().hour().minute()).font(
                 .caption)
             } else {
@@ -303,11 +320,13 @@ struct FeaturedMoves: View {
                   selected = move
                 } label: {
                   Label("View exercise", systemImage: "play.fill").bold().padding(12)
-                    .foregroundStyle(midnight).lens(24, tint: .white.opacity(0.85), interactive: true)
+                    .foregroundStyle(midnight).lens(
+                      24, tint: .white.opacity(0.85), interactive: true)
                 }
                 Spacer()
-                Button("\(i+1) / 3  ›") { withAnimation(.snappy) { page = (i + 1) % 3 } }.buttonStyle(FitButton()).padding(
-                  12)
+                Button("\(i+1) / 3  ›") { withAnimation(.snappy) { page = (i + 1) % 3 } }
+                  .buttonStyle(FitButton()).padding(
+                    12)
               }
             }.foregroundStyle(.white).padding(18)
           }.tag(i)
