@@ -52,6 +52,12 @@ Khelo India or Fit India. Each ID was confirmed public and embeddable through Yo
 
 ---
 
+## Dotted numerals
+
+`apps/web/src/x/digits.woff2` holds only the numerals of Doto (https://github.com/oliverlalan/Doto), Copyright 2024 The
+Doto Project Authors, SIL Open Font License 1.1, with narrower punctuation (`tools/build-digits.py`). Licence text:
+`apps/web/public/doto-license.txt`.
+
 ## Exercise photos
 
 `apps/web/public/exercises/` holds photos of real people doing each exercise, listed in

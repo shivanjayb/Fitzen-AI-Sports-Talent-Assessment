@@ -414,7 +414,7 @@ export default function Profile() {
         }}>Sign out</Action>}>{user ? 'End your session on this device.' : 'You are using Fitzen as a guest on this device.'}</Row>}
       </section>
 
-      <Card className="x-account-view">
+      <Card tone="orange" className="x-account-view">
         <div className="x-account-figure"><Figure def={DEMO} /></div>
         <div className="x-glass-panel">
           <span>Profile &amp; view</span>

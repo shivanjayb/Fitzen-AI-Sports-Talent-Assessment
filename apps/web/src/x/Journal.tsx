@@ -1,3 +1,4 @@
+import scene from './art/clouds.webp';
 import { Action, RouteAction } from '../Controls';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { exerciseById } from '@fitzen/engines';
@@ -92,7 +93,7 @@ export default function Journal() {
   const sessions = getHistory().slice().sort((a, b) => b.report.startedAt.localeCompare(a.report.startedAt)).slice(0, 3);
 
   return <>
-    <PageHead title="Journal" subtitle="Choose a mood and write a private note." />
+    <PageHead photo={scene} title="Journal" subtitle="Choose a mood and write a private note." />
     <div className="x-journal-grid">
       <Card className="x-journal-compose">
         <CardHead title="How are you feeling?" />

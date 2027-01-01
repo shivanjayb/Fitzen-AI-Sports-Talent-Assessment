@@ -222,8 +222,10 @@
   .x .x-frame .x-train .x-train-hero .x-card-head h2 {font-weight:700;font-size:19px}
   .x .x-frame .x-train .x-train-hero .x-card-head {padding-right:45px}
   .x .x-train .x-train-hero .x-train-upload {background:linear-gradient(130deg,#ffe8d9,#ffb88f);color:#322116}
+  .x .x-train .x-train-hero .x-train-upload .x-train-lead {color:#482514}
   .x .x-train-upload .x-train-glyph {background:#ffffff5c}
   .x .x-train-hero .x-train-select {background:#fff9;color:#321f15;min-height:40px;min-width:110px}
+  .x .x-train-hero .x-train-on-dark,.x .x-train .x-train-hero .night .x-train-lead {color:white!important;text-shadow:0 1px 6px #102236}
   .x .x-train-hero .x-btn.accent {background:white;color:#142133!important}
   .x .x-reports .x-reports-grid > :nth-child(2) {background:linear-gradient(145deg,#fff0df,#ffd6c0)}
   .x .x-reports .x-reports-grid > :nth-child(3) {background:linear-gradient(145deg,#f0f8ff,#d8e8fa)}

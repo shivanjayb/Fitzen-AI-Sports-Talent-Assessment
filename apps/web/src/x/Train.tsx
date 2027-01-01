@@ -1,16 +1,17 @@
+import scene from './art/gym.webp';
 import { RouteAction, Action } from '../Controls';
-import { morph } from './motion';
-import Object3D from './Object3D';
 import { GlassSegmented, GlassInput } from '@zakisheriff/liquid-glass';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CATEGORIES, EXERCISES, standardReps, type ExerciseDef } from '@fitzen/engines';
-import { ExerciseArt } from '../app/Figure';
+import { Athlete, ExerciseArt } from '../app/Figure';
 import { setPendingVideo } from '../app/pendingVideo';
 import { getHistory, isEligibleSession, measureOf } from '../app/store';
+import { transition } from '../app/motion';
 import { Card, CardHead, Icon, PageHead, Stat } from './ui';
 
 const PAGE_SIZE = 8;
+const LEAD = EXERCISES.find((e) => e.id === 'goblet-squat')!;
 const MODE = { reps: 'Reps', hold: 'Hold', event: 'Power' } as const;
 const catLabel = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? id;
 
@@ -70,7 +71,8 @@ export default function Train() {
     const next = new URLSearchParams(params);
     if (key !== 'page') next.delete('page');
     if (!value || (value === 'all' && key !== 'type')) next.delete(key); else next.set(key, value);
-    setParams(next, { replace: true });
+    // Typing filters at once; a chosen filter changes the grid over.
+    if (key === 'q') setParams(next, { replace: true }); else transition(() => setParams(next, { replace: true }));
   };
   const needle = query.trim().toLocaleLowerCase();
   const list = EXERCISES.filter((e) => (category === 'all' || e.category === category) && (mode === 'all' || e.mode === mode) &&
@@ -80,18 +82,18 @@ export default function Train() {
   const recent = [...latest].slice(0, 8);
 
   return <div className="x-train">
-    <PageHead title="Train" subtitle={`${EXERCISES.length} movements, measured by your camera.`}>
+    <PageHead photo={scene} title="Train" subtitle={`${EXERCISES.length} movements, measured by your camera.`}>
       <RouteAction to="/reports" className="x-btn ghost small"><Icon name="reports" />Reports</RouteAction>
     </PageHead>
 
     <div className="fit-session-mode">
       <GlassSegmented aria-label="Session type" options={['Live', 'Video', 'Guided']}
-        value={sessionMode} onChange={(i) => morph(() => setSessionMode(i), 'tab', Math.sign(i - sessionMode))} size="sm" />
+        value={sessionMode} onChange={(i) => transition(() => setSessionMode(i))} size="sm" />
     </div>
     <div className="x-train-hero" data-session={sessionMode}>
-      <Card>
+      <Card className="x-train-live" look="dusk">
+        <Athlete def={LEAD} />
         <CardHead title="Live session" />
-        <Object3D shape="kettlebell" />
         <Stat value={EXERCISES.length} unit="movements" />
         <span className="x-caption">Choose a movement to track your reps. Video stays on this device.</span>
         <div className="x-train-actions">
@@ -119,7 +121,7 @@ export default function Train() {
         }} />
       </section>
 
-      <Card>
+      <Card tone="night">
         <CardHead title="Guided assessment" />
         <span className="x-train-glyph" aria-hidden><Icon name="flag" size={22} /></span>
         <p className="x-train-lead">Jump, squat, push-up and plank. Four guided tests, with a camera check before each one.</p>
@@ -153,11 +155,11 @@ export default function Train() {
         <GlassSegmented aria-label="Measured by" size="sm" options={['All types', MODE.reps, MODE.hold, MODE.event]}
           value={Math.max(0, ['all','reps','hold','event'].indexOf(mode))}
           onChange={i => set('mode', ['all','reps','hold','event'][i]!)} />
-        {filtered && <Action className="x-text-button" onClick={() => setParams({}, { replace: true })}>Clear filters</Action>}
+        {filtered && <Action className="x-text-button" onClick={() => transition(() => setParams({}, { replace: true }))}>Clear filters</Action>}
       </div>
       {list.length ? <div className="x-train-grid">{list.slice(0, limit).map((e) => <ExCard key={e.id} ex={e} latest={latest.get(e.id)} />)}</div>
         : <Card className="x-train-none"><p className="x-empty">No movement matches. Try another name or clear the filters.</p>
-          <Action className="x-btn small" onClick={() => setParams({}, { replace: true })}>Clear filters</Action></Card>}
+          <Action className="x-btn small" onClick={() => transition(() => setParams({}, { replace: true }))}>Clear filters</Action></Card>}
       {list.length > limit && <div className="fz-more">
         <span role="status">Showing {limit} of {list.length}</span>
         <Action type="button" className="x-btn ghost" onClick={() => set('page', String(limit / PAGE_SIZE + 1))}>

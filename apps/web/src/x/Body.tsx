@@ -1,3 +1,4 @@
+import scene from './art/clouds.webp';
 import { GlassRow, Action, RouteAction, Field } from '../Controls';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -60,7 +61,7 @@ export default function Body() {
   ];
 
   return <>
-    <PageHead title="Body" subtitle="Measurements you add. Progress you can see.">
+    <PageHead photo={scene} title="Body" subtitle="Measurements you add. Progress you can see.">
       <Action className="x-btn ghost" onClick={() => setViewOpen(true)}>Change view <Icon name="arrow" /></Action>
     </PageHead>
 

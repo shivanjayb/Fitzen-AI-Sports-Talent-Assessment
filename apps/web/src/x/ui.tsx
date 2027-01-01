@@ -2,63 +2,24 @@ import { Action, RouteAction } from '../Controls';
 import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { GlassCard, GlassSheet, GlassSegmented } from '@zakisheriff/liquid-glass';
 import { Link } from 'react-router-dom';
+import { Icon, type IconName } from './Icon';
+import { Gauge, Instrument, isGauge } from './Instruments';
 import { METRICS, dayStart, fmt, longDate, mean, pointsFor, shortDate, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
 
-/* ---------- icons: 24x24 line, stroke 1.5 ---------- */
-const PATHS = {
-  microphone: 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3 M9 22h6',
-  home: 'M3 10 12 3l9 7v11H3z M9 21v-8h6v8',
-  vitals: 'M2 12h4l3-8 4 16 3-8h6',
-  body: 'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4 M7 11l5-2 5 2 M12 9v7 M7 21l5-5 5 5 M7 11l-2 5 M17 11l2 5',
-  nutrition: 'M5 3v6q0 3 3 3V3 M8 12v9 M19 3q-6 4-3 10h3 M19 3v18',
-  journal: 'M5 4h10a4 4 0 0 1 4 4v12H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11 M9 8h6',
-  sleep: 'M20 14A8 8 0 0 1 10 4a9 9 0 1 0 10 10z',
-  labs: 'M9 3h6 M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3 M7.5 15h9',
-  train: 'M6.5 6.5v11 M17.5 6.5v11 M3 9v6 M21 9v6 M6.5 12h11',
-  reports: 'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5',
-  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M20 20l-4-4',
-  pencil: 'M4 20h4L19 9l-4-4L4 16z M14 6l4 4',
-  refresh: 'M20 7V3l-3 3a8 8 0 1 0 3 9 M20 3v5h-5',
-  menu: 'M4 9h16 M4 15h16',
-  link: 'm9 15 6-6 M8 17l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0 M16 7l1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0',
-  shield: 'M12 2 3 6v6q0 6 9 10 9-4 9-10V6z M8 12l3 3 5-6',
-  signout: 'M9 3H3v18h6 M9 12h12 M16 7l5 5-5 5',
-  arrow: 'M6 18 18 6 M7 6h11v11',
-  close: 'M6 6l12 12 M18 6 6 18',
-  plus: 'M12 5v14 M5 12h14',
-  camera: 'M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8',
-  upload: 'M12 16V4 M6 10l6-6 6 6 M4 20h16',
-  play: 'M7 4v16l13-8z',
-  trophy: 'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M7 6H4a3 3 0 0 0 3 4 M17 6h3a3 3 0 0 1-3 4',
-  watch: 'M8 3h8l1 4H7z M7 17h10l-1 4H8z M7 7h10v10H7z M12 10v3l2 1',
-  sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
-  chevron: 'm9 6 6 6-6 6',
-  back: 'M15 18l-6-6 6-6',
-  user: 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M4 21a8 8 0 0 1 16 0',
-  heart: 'M12 20.5s-7.6-4.5-9.7-9.1C.8 8 2.9 4 6.8 4c2.2 0 3.7 1.2 5.2 3.1C13.5 5.2 15 4 17.2 4c3.9 0 6 4 4.5 7.4-2.1 4.6-9.7 9.1-9.7 9.1z',
-  people: 'M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7 M2.5 20a6.5 6.5 0 0 1 13 0 M16 4.6a3.5 3.5 0 0 1 0 6.8 M18 14.2a6.5 6.5 0 0 1 3.5 5.8',
-  flag: 'M5 21V4 M5 4h11l-2 4 2 4H5',
-} as const;
-export type IconName = keyof typeof PATHS;
-export const Icon = ({ name, size = 20 }: { name: IconName; size?: number }) => (
-  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d={PATHS[name]} />
-  </svg>
-);
+export { Icon, type IconName };
 
 /* ---------- building blocks ---------- */
-/** `photo` is a picture with white text in both themes; every other card follows the theme. */
-export type Tone = 'light' | 'photo';
+export type Tone = 'light' | 'night' | 'pulse' | 'orange';
 export const Marker = () => <span className="x-marker" aria-hidden />;
 export const Soon = ({ label = 'Coming soon' }: { label?: string }) => <span className="x-soon-tag">{label}</span>;
 
-export function Card({ tone = 'light', className = '', style, children, as = 'section', onClick, label, metric }: {
-  tone?: Tone; className?: string; style?: React.CSSProperties; children: ReactNode; as?: 'section' | 'div' | 'article'; onClick?: () => void; label?: string; metric?: string;
+export function Card({ tone = 'light', className = '', style, children, as = 'section', onClick, label, metric, photo, look }: {
+  tone?: Tone; className?: string; style?: React.CSSProperties; children: ReactNode; as?: 'section' | 'div' | 'article'; onClick?: () => void; label?: string; metric?: string; photo?: string; look?: 'ember' | 'dawn' | 'dusk' | 'night';
 }) {
   const Tag = as;
-  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : 'orange'} ${className}`} style={style} onClick={onClick} aria-label={label} data-metric={metric} data-theme={tone === 'photo' ? 'dark' : undefined}>
-    {tone === 'light' && <GlassCard className="fit-pane" aria-hidden padding="0" radius="inherit" />}
-    {children}
+  return <Tag className={`x-card x-tile ${tone === 'light' ? '' : tone} ${className}`} style={style} onClick={onClick} aria-label={label} data-metric={metric} data-look={look} data-photo={photo ? '' : undefined} data-theme={photo || tone === 'night' || tone === 'pulse' ? 'dark' : undefined}>
+    {photo ? <><img className="w-photo" src={photo} alt="" />{children}</>
+      : <>{tone === 'light' && <GlassCard className="fit-pane" aria-hidden padding="0" radius="inherit" />}{children}</>}
   </Tag>;
 }
 
@@ -221,33 +182,36 @@ function MetricExplorer({ id, group, onMove, onClose }: { id: string; group: str
 }
 
 /** A standard metric tile: title, badge vs 30-day average, big number, 14-day mini chart, opens the explorer. */
-export function MetricTile({ id, tone = 'light', group, lastLabel, className, style, children }: {
-  id: string; tone?: Tone; group?: string[]; lastLabel?: string; className?: string; style?: React.CSSProperties; children?: ReactNode;
+export function MetricTile({ id, tone = 'light', group, lastLabel, className, style, photo, children }: {
+  id: string; tone?: Tone; photo?: string; group?: string[]; lastLabel?: string; className?: string; style?: React.CSSProperties; children?: ReactNode;
 }) {
   const m = METRICS[id]!;
   const { open } = useExplore();
   const sample = useSampleMode(); useDataVersion();
   const month = pointsFor(id, 30, sample);
   const last = lastLabel ?? 'Today';
-  if (!month.length) return <Card tone={tone} className={className} style={style}>
-    <CardHead title={m.label} />
-    <p className="x-empty" style={{ marginTop: 22 }}>{m.label} appears once a connected source records it.</p>
-    <div style={{ marginTop: 12 }}><RouteAction className="x-btn ghost small" to="/integrations">Connect a source</RouteAction></div>
+  if (!month.length) return <Card tone={tone} photo={photo} metric={id} className={`x-metric is-empty${className ? ` ${className}` : ''}`} style={style}>
+    <h2 className="x-metric-title">{m.label}</h2>
+    {isGauge(id) ? <div className="i-dial"><Gauge share={-1} open={id === 'strain'} /><div><Stat value="—" /></div></div> : <Stat value="—" />}
+    <span className="x-caption">No readings yet</span>
+    <RouteAction className="x-btn ghost small" to="/integrations">Connect a source</RouteAction>
   </Card>;
-  const vs = versusAverage(id, month);
-  const recent = month.slice(-14);
-  const latest = month[month.length - 1]!.date;
-  const caption = sample || +latest === +dayStart() ? last : `Last recorded ${shortDate(latest)}`;
-  return <Card tone={tone} metric={id} className={className} style={style}>
-    <CardHead title={m.label} badge={month.length > 1 ? vs.text : undefined} badgeTitle={vs.title} onOpen={() => open(id, group)} />
-    <Stat value={fmt(vs.last, m.digits)} unit={m.unit} />
-    <span className="x-caption">{caption}</span>
+  const vs = versusAverage(id, month), latest = month[month.length - 1]!.date, gauge = isGauge(id);
+  const when = sample || +latest === +dayStart() ? last : `Last recorded ${shortDate(latest)}`;
+  const stat = <Stat value={fmt(vs.last, m.digits)} unit={m.unit} />;
+  const dial = <Instrument id={id} points={month} digits={m.digits} label={m.label} lastLabel={sample ? last : shortDate(latest)} />;
+  return <Card tone={tone} metric={id} photo={photo} className={`x-metric${className ? ` ${className}` : ''}`} style={style}>
+    <h2 className="x-metric-title"><button type="button" onClick={() => open(id, group)}>{m.label}<span className="sr-only">: open details</span></button></h2>
+    {gauge ? <div className="i-dial">{dial}<div>{stat}</div></div> : stat}
+    <span className="x-caption">{month.length > 1 ? vs.title.replace('your 30-day average', 'your usual') : when}{when !== 'Today' && when !== 'Last night' && month.length > 1 ? `. ${when}` : ''}</span>
     {children}
-    {recent.length > 1 && <MiniChart points={recent} kind={m.chart} digits={m.digits} lastLabel={sample ? last : shortDate(latest)} label={m.label} />}
+    {!children && !gauge && month.length > 1 && dial}
   </Card>;
 }
 
+/** The photograph a page opens on. It hangs from the page heading, up behind the top bar and down behind the first cards. */
+export const Scene = ({ photo, tall }: { photo: string; tall?: boolean }) => <div className="x-scene" data-tall={tall ? '' : undefined} aria-hidden><img src={photo} alt="" fetchPriority="high" /></div>;
+
 /** Section heading row: h1 + optional subtitle on the left, actions on the right. */
-export const PageHead = ({ title, subtitle, children, hidden }: { title: string; subtitle?: ReactNode; children?: ReactNode; hidden?: boolean }) => hidden
-  ? <h1 className="sr-only">{title}</h1>
-  : <header className="x-page-head"><div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{children && <div className="x-page-actions">{children}</div>}</header>;
+export const PageHead = ({ title, subtitle, children, photo }: { title: string; subtitle?: ReactNode; children?: ReactNode; photo?: string }) =>
+  <header className="x-page-head">{photo && <Scene photo={photo} />}<div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{children && <div className="x-page-actions">{children}</div>}</header>;

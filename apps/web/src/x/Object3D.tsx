@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { still } from './motion';
+import { calm } from '../app/motion';
 
 export type Shape = 'dumbbell' | 'kettlebell' | 'medal';
 
@@ -15,7 +15,7 @@ export default function Object3D({ shape, className = '' }: { shape: Shape; clas
     const near = new IntersectionObserver(([entry]) => {
       if (!entry!.isIntersecting) return;
       near.disconnect();
-      void import('./equipment').then(({ mount }) => { if (!gone) stop = mount(el, shape, still()); }).catch(() => { /* no WebGL or offline: the space stays empty */ });
+      void import('./equipment').then(({ mount }) => { if (!gone) stop = mount(el, shape, calm()); }).catch(() => { /* no WebGL or offline: the space stays empty */ });
     }, { rootMargin: '200px' });
     near.observe(el);
     return () => { gone = true; near.disconnect(); stop?.(); };

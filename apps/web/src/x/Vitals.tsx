@@ -1,5 +1,6 @@
+import scene from './art/clouds.webp';
+import { transition } from '../app/motion';
 import { RouteAction } from '../Controls';
-import { morph } from './motion';
 import { GlassSegmented } from '@zakisheriff/liquid-glass';
 import { useId, useState } from 'react';
 import { METRICS, dayStart, fmt, mean, pointsFor, useDataVersion, useSampleMode, versusAverage, type Point } from './sample';
@@ -46,7 +47,7 @@ function RecoveryHero({ month, estimated }: { month: Point[]; estimated: boolean
         {[avg + sd, avg, avg - sd].map((v, k) => <span key={k} className="x-vitals-axis" style={{ top: `${Y(v)}%` }}>{Math.round(v)}</span>)}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`Recovery over the last ${n} recorded days`}>
           <defs><clipPath id={clip}><rect x={0} y={0} width={100} height={avgY} /></clipPath></defs>
-          {TICKS.map((i) => <line key={i} x1={X(i)} x2={X(i)} y1={0} y2={100} stroke="var(--x-line)" strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
+          {TICKS.map((i) => <line key={i} x1={X(i)} x2={X(i)} y1={0} y2={100} stroke="currentColor" strokeOpacity={.1} strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
           <g opacity={.16}>{Array.from({ length: 180 }, (_, k) => {
             const x = ((k + .5) / 180) * 100;
             return <line key={k} x1={x} x2={x} y1={bandTop} y2={bandBottom} stroke="currentColor" strokeWidth={1.2} strokeOpacity={.25 + ((k * 37) % 75) / 100} vectorEffect="non-scaling-stroke" />;
@@ -84,10 +85,10 @@ export default function Vitals() {
   const available = ids.filter(id => pointsFor(id, 30, sample).length);
   const missing = ids.filter(id => !available.includes(id));
   return <div className="fz-vitals">
-    <PageHead title="Vitals" subtitle={sample ? 'Sample data · Last 30 days' : 'Your readings over the last 30 days.'}>
+    <PageHead photo={scene} title="Vitals" subtitle={sample ? 'Sample data · Last 30 days' : 'Your readings over the last 30 days.'}>
       <ManageSources />
     </PageHead>
-    <GlassSegmented aria-label="Vital signs" options={sections.map(s => s.title)} size="sm" value={section} onChange={(i) => morph(() => setSection(i), 'tab', Math.sign(i - section))} />
+    <GlassSegmented aria-label="Vital signs" options={sections.map(s => s.title)} size="sm" value={section} onChange={(i) => transition(() => setSection(i))} />
     <div className="fz-signal-grid" key={section}>
       {recovery && <RecoveryHero month={pts} estimated={estimated} />}
       {section === 0 && !recovery && <Card className="fz-rest">

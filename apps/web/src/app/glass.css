@@ -636,8 +636,9 @@ table.data td { padding: 9px 6px; border-top: 0.5px solid var(--sep); }
 .verdict-bar .v-genuine { background: var(--good); } .verdict-bar .v-review { background: var(--ok); } .verdict-bar .v-suspect { background: var(--bad); }
 
 /* Lite mode (main.tsx, low-end devices): no blur or motion, so the camera and pose model keep the frame budget. */
-:root[data-lite] *, :root[data-lite] *::before, :root[data-lite] *::after {
-  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+/* Blur stays off everywhere; motion only stops on the live session (every iPhone counts as low-end here). */
+:root[data-lite] *, :root[data-lite] *::before, :root[data-lite] *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+:root[data-lite]:has(.stage) *, :root[data-lite]:has(.stage) *::before, :root[data-lite]:has(.stage) *::after {
   animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
 }
 

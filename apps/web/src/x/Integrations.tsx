@@ -1,3 +1,4 @@
+import scene from './art/clouds.webp';
 import { GlassSwitch } from '@zakisheriff/liquid-glass';
 import { Action, Field, RouteAction } from '../Controls';
 import { useCallback, useState, type ReactNode } from 'react';
@@ -22,10 +23,10 @@ const VENDORS: Record<Vendor, { name: string; record: string; how: string; accep
     how: 'In Samsung Health, open Settings → Download personal data. Files with a date column and steps, heart rate, sleep or weight are read; others are listed as skipped. Copy anything that is skipped into the CSV template.' },
 };
 
-function Source({ logo, hot, name, small, children, meta, soon, action }: {
-  logo: ReactNode; hot?: boolean; name: string; small: string; children: ReactNode; meta?: string; soon?: boolean; action: ReactNode;
+function Source({ dark, logo, hot, name, small, children, meta, soon, action }: {
+  dark?: boolean; logo: ReactNode; hot?: boolean; name: string; small: string; children: ReactNode; meta?: string; soon?: boolean; action: ReactNode;
 }) {
-  return <Card className="x-source">
+  return <Card tone="light" className="x-source">
     <div className="x-source-head">
       <span className={`x-source-logo${hot ? ' hot' : ''}`} aria-hidden>{logo}</span>
       <span className="x-source-name"><h2>{name}</h2><small>{small}</small></span>
@@ -155,14 +156,14 @@ export default function Integrations() {
     refresh();
   };
   return <div>
-    <PageHead title="Integrations" subtitle="Your account. Your measurements. Your choice." />
+    <PageHead photo={scene} title="Integrations" subtitle="Your account. Your measurements. Your choice." />
     <div className="x-sources">
       <LiveCard onImport={() => setDlg('apple')} />
       <Source logo="⌘" name="Apple Watch / Health" small="File import" meta="Automatic sync needs an iPhone companion app."
         action={importBtn('Import Apple Health', () => setDlg('apple'))}>
         Sleep stages, heart rate, resting heart rate, HRV, blood oxygen, breathing rate, steps, active and total energy, and weight from your iPhone Health export.
       </Source>
-      <Source hot soon logo="W" name="WHOOP" small="File import" meta="Automatic sync needs a WHOOP developer account."
+      <Source dark hot soon logo="W" name="WHOOP" small="File import" meta="Automatic sync needs a WHOOP developer account."
         action={<>{importBtn('Import WHOOP export', () => setDlg('whoop'), true)}{later('Connect WHOOP')}</>}>
         Recovery, strain, resting heart rate, HRV, blood oxygen, breathing rate and sleep stages from your WHOOP data export.
       </Source>
