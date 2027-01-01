@@ -55,7 +55,7 @@ struct TracePoint: Identifiable {
   let pose: [CGPoint?]
   init?(_ index: Int, _ row: [Any]) {
     guard row.count == 3, let ms = row[0] as? Double, let degrees = row[1] as? Double,
-      let text = row[2] as? String
+      ms.isFinite, ms >= 0, degrees.isFinite, abs(degrees) < 1_000_000, let text = row[2] as? String
     else { return nil }
     id = index
     time = ms
@@ -75,17 +75,23 @@ struct FormReplay: View {
   let samples: [TracePoint], reps: [JSON], label: String
   @State private var cursor: Double
   @State private var playing = false
+  @State private var started = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.scenePhase) private var phase
+  let demo: Bool
   init(item: Assessment) {
+    demo = item.raw.str("source") == "demo"
     let list = item.report.obj("reps").rows("list")
     reps = list
     label = item.raw.str("label")
     let points = (item.raw["replay"] as? [[Any]] ?? []).enumerated().compactMap {
       TracePoint($0.offset, $0.element)
     }
-    samples = points
+    samples = points.sorted { $0.time < $1.time }
     let bad = list.first { !$0.flag("valid") } ?? [:]
     _cursor = State(
-      initialValue: min(points.last?.time ?? 0, bad.num("startMs") + bad.num("eccentricMs")))
+      initialValue: item.raw.str("source") == "demo"
+        ? 0 : max(0, min(samples.last?.time ?? 0, bad.num("startMs") + bad.num("eccentricMs"))))
   }
   var body: some View {
     if let last = samples.last, last.time > 0 {
@@ -136,6 +142,10 @@ struct FormReplay: View {
             var path = Path()
             var previous: Double?
             for sample in samples {
+              guard sample.pose.contains(where: { $0 != nil }) else {
+                previous = nil
+                continue
+              }
               let location = CGPoint(
                 x: size.width * sample.time / last.time,
                 y: 3 + (size.height - 6) * (hi - sample.angle) / max(1, hi - lo))
@@ -157,15 +167,49 @@ struct FormReplay: View {
             .accessibilityValue(String(format: "%.2f seconds", cursor / 1000))
             .contentShape(Rectangle()).overlay {
               GeometryReader { g in
-                Color.clear.contentShape(Rectangle()).gesture(
-                  DragGesture(minimumDistance: 0).onChanged { v in
+                Color.clear.contentShape(Rectangle())
+                  .onTapGesture { location in
                     playing = false
-                    cursor = min(1, max(0, v.location.x / max(1, g.size.width))) * last.time
-                  })
+                    cursor = min(1, max(0, location.x / max(1, g.size.width))) * last.time
+                  }
+                  .simultaneousGesture(
+                    DragGesture(minimumDistance: 8).onChanged { v in
+                      guard abs(v.translation.width) > abs(v.translation.height) else { return }
+                      playing = false
+                      cursor = min(1, max(0, v.location.x / max(1, g.size.width))) * last.time
+                    })
               }
             }.accessibilityAdjustableAction { direction in
+              playing = false
               cursor = max(0, min(last.time, cursor + (direction == .increment ? 200 : -200)))
             }
+        }
+        if !reps.isEmpty {
+          ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+              ForEach(reps.indices, id: \.self) { i in
+                let rep = reps[i]
+                let valid = rep.flag("valid")
+                Button {
+                  playing = false
+                  cursor = min(last.time, max(0, rep.num("startMs") + rep.num("eccentricMs")))
+                } label: {
+                  Label(
+                    "Rep \(i + 1)",
+                    systemImage: valid ? "checkmark.circle" : "exclamationmark.circle"
+                  )
+                  .font(.subheadline.bold())
+                  .foregroundStyle(valid ? Color.mint : .orange)
+                  .padding(.horizontal, 12)
+                  .frame(minHeight: 44)
+                  .background(.white.opacity(i == current ? 0.18 : 0.06), in: Capsule())
+                }.buttonStyle(.plain)
+                  .accessibilityLabel("Rep \(i + 1), " + (valid ? "valid" : "review"))
+                  .accessibilityHint("Jump to this rep in the replay")
+                  .accessibilityAddTraits(i == current ? .isSelected : [])
+              }
+            }
+          }.scrollIndicators(.hidden)
         }
         Text(visible ? "\(label)  ·  \(Int(frame.angle.rounded()))°" : "Angle unavailable").font(
           .subheadline.bold())
@@ -179,12 +223,20 @@ struct FormReplay: View {
           Text("Drag across the curve to inspect your form.").font(.subheadline)
         }
       }.foregroundStyle(.white).padding(18).background(midnight, in: .rect(cornerRadius: 28))
+        .onAppear {
+          if demo && !started && !reduceMotion { playing = true }
+          started = true
+        }
+        .onDisappear { playing = false }
+        .onChange(of: phase) { _, next in if next != .active { playing = false } }
+        .onChange(of: reduceMotion) { _, reduce in if reduce { playing = false } }
         .task(id: playing) {
           guard playing else { return }
           let start = ProcessInfo.processInfo.systemUptime
           let offset = cursor
           while !Task.isCancelled && cursor < last.time {
             do { try await Task.sleep(for: .milliseconds(50)) } catch { return }
+            guard !Task.isCancelled, playing else { return }
             cursor = min(last.time, offset + 1000 * (ProcessInfo.processInfo.systemUptime - start))
           }
           if !Task.isCancelled { playing = false }
@@ -196,103 +248,133 @@ struct ReportView: View {
   @EnvironmentObject var data: Journal
   let item: Assessment
   var saved = true
+  var nextSample: () -> Void = {}
   let close, retry: () -> Void
   @State private var revealed = false
   @Environment(\.accessibilityReduceMotion) var reduce
   var body: some View {
     let r = item.report
     let reps = r.obj("reps")
-    let score = Int(r.num("formScore"))
-    Page {
+    let score = item.assessed ? Int(r.num("formScore")) : 0
+    VStack(spacing: 0) {
       HStack {
-        Text("Session report").font(.headline)
+        Text(data.demo ? "Sample replay" : "Session report").font(.headline)
         Spacer()
-        Button("Done", action: close).buttonStyle(FitButton())
-      }
-      if !saved {
-        Text("Couldn’t save this report. Closing it will discard the results.").foregroundStyle(
-          .red)
-      }
-      HStack {
-        VStack(alignment: .leading, spacing: 6) {
-          Text(item.name).font(.title2.bold())
-          Text(
-            item.assessed && !reps.isEmpty
-              ? "\(Int(item.raw.num("value"))) valid reps" : item.reading
-          ).font(
-            .system(size: 32, weight: .bold, design: .rounded)
-          ).lineLimit(1).minimumScaleFactor(0.7)
-          Text(item.verdict).font(.subheadline.bold())
-        }.frame(maxWidth: .infinity, alignment: .leading)
+        if data.demo {
+          Button("Next", action: nextSample).buttonStyle(.bordered).accessibilityLabel(
+            "Next sample replay")
+        }
+        Button("Done", action: close).buttonStyle(.borderedProminent)
+      }.controlSize(.large).padding(.horizontal, 16).padding(.vertical, 10).background(
+        .regularMaterial)
+      Page {
+        if !saved {
+          Text("Couldn’t save this report. Closing it will discard the results.").foregroundStyle(
+            .red)
+        }
+        HStack {
+          VStack(alignment: .leading, spacing: 6) {
+            Text(item.name).font(.title2.bold())
+            Text(
+              item.assessed && !reps.isEmpty
+                ? "\(Int(item.raw.num("value"))) reps at target" : item.reading
+            ).font(
+              .system(size: 32, weight: .bold, design: .rounded)
+            ).lineLimit(2).minimumScaleFactor(0.7)
+            Text(item.verdict).font(.subheadline.bold())
+          }.frame(maxWidth: .infinity, alignment: .leading)
+          if item.assessed {
+            ZStack {
+              Circle().stroke(.white.opacity(0.25), lineWidth: 7)
+              Circle().trim(from: 0, to: revealed ? Double(score) / 100 : 0).stroke(
+                ember, style: StrokeStyle(lineWidth: 7, lineCap: .round)
+              ).rotationEffect(.degrees(-90))
+              VStack {
+                Text("\(score)").font(.title.bold())
+                Text("Form").font(.caption)
+              }
+            }.frame(width: 82, height: 82)
+          }
+        }.foregroundStyle(.white).padding(20).background {
+          Artwork("night.webp").overlay(midnight.opacity(0.64))
+        }.clipShape(.rect(cornerRadius: 28))
+          .onAppear { withAnimation(reduce ? nil : .easeOut(duration: 0.8)) { revealed = true } }
         if item.assessed {
-          ZStack {
-            Circle().stroke(.white.opacity(0.25), lineWidth: 7)
-            Circle().trim(from: 0, to: revealed ? Double(score) / 100 : 0).stroke(
-              ember, style: StrokeStyle(lineWidth: 7, lineCap: .round)
-            ).rotationEffect(.degrees(-90))
-            VStack {
-              Text("\(score)").font(.title.bold())
-              Text("Form").font(.caption)
-            }
-          }.frame(width: 82, height: 82)
-        }
-      }.foregroundStyle(.white).padding(20).background {
-        Artwork("night.webp").overlay(midnight.opacity(0.64))
-      }.clipShape(.rect(cornerRadius: 28))
-        .onAppear { withAnimation(reduce ? nil : .easeOut(duration: 0.8)) { revealed = true } }
-      if item.assessed { FormReplay(item: item) }
-      if item.comparable,
-        let previous = data.reports.first(where: {
-          $0.date < item.date && $0.exercise == item.exercise
-            && $0.raw.str("unit") == item.raw.str("unit") && $0.comparable
-        })
-      {
-        Text(
-          "Previous comparable set  ·  \(previous.reading)  ·  Form \(Int(previous.report.num("formScore")))/100"
-        ).panel()
-      }
-      if !r.rows("mismatched").isEmpty {
-        VStack(alignment: .leading) {
-          Text("\(r.rows("mismatched").count) movements excluded").bold()
-          ForEach(
-            Array(Set(r.rows("mismatched").map { $0.str("reason") })).sorted().prefix(3), id: \.self
-          ) { Text($0) }
-        }.panel()
-      }
-      VStack(alignment: .leading, spacing: 9) {
-        Label("Capture quality", systemImage: "shield.lefthalf.filled").font(.headline)
-        Text(item.raw.flag("gesture") ? "Hand prompts completed" : "Live check skipped or expired")
-        if item.raw.flag("gap") { Text("Tracking was interrupted.") }
-        if let review = item.raw["review"] as? JSON {
-          Text(item.disputed ? "Counts differ. Repeat before comparing." : "Rep counts agree")
-            .bold()
-          Text(
-            "Live  ·  \(Int(reps.num("count"))) completed, \(Int(item.raw.num("value"))) at target")
-          Text(
-            "Review  ·  \(Int(review.num("count"))) completed, \(Int(review.num("valid"))) at target"
-          )
-        }
-        if !item.reliableView { Text("Camera angle unclear. Repeat from the indicated view.") }
-        Text("Motion checks can miss replays and cannot verify identity.").font(.caption)
-        ForEach(item.integrity.rows("flags").indices, id: \.self) { i in
-          Text(item.integrity.rows("flags")[i].str("message"))
-        }
-        Text(
-          "\(Int(r.num("trackedPct")))% tracked  ·  \(Int(r.num("fps"))) fps  ·  \(Int(r.num("durationSec"))) s"
-        )
-        DisclosureGroup("Evidence · " + item.evidence.str("level")) {
-          ForEach(item.evidence.rows("factors").indices, id: \.self) { i in
-            let f = item.evidence.rows("factors")[i]
-            Text(f.str("label") + " · " + f.str("value") + " " + f.str("advice")).frame(
-              maxWidth: .infinity, alignment: .leading)
+          FormReplay(item: item).id(item.id)
+          if !data.demo, !item.raw.str("source").isEmpty, item.raw["replay"] == nil {
+            Label(
+              "This synced report has no replay. Motion stays on the recording device.",
+              systemImage: "iphone"
+            )
+            .font(.subheadline).panel()
           }
         }
-      }.font(.subheadline).panel()
-      if item.assessed { Details(report: r) }
-      if item.raw.str("source").isEmpty { WatchReadings(attempt: item) }
-      DisclosureGroup("Ask a coach") { CoachPanel(item: item) }.panel()
-      Button("Ask AI · Coming soon") {}.disabled(true).buttonStyle(FitPrimary()).opacity(0.6)
-      Button("Try again", action: retry).buttonStyle(FitPrimary())
+        if item.comparable,
+          let previous = data.reports.first(where: {
+            $0.date < item.date && $0.exercise == item.exercise
+              && $0.raw.str("unit") == item.raw.str("unit") && $0.comparable
+          })
+        {
+          Text(
+            "Previous comparable set  ·  \(previous.reading)  ·  Form \(Int(previous.report.num("formScore")))/100"
+          ).panel()
+        }
+        if !r.rows("mismatched").isEmpty {
+          VStack(alignment: .leading) {
+            Text("\(r.rows("mismatched").count) movements excluded").bold()
+            ForEach(
+              Array(Set(r.rows("mismatched").map { $0.str("reason") })).sorted().prefix(3),
+              id: \.self
+            ) { Text($0) }
+          }.panel()
+        }
+        VStack(alignment: .leading, spacing: 9) {
+          Label("Capture quality", systemImage: "shield.lefthalf.filled").font(.headline)
+          Text(
+            data.demo
+              ? "Synthetic motion · No camera used"
+              : item.raw.flag("gesture")
+                ? "Hand prompts completed" : "Live check skipped or expired")
+          if item.raw.flag("gap") { Text("Tracking was interrupted.") }
+          if item.assessed, let review = item.raw["review"] as? JSON {
+            Text(item.disputed ? "Counts differ. Repeat before comparing." : "Rep counts agree")
+              .bold()
+            Text(
+              (data.demo ? "First pass" : "Live")
+                + "  ·  \(Int(reps.num("count"))) completed, \(Int(item.raw.num("value"))) at target"
+            )
+            Text(
+              "Review  ·  \(Int(review.num("count"))) completed, \(Int(review.num("valid"))) at target"
+            )
+          }
+          if !data.demo && !item.reliableView {
+            Text("Camera angle unclear. Repeat from the indicated view.")
+          }
+          Text("Motion checks can miss replays and cannot verify identity.").font(.caption)
+          ForEach(item.integrity.rows("flags").indices, id: \.self) { i in
+            Text(item.integrity.rows("flags")[i].str("message"))
+          }
+          if let tracked = r["trackedPct"] as? Double, let fps = r["fps"] as? Double,
+            let duration = r["durationSec"] as? Double
+          {
+            Text(String(format: "%.0f%% tracked  ·  %.1f fps  ·  %.1f s", tracked, fps, duration))
+          }
+          DisclosureGroup("Evidence · " + item.evidence.str("level")) {
+            ForEach(item.evidence.rows("factors").indices, id: \.self) { i in
+              let f = item.evidence.rows("factors")[i]
+              Text(f.str("label") + " · " + f.str("value") + " " + f.str("advice")).frame(
+                maxWidth: .infinity, alignment: .leading)
+            }
+          }
+        }.font(.subheadline).panel()
+        if item.assessed { Details(report: r) }
+        if item.raw.str("source").isEmpty { WatchReadings(attempt: item) }
+        if !data.demo {
+          DisclosureGroup("Ask a coach") { CoachPanel(item: item) }.panel()
+          Button("Ask AI · Coming soon") {}.disabled(true).buttonStyle(FitPrimary()).opacity(0.6)
+          Button("Try again", action: retry).buttonStyle(FitPrimary())
+        }
+      }
     }
   }
 }

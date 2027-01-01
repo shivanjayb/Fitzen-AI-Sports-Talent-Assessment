@@ -15,8 +15,8 @@ export default defineConfig(({ mode }) => ({
         return font ? [{ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${font}`, crossorigin: '' }, injectTo: 'head-prepend' as const }] : [];
       },
       generateBundle(_options, bundle) {
-        // The 3D athlete is left out: offline, the photo demonstration stands in.
-        const assets = ['/index.html', '/manifest.webmanifest', '/icon.svg', ...Object.keys(bundle).filter((x) => !x.endsWith('.map') && x !== 'index.html' && !x.includes('Athlete3D')).map((x) => `/${x}`)];
+        // 3D is left out: offline, the photo demonstration stands in and the equipment stays hidden.
+        const assets = ['/index.html', '/manifest.webmanifest', '/icon.svg', '/theme.js', ...Object.keys(bundle).filter((x) => !x.endsWith('.map') && x !== 'index.html' && !/(Athlete3D|equipment|three)-/.test(x)).map((x) => `/${x}`)];
         const id = createHash('sha256').update(JSON.stringify(assets)).digest('hex').slice(0, 12);
         const template = readFileSync(new URL('./src/offline-sw.js', import.meta.url), 'utf8');
         this.emitFile({ type: 'asset', fileName: 'sw.js', source: template.replace('__BUILD_ID__', id).replace('__OFFLINE_ASSETS__', JSON.stringify(assets)) });
@@ -45,6 +45,9 @@ export default defineConfig(({ mode }) => ({
   ],
   build: {
     chunkSizeWarningLimit: 1600,
+    // Libraries change rarely: in their own files they stay cached between releases and download in parallel.
+    rollupOptions: { output: { manualChunks: (id) => /node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(id) ? 'react'
+      : /node_modules\/@supabase\//.test(id) ? 'supabase' : /node_modules\/@zakisheriff\//.test(id) ? 'glass' : /node_modules\/three\//.test(id) ? 'three' : undefined } },
   },
   server: {
     port: 5174,

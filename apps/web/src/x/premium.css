@@ -816,3 +816,12 @@ html[data-vt=theme] :is(*,::before,::after) { transition:none !important; } /* t
 /* Menus float over text, so without the blur of Liquid Glass they are solid. */
 :root:is([data-glass=off],[data-lite]) .lg-menu__content { background:var(--x-surface); border-radius:24px; box-shadow:0 24px 60px -20px #0008,0 0 0 1px var(--x-line-strong); }
 [data-theme=dark] [data-theme=dark] .lg-menu__content, :root[data-theme=light] [data-theme=dark] .lg-menu__content { background:#212124 !important; }
+
+/* ---------- 3D equipment (Object3D.tsx) ---------- */
+.x-object { position:relative; flex:none; width:240px; height:230px; touch-action:pan-y; cursor:grab; opacity:0; transition:opacity .6s; }
+.x-object[data-ready] { opacity:1; }
+.x-object:active { cursor:grabbing; }
+.x-object canvas { position:absolute; inset:0; display:block; }
+.empty .x-object { margin:0 auto 6px; }
+@media (max-width:760px) { .training-start .x-object { height:180px; margin-inline:auto; } }
+@media (prefers-reduced-motion:reduce) { .x-object { transition:none; } }

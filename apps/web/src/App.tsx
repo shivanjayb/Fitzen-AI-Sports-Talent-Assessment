@@ -157,7 +157,8 @@ export default function App() {
       window.removeEventListener('online', retry);
     };
   }, [identity.ready, identity.user?.id]);
-  if (!identity.ready) return <Loading />;
+  // The landing page does not depend on the account, so it never waits for one.
+  if (!identity.ready && location.pathname !== '/') return <Loading />;
   return (
     <ErrorBoundary>
       <BrowserRouter>

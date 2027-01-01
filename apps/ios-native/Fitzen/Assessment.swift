@@ -88,7 +88,13 @@ struct Assessment: Identifiable {
   var evidence: JSON { raw.obj("evidence") }
   var integrity: JSON { raw.obj("integrity") }
   var disputed: Bool { raw.obj("review")["agrees"] as? Bool == false }
-  var assessed: Bool { raw.flag("assessed") }
+  var assessed: Bool {
+    guard raw.flag("assessed"), let value = raw["value"] as? Double,
+      let formScore = report["formScore"] as? Double
+    else { return false }
+    return value.isFinite && value >= 0 && value < Double(Int.max)
+      && (0...100).contains(formScore) && !raw.str("unit").isEmpty
+  }
   var exercise: String { report.str("exerciseId") }
   var name: String { report.str("name") }
   var reading: String {
@@ -103,7 +109,8 @@ struct Assessment: Identifiable {
   }
   var comparable: Bool {
     let critical = ["tracking", "gap", "noise", "view", "frameRate", "plane", "match"]
-    return assessed && !disputed && raw.flag("gesture") && !raw.flag("gap")
+    return assessed && raw.str("source") != "demo" && !disputed && raw.flag("gesture")
+      && !raw.flag("gap")
       && integrity.str("verdict") == "ok"
       && reliableView
       && evidence.flag("comparable") && evidence.str("level") == "strong"
@@ -112,16 +119,17 @@ struct Assessment: Identifiable {
       }
   }
   var verdict: String {
+    if raw.str("source") == "demo" { return "Sample assessment" }
     if disputed { return "Review needed" }
     if !assessed { return "Retest needed" }
     if raw.flag("gap") || integrity.str("verdict") != "ok" { return "Review needed" }
     if !raw.flag("gesture") { return "Practice only" }
     return comparable ? "Ready to compare" : "Limited evidence"
   }
-  static func capture(_ result: JSON, live: Bool, gap: Bool) -> Self {
+  static func capture(_ result: JSON, live: Bool, gap: Bool, ended: Date = Date()) -> Self {
     var raw = result
     raw["id"] = UUID().uuidString
-    raw["captured"] = Date().timeIntervalSince1970
+    raw["captured"] = ended.timeIntervalSince1970
     raw["gesture"] = live
     raw["gap"] = gap
     return Self(raw: raw)
@@ -201,6 +209,7 @@ struct Challenge {
     last = ms
     guard p.count >= 132, [0, 11, 12, 15, 16].allSatisfy({ p[$0 * 4 + 3] > 0.55 }) else {
       since = nil
+      neutral = false
       return false
     }
     let left = p[61]
@@ -243,12 +252,21 @@ struct Challenge {
       }
     }
     guard check.targets.isEmpty else { return false }
+    var interrupted = Challenge(targets: [1], neutral: true)
+    guard !interrupted.push([], 100), !interrupted.neutral else { return false }
     let test: JSON = [
-      "assessed": true, "integrity": ["verdict": "ok"], "view": ["offPct": 0.0, "frames": 30.0],
-      "report": ["frames": 30.0], "evidence": ["comparable": true, "level": "strong"],
+      "assessed": true, "unit": "reps", "value": 1.0, "integrity": ["verdict": "ok"],
+      "view": ["offPct": 0.0, "frames": 30.0],
+      "report": ["frames": 30.0, "formScore": 80.0],
+      "evidence": ["comparable": true, "level": "strong"],
     ]
     let item = Assessment.capture(test, live: true, gap: false)
-    guard item.comparable, !Assessment.capture(test, live: false, gap: false).comparable,
+    var demo = item.raw
+    demo["source"] = "demo"
+    var incomplete = item.raw
+    incomplete.removeValue(forKey: "value")
+    guard !Assessment(raw: demo).comparable, !Assessment(raw: incomplete).assessed, item.comparable,
+      !Assessment.capture(test, live: false, gap: false).comparable,
       !Assessment.capture(test, live: true, gap: true).comparable
     else { return false }
     do {

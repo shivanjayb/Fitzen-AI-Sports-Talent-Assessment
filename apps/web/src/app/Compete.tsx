@@ -7,7 +7,7 @@ import { EXERCISES, exerciseById } from '@fitzen/engines';
 import { getAccount, supabase, useUser, type Account } from '../lib/supabase';
 import { getHistory } from './store';
 import { openAssistant } from './openAssistant';
-import { IconPodium } from './icons';
+import Object3D from '../x/Object3D';
 import { PageHeader } from './Shell';
 import { t } from './language';
 
@@ -22,7 +22,7 @@ const UNIT = { reps: 'reps', holdSec: 's', jumpHeightCm: 'cm' } as const;
 const errMsg = (e: unknown) => (e as { message?: string })?.message || 'Something went wrong. Check your connection and try again.';
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="empty"><div className="big"><IconPodium /></div>{children}</div>;
+  return <div className="empty"><Object3D shape="medal" />{children}</div>;
 }
 
 export default function Compete() {

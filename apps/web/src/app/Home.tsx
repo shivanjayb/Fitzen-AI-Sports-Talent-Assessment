@@ -7,6 +7,7 @@ import { getHistory, isEligibleSession, measureOf, SYNCED } from './store';
 import { IconChevron, IconFlag, IconHistory, IconSearch, IconTrophy } from './icons';
 import { ExerciseArt } from './Figure';
 import { transition } from './motion';
+import Object3D from '../x/Object3D';
 import { PageHeader } from './Shell';
 
 const MODE = { reps: 'Reps', hold: 'Hold', event: 'Power' } as const;
@@ -72,6 +73,7 @@ export default function Home({ search = false }: { search?: boolean }) {
           <p>{t('Jump, squat, push-up and plank. Four guided tests, with a camera check before each one.')}</p>
           <div className="row"><RouteAction to="/guided" className="btn primary press"><IconFlag />{t(allHistory.length ? 'Start guided assessment' : 'Start your first assessment')}</RouteAction><span className="muted">{t('No account needed. Video stays on your device.')}</span></div>
         </div>
+        <Object3D shape="dumbbell" />
         <div className="training-protocol" aria-label={t('Four guided tests')}><span>{t('Jump')}</span><span>{t('Squat')}</span><span>{t('Push-up')}</span><span>{t('Plank')}</span></div>
       </section>}
 

@@ -1,4 +1,5 @@
 import AVFoundation
+import Combine
 import JavaScriptCore
 import MediaPipeTasksCommon
 import MediaPipeTasksVision
@@ -88,9 +89,10 @@ final class PracticeEngine {
   #endif
 }
 
-enum Stage { case gesture, setup, active, finishing, failed }
+enum Stage { case preparing, gesture, setup, active, finishing, failed }
 struct Live {
-  var stage = Stage.gesture
+  var stage = Stage.preparing
+  var permissionDenied = false
   var points: [CGPoint?] = []
   var cue = "Preparing camera…"
   var count = 0, valid = 0, seconds = 0
@@ -112,6 +114,7 @@ final class Tracker: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleB
   private var challenge = Challenge()
   private var last: Int?, confirmed: Int?, tracked: Int?, ready: Int?, start: Int?
   private var gap = false
+  private var closed = false
   private var frames = 0
   @Published var live = Live()
   @Published var view = ""
@@ -120,12 +123,17 @@ final class Tracker: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleB
     let snapshot = state
     DispatchQueue.main.async { self.live = snapshot }
   }
-  private func fail(_ reason: String) {
+  // Only the capture worker mutates state or touches the detector.
+  private func fail(_ reason: String, denied: Bool = false) {
+    guard !closed else { return }
+    state = Live(stage: .failed, permissionDenied: denied, cue: reason)
+    shutdown()
+    publish()
+  }
+  func interrupted() {
     worker.async {
-      self.state.stage = .failed
-      self.state.cue = reason
-      self.shutdown()
-      self.publish()
+      self.fail(
+        "Capture interrupted. This attempt was discarded. Restart when the camera is available.")
     }
   }
   func prepare(_ exercise: Movement, front: Bool) async {
@@ -133,21 +141,26 @@ final class Tracker: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleB
       AVCaptureDevice.default(
         .builtInWideAngleCamera, for: .video, position: front ? .front : .back) != nil
     else {
-      fail("Camera practice needs a physical iPhone. Manual logging is available on this device.")
+      worker.async {
+        self.fail("This camera is unavailable. Try another lens or log a set manually.")
+      }
       return
     }
     guard await AVCaptureDevice.requestAccess(for: .video) else {
-      fail("Allow Camera access in Settings to use assessments.")
+      worker.async {
+        self.fail("Allow Camera access in Settings, then reopen the assessment.", denied: true)
+      }
       return
     }
     guard !Task.isCancelled else { return }
     worker.async {
+      guard !self.closed else { return }
       guard
         let device = AVCaptureDevice.default(
           .builtInWideAngleCamera, for: .video, position: front ? .front : .back),
         let input = try? AVCaptureDeviceInput(device: device), self.session.canAddInput(input),
         let detector = try? Detector(), let engine = PracticeEngine(),
-        let angle = engine.call("start", [exercise.id])
+        let angle = engine.call("start", [exercise.id]), ["front", "side"].contains(angle)
       else {
         self.fail("Could not prepare practice.")
         return
@@ -156,7 +169,9 @@ final class Tracker: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleB
       self.front = front
       self.move = exercise
       self.engine = engine
-      self.session.sessionPreset = .vga640x480
+      if self.session.canSetSessionPreset(.vga640x480) {
+        self.session.sessionPreset = .vga640x480
+      }
       self.session.addInput(input)
       let output = AVCaptureVideoDataOutput()
       output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
@@ -180,12 +195,20 @@ final class Tracker: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleB
       }
       DispatchQueue.main.async { self.view = angle }
       self.session.startRunning()
+      guard self.session.isRunning, !self.session.isInterrupted else {
+        self.fail("Couldn’t start the camera. Close other camera apps and retry.")
+        return
+      }
+      self.state.stage = .gesture
+      self.state.cue = self.challenge.prompt
+      self.publish()
     }
   }
   private func shutdown() {
+    closed = true
     engine = nil
     detector = nil
-    session.stopRunning()
+    if session.isRunning || session.isInterrupted { session.stopRunning() }
   }
   func stop() { worker.async { self.shutdown() } }
   func skip() {
@@ -198,16 +221,25 @@ final class Tracker: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleB
   }
   func finish() { worker.async { self.complete() } }
   private func complete() {
-    guard let engine, state.stage == .active else { return }
+    guard let engine, let move, state.stage == .active else { return }
+    guard session.isRunning, !session.isInterrupted, frames > 0 else {
+      fail("No continuous capture. Start a new set.")
+      return
+    }
+    let ended = Date()
     state.stage = .finishing
     state.cue = "Reviewing your movement…"
     publish()
-    shutdown()
-    guard let summary = engine.object("finish", []) else {
+    session.stopRunning()
+    guard let summary = engine.object("finish", []),
+      summary.obj("report").str("exerciseId") == move.id,
+      summary.obj("report").num("frames") > 0
+    else {
       fail("Unable to analyse this set. Please retry.")
       return
     }
-    let item = Assessment.capture(summary, live: confirmed != nil, gap: gap)
+    shutdown()
+    let item = Assessment.capture(summary, live: confirmed != nil, gap: gap, ended: ended)
     DispatchQueue.main.async { self.result = item }
   }
   func captureOutput(
@@ -225,7 +257,8 @@ final class Tracker: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleB
         gap = true
         return
       }
-      state.fps = state.fps * 0.85 + 150 / Double(ms - last)
+      let instantaneous = 1000 / Double(ms - last)
+      state.fps = state.fps == 0 ? instantaneous : state.fps * 0.85 + instantaneous * 0.15
       if ms - last > 650 {
         ready = nil
         if confirmed != nil || start != nil { gap = true }
@@ -247,9 +280,12 @@ final class Tracker: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleB
         confirmed = ms
         tracked = ms
         state.stage = .setup
+        state.cue = "Live check complete. Step into view."
+        state.progress = 0
+      } else {
+        state.cue = challenge.prompt
+        state.progress = Double(2 - challenge.targets.count) / 2
       }
-      state.cue = challenge.prompt
-      state.progress = Double(2 - challenge.targets.count) / 2
       publish()
       return
     }
@@ -259,7 +295,9 @@ final class Tracker: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleB
     }
     frames += 1
     if let tracked, ms - tracked > 650 { gap = true }
-    if !points.isEmpty { tracked = ms }
+    // A stance change can temporarily hide the exercise-specific joints during setup.
+    // Keep continuity while a body is visible, then require full tracking in the set.
+    if start == nil ? !points.isEmpty : live.flag("tracking") { tracked = ms }
     state.cue = live.str("cue")
     if let start {
       state.zones = live["zones"] as? [String: String] ?? [:]
@@ -332,7 +370,8 @@ struct Practice: View {
           attempt = UUID()
         })
     } else {
-      CameraView(move: move, front: $front, close: { dismiss() }) { item in
+      CameraView(move: move, front: $front, close: { dismiss() }, retry: { attempt = UUID() }) {
+        item in
         saved = data.saveReport(item)
         report = item
       }.id(attempt.uuidString + String(front))
@@ -342,10 +381,19 @@ struct Practice: View {
 struct CameraView: View {
   let move: Movement
   @Binding var front: Bool
-  let close: () -> Void
+  let close, retry: () -> Void
   let finished: (Assessment) -> Void
   @Environment(\.scenePhase) var phase
+  @Environment(\.accessibilityReduceMotion) private var reduced
+  @Environment(\.openURL) private var openURL
   @StateObject private var tracker = Tracker()
+  @State private var abandoned = false
+
+  private func cancelAttempt() {
+    abandoned = true
+    tracker.stop()
+    close()
+  }
   var body: some View {
     let state = tracker.live
     ZStack {
@@ -370,11 +418,13 @@ struct CameraView: View {
                 width: 44, height: 44)
             }
           }
-          Button("Close", action: close)
+          Button("Close", action: cancelAttempt).frame(minHeight: 44).disabled(
+            state.stage == .finishing)
         }.padding(12).lens(34, tint: midnight.opacity(0.85)).foregroundStyle(.white)
         Spacer()
         VStack(alignment: .leading, spacing: 10) {
           switch state.stage {
+          case .preparing: ProgressView().tint(.white)
           case .gesture:
             Text("Live check  ·  \(min(2,1+Int(state.progress*2))) of 2").bold()
           case .setup: Text("\(tracker.view.capitalized) view  ·  Full body in frame").bold()
@@ -382,34 +432,62 @@ struct CameraView: View {
             HStack {
               Text("\(state.count) \(move.unit)").font(.largeTitle.bold()).contentTransition(
                 .numericText()
-              ).animation(.snappy, value: state.count)
+              ).animation(reduced ? nil : .snappy, value: state.count)
               Spacer()
               Text("\(state.seconds)s · \(Int(state.fps)) fps").monospacedDigit()
             }
             if move.mode == "reps" { Text("\(state.valid) valid").bold() }
-          case .finishing: ProgressView()
-          case .failed: Text("Camera unavailable").bold()
+          case .finishing: ProgressView().tint(.white)
+          case .failed: Label("Capture stopped", systemImage: "camera.fill").bold()
           }
           Text(state.cue).font(.headline)
-          if state.stage != .failed { ProgressView(value: min(1, state.progress)).tint(ember) }
+          if state.stage == .failed {
+            if state.permissionDenied,
+              let settings = URL(string: UIApplication.openSettingsURLString)
+            {
+              Button("Open Settings") { openURL(settings) }.buttonStyle(FitButton())
+            } else {
+              HStack {
+                Button("Retry", action: retry).buttonStyle(FitButton())
+                Button("Switch lens") { front.toggle() }.buttonStyle(FitButton())
+              }
+            }
+          } else if state.stage != .preparing && state.stage != .finishing {
+            ProgressView(value: min(1, state.progress)).tint(ember)
+          }
           if state.stage == .gesture {
             Button("Skip and practise without comparison", action: tracker.skip).font(
               .subheadline.bold()
             ).padding(.vertical, 8)
           }
-          if state.stage == .active { Button("Finish set", action: tracker.finish).buttonStyle(FitPrimary()) }
-        }.panel()
+          if state.stage == .active {
+            Button("Finish set", action: tracker.finish).buttonStyle(FitPrimary())
+          }
+        }.padding(18).frame(maxWidth: .infinity, alignment: .leading)
+          .foregroundStyle(.white).background(midnight.opacity(0.93), in: .rect(cornerRadius: 28))
       }.padding()
     }.task { await tracker.prepare(move, front: front) }
-      .onDisappear { tracker.stop() }
+      .onDisappear {
+        abandoned = true
+        tracker.stop()
+      }
+      .onReceive(
+        NotificationCenter.default.publisher(
+          for: AVCaptureSession.wasInterruptedNotification, object: tracker.session
+        )
+        .receive(on: DispatchQueue.main)
+      ) { _ in tracker.interrupted() }
+      .onReceive(
+        NotificationCenter.default.publisher(
+          for: AVCaptureSession.runtimeErrorNotification, object: tracker.session
+        )
+        .receive(on: DispatchQueue.main)
+      ) { _ in tracker.interrupted() }
       .onChange(of: tracker.result?.id) { _, _ in
-        if let result = tracker.result { finished(result) }
+        if !abandoned, phase != .background, let result = tracker.result { finished(result) }
       }
       .onChange(of: phase) { _, p in
-        if p == .background {
-          tracker.stop()
-          close()
-        }
+        if p == .background { cancelAttempt() }
       }
   }
 }
